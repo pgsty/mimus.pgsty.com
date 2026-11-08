@@ -1,7 +1,7 @@
 ---
 title: "Design"
 description: "Design decisions behind pgredis."
-weight: 70
+weight: 100
 icon: fa-solid fa-compass-drafting
 ---
 
