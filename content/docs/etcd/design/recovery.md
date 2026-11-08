@@ -6,7 +6,7 @@ icon: fa-solid fa-life-ring
 ---
 
 > [!IMPORTANT]
-> The offline protocol recovery tool (`pgetcd-restore`) and per-gateway publication revision journals (`PGETCD_REVISION_JOURNAL`) were prototyped in P3 research candidates (`1212/v5` and `1216/v4`, 2026-10-14) and are **not included in the MVP `v0.1.0-rc1` release tree**. This page documents their design as part of the post-MVP roadmap.
+> The offline protocol recovery tool (`pgetcd-restore`) and per-gateway publication revision journals (`PGETCD_REVISION_JOURNAL`) were prototyped in P3 research candidates (`1212/v5` and `1216/v4`, 2026-10-14) and are **not included in the MVP release tree (`v0.1.0-rc1`, `v0.1.0-rc2`)**. This page documents their design as part of the post-MVP roadmap.
 
 ## Why physical PITR needs protocol rebasing {#problem}
 

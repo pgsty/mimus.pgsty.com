@@ -124,4 +124,4 @@ curl --cacert /path/to/server-ca.crt \
 就绪时返回 `{"health":true}`。接下来可继续阅读 [etcdctl 与 Go clientv3 教程](/docs/etcd/tutorial/)。
 
 > [!NOTE]
-> 本流程已在 `v0.1.0-rc1` 回归测试（Linux amd64，提交 `7e43446`，PostgreSQL 18.6）中按客户端证书认证加同步备库的配置端到端跑通。
+> 本流程已在 `v0.1.0-rc1`（提交 `7e43446`）和 `v0.1.0-rc2`（提交 `81691bc`）的验证中，在 Linux amd64 与 PostgreSQL 18.6 上按客户端证书认证加同步备库的配置端到端跑通。

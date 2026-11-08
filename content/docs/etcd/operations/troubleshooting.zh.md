@@ -66,15 +66,17 @@ COMMIT;
 - 网关在未确认同步 `COMMIT` 成功前绝不发布缓冲响应，也绝不自动重放未知结果的事务。
 - 客户端在重试非幂等写入前，必须先通过 `Range` 读取当前键值状态，或使用带 `version` / `mod_revision` 条件比较的 `Txn`（Compare-and-Swap）确认前一次写入是否已经生效。盲目重试会导致写入执行两次并额外消耗一个修订号。
 
-## v0.1.0-rc1 已知问题规避 {#known-issues}
+## v0.1.0-rc2 已知问题规避 {#known-issues}
 
-| `v0.1.0-rc1` 现象 | 原因与规避方法 |
+| `v0.1.0-rc2` 现象 | 原因与规避方法 |
 | --- | --- |
-| 高并发负载下网关返回 `Unavailable: tenant is not ready` | `rc1` 中每秒一次的就绪检查与客户端请求共用 `pool_size` 个槽位。请将 `pool_size` 设得高于单网关最大并发（如 `128`），并用 `max_rpc_connections` 限制连接数。 |
-| `etcdctl endpoint health` 报告 unhealthy | `endpoint health` 会调用 `rc1` 未实现的 `Maintenance.Alarm`。请改用 `etcdctl endpoint status` 或 `curl .../readyz`。 |
-| 加载 `pg_etcd.so` 报 `GLIBC_2.38 not found` | `rc1` 预构建扩展包基于 Debian 13（`glibc` 2.38+）编译。在 EL8/EL9、Debian 12 或 Ubuntu 22.04 上请直接从源码编译扩展（`make -C extension`）。 |
-| 启动日志打印 `"P1 incomplete"` | `rc1` 残留的静态日志字符串，不影响功能；可通过 `/version` 与 `SELECT etcd._abi()` 核实实际版本。 |
+| 持续高写入期间 Watch 事件到达较晚 | Watch 读取器每个 `_tail_v2` 事务只读一个修订，并与客户端请求共用发布槽位；接近吞吐上限（实测主机约 600 次/秒）时会落后。流不会断开，写入回落后会追上。若在意 Watch 延迟，请让持续写入速率低于这一水平。 |
+| 请求返回 `ResourceExhausted: publication capacity exhausted` | 单个网关收到的并发请求超过 `pool_size`，部分请求排队超过 5 秒仍未拿到槽位。请调大 `pool_size`、增加网关或降低客户端并发；客户端应退避后重试。 |
+| 加载 `pg_etcd.so` 报 `GLIBC_2.38 not found` | 预构建扩展包基于 Debian 13（`glibc` 2.38+）编译。在 EL8/EL9、Debian 12 或 Ubuntu 22.04 上请从源码编译扩展（`make -C extension`）。 |
+| 启动日志打印 `"P1 incomplete"` | 过时的日志字符串；可通过 `/version` 与 `SELECT etcd._abi()` 核实实际版本。 |
 {.wide}
+
+`v0.1.0-rc2` 修复了 `rc1` 的两个问题：客户端请求占满 `pool_size` 时网关不再撤销就绪状态，`etcdctl endpoint health` 也会显示 healthy。如果 `/readyz` 仍返回 `503`，网关日志中的 `tenant readiness withdrawn: <原因>` 会给出原因。
 
 ## 构建与测试脚本问题 {#tests}
 

@@ -124,4 +124,4 @@ curl --cacert /path/to/server-ca.crt \
 A ready gateway returns `{"health":true}`. Continue with the [etcdctl and Go clientv3 tutorials](/docs/etcd/tutorial/).
 
 > [!NOTE]
-> This procedure was verified end to end during the `v0.1.0-rc1` regression on Linux amd64 (commit `7e43446`, PostgreSQL 18.6) with certificate authentication and a synchronous standby.
+> This procedure was run end to end during the `v0.1.0-rc1` regression (commit `7e43446`) and again for `v0.1.0-rc2` (commit `81691bc`) on Linux amd64 with PostgreSQL 18.6, using certificate authentication and a synchronous standby.

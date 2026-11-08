@@ -5,7 +5,7 @@ weight: 30
 icon: fa-solid fa-hammer
 ---
 
-本页说明 `pgetcd` `v0.1.0-rc1`（提交 `250df4c`）的仓库目录结构、锁定构建依赖、编译命令与验证套件。构建完成后如需启动本地开发租户，见[快速上手](/docs/etcd/quickstart/)。
+本页说明 `pgetcd` `v0.1.0-rc2`（提交 `81691bc`）的仓库目录结构、锁定构建依赖、编译命令与验证套件。构建完成后如需启动本地开发租户，见[快速上手](/docs/etcd/quickstart/)。
 
 ## 仓库目录结构 {#sources}
 
@@ -22,7 +22,7 @@ icon: fa-solid fa-hammer
 
 ## 工具链与锁定版本 {#versions}
 
-根目录构建（`v0.1.0-rc1`，于 2026-10-22 在 `root-go1273-20261022` 完成依赖升级）要求以下组件版本：
+根目录构建（`v0.1.0-rc2`；依赖于 2026-10-22 在 `root-go1273-20261022` 完成依赖升级）要求以下组件版本：
 
 | 组件 | 锁定版本 | 说明 |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ icon: fa-solid fa-hammer
 go build -o .cache/docs-dev/pgetcd ./cmd/pgetcd
 ```
 
-交叉编译可复现的 Linux 静态二进制（`v0.1.0-rc1` 发布压缩包在 `amd64` 与 `arm64` 上均使用此命令）：
+交叉编译可复现的 Linux 静态二进制（`v0.1.0-rc1` 与 `v0.1.0-rc2` 的压缩包在 `amd64` 与 `arm64` 上均使用此命令）：
 
 ```bash
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o pgetcd ./cmd/pgetcd
@@ -67,8 +67,8 @@ make -C extension PG_CONFIG=/path/to/postgresql/bin/pg_config install
 | 命令 | 验证范围 |
 | --- | --- |
 | `go build ./cmd/...` | 编译网关及辅助命令包 |
-| `go vet ./...` | 对全部非隔离包执行静态检查（`v0.1.0-rc1` 为 `0` 告警） |
-| `go test ./...` | 运行单元与包级测试（`v0.1.0-rc1` 为 `5,168 PASS / 0 FAIL / 49 SKIP`；无外部夹具的集成测试会自动跳过） |
+| `go vet ./...` | 对全部非隔离包执行静态检查（`v0.1.0-rc2`，提交 `81691bc`，为 `0` 告警） |
+| `go test ./...` | 运行单元与包级测试（`v0.1.0-rc2`，提交 `81691bc`，Linux amd64，为 `5,176 PASS / 0 FAIL / 49 SKIP`；无外部夹具的集成测试会自动跳过） |
 | `make -C extension PG_CONFIG=...` | 零警告编译 `pg_etcd.so` |
 | `python3 tests/sql/run-p1-native.py` | 启动独立的临时 PostgreSQL 实例并执行 SQL ABI 测试套件 |
 | `python3 tests/sql/run-p1-multidb.py` | 在独立临时实例上验证 8 数据库 Lease 工作进程监管与多租户隔离 |

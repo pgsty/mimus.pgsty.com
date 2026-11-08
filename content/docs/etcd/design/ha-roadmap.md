@@ -6,7 +6,7 @@ icon: fa-solid fa-road
 ---
 
 > [!IMPORTANT]
-> Production high availability is a **post-MVP roadmap** design (`Planned`). The current MVP release candidate (`v0.1.0-rc1`) runs against a single PostgreSQL 18 primary and does not automate primary failover or fencing; after a primary switchover, operators must restart the pgetcd gateway.
+> Production high availability is a **post-MVP roadmap** design (`Planned`). The current MVP release candidate (`v0.1.0-rc2`) runs against a single PostgreSQL 18 primary and does not automate primary failover or fencing; after a primary switchover, operators must restart the pgetcd gateway.
 
 ## Target topology {#topology}
 

@@ -68,15 +68,17 @@ If the connection between the gateway and PostgreSQL drops, times out, or is can
 - The gateway never publishes a buffered response without a confirmed synchronous `COMMIT`, and it never replays an unknown `COMMIT` automatically.
 - Before retrying a non-idempotent write, the client application must read current state (`Range`) or use a conditional `Txn` (`Compare` on `version` or `mod_revision`) to check whether the earlier write already took effect. Blindly retrying a write can apply the mutation twice and allocate a second revision.
 
-## Workarounds for v0.1.0-rc1 known issues {#known-issues}
+## Workarounds for v0.1.0-rc2 known issues {#known-issues}
 
-| Symptom in `v0.1.0-rc1` | Cause and workaround |
+| Symptom in `v0.1.0-rc2` | Cause and workaround |
 | --- | --- |
-| Gateway returns `Unavailable: tenant is not ready` under heavy concurrent load | In `rc1`, the 1-second readiness check shares `pool_size` slots with client requests. Increase `pool_size` above peak concurrent requests per gateway (for example `128`) and bound client connections with `max_rpc_connections`. |
-| `etcdctl endpoint health` reports unhealthy | `endpoint health` calls `Maintenance.Alarm`, which returns `Unimplemented` in `rc1`. Use `etcdctl endpoint status` or `curl .../readyz` instead. |
-| `pg_etcd.so` fails to load with `GLIBC_2.38 not found` | The prebuilt `rc1` extension tarballs were compiled on Debian 13 (`glibc` 2.38+). On EL8/EL9, Debian 12, or Ubuntu 22.04, build the extension from source (`make -C extension`). |
-| Startup log prints `"P1 incomplete"` | Cosmetic stale string in `rc1`; verify the binary and ABI via `/version` and `SELECT etcd._abi()`. |
+| Watch events arrive late during sustained heavy writes | The Watch reader reads one revision per `_tail_v2` transaction and shares publication slots with client requests, so near the throughput limit (about 600 ops/s on the measured host) it falls behind. The stream stays connected and catches up when writes drop. Keep sustained write rates below that level if Watch latency matters. |
+| Requests fail with `ResourceExhausted: publication capacity exhausted` | More concurrent requests than `pool_size` reached one gateway and some waited longer than 5 s for a slot. Raise `pool_size`, add a gateway, or lower client concurrency; clients should back off and retry. |
+| `pg_etcd.so` fails to load with `GLIBC_2.38 not found` | The prebuilt extension tarballs were compiled on Debian 13 (`glibc` 2.38+). On EL8/EL9, Debian 12 or Ubuntu 22.04, build the extension from source (`make -C extension`). |
+| Startup log prints `"P1 incomplete"` | A stale string; verify the binary and ABI with `/version` and `SELECT etcd._abi()`. |
 {.wide}
+
+`v0.1.0-rc2` fixed two `rc1` issues: the gateway no longer withdraws readiness when client requests fill `pool_size`, and `etcdctl endpoint health` now reports healthy. If `/readyz` still returns `503`, the gateway log line `tenant readiness withdrawn: <reason>` names the cause.
 
 ## Build and test driver issues {#tests}
 

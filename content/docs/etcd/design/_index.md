@@ -7,13 +7,11 @@ icon: fa-solid fa-compass-drafting
 
 pgetcd's companion repository accumulated 357 dated design and implementation records during development. This section condenses the architectural decisions that govern the current codebase and separates the active MVP scope from post-MVP roadmap and frozen research work.
 
-## MVP scope milestone (Design 0357) {#mvp-goal}
+## Current goal and review {#mvp-goal}
 
-On 2026-11-08, Design 0357 established the single-primary MVP release candidate (`v0.1.0-rc1`, local tag on commit `250df4c`) as the active completion target:
-
-- **Active MVP scope**: One Go gateway per tenant (`cmd/pgetcd`) and the `pg_etcd` C extension running on a single PostgreSQL 18 primary, supporting the core KV, Watch, Lease, and cluster status RPCs validated in the 28-item release regression suite.
-- **Post-MVP roadmap**: Multi-node high availability with automatic primary promotion, the HTTP/JSON gateway required by Patroni, and offline point-in-time recovery (`pgetcd-restore` and revision journals).
-- **Frozen research**: The experimental "native" P3 line (records `0009`–`0356`, covering custom PostgreSQL wire/TLS stacks and Go runtime / Linux kernel memory accounting) is frozen and preserved as research material; the default gateway path does not enable native P3 components.
+- **[Status review, 2026-11-08](/docs/etcd/design/review-2026-11-08/)** — Where the project stood before the MVP decision: code almost untracked, P3 drifted into kernel accounting, and why the work did not converge; with the outcome up to `v0.1.0-rc2`.
+- **[MVP goal (v0.1.0)](/docs/etcd/design/mvp-goal/)** — Approved on 2026-11-08: the `v0.1.0-rcN` release candidate is the only completion condition, with the single-primary scope, the lean release checklist and the rule that verification stays proportionate to an MVP. The current candidate is `v0.1.0-rc2` (commit `81691bc`).
+{.cards}
 
 ## Core architecture decisions {#core}
 

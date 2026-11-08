@@ -6,7 +6,7 @@ icon: fa-solid fa-road
 ---
 
 > [!IMPORTANT]
-> 生产级高可用属于 **MVP 之后的路线图**设计（状态：`规划中`）。当前 MVP 发布候选（`v0.1.0-rc1`）运行在单个 PostgreSQL 18 主库上，不提供自动故障切换或主库隔离（fencing）；PostgreSQL 主库切换后，运维人员需要手动重启 pgetcd 网关。
+> 生产级高可用属于 **MVP 之后的路线图**设计（状态：`规划中`）。当前 MVP 发布候选（`v0.1.0-rc2`）运行在单个 PostgreSQL 18 主库上，不提供自动故障切换或主库隔离（fencing）；PostgreSQL 主库切换后，运维人员需要手动重启 pgetcd 网关。
 
 ## 目标拓扑 {#topology}
 

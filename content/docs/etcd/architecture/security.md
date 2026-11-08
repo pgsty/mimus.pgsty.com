@@ -46,6 +46,6 @@ For multi-node deployments, primary authority verification, stale-route retireme
 
 ## Validation boundary {#evidence}
 
-In the `v0.1.0-rc1` regression baseline (commit `250df4c`, verified on `7e43446` on 2026-11-08, macOS 15.6 arm64 with PostgreSQL 18.6) and the frozen P1 single-primary candidate (`e37e197`, 2026-10-08), the test suites verify tenant mTLS enforcement, cross-tenant URI SAN rejection, SNI checks, and restricted database role boundaries.
+On `v0.1.0-rc2` (commit `81691bc`, Linux amd64, PostgreSQL 18.6, 2026-11-08), the `internal/transport` mTLS tests, including rejection of another tenant's trust and SNI, passed, and the `etcdctl` probes confirmed that a valid certificate for another tenant is refused. The frozen P1 single-primary candidate (`e37e197`, 2026-10-08) verified tenant mTLS enforcement, cross-tenant URI SAN rejection, SNI checks and restricted database role boundaries in its integration suites.
 
 Source: `internal/transport/mtls.go`, `internal/tenant/config.go`, `internal/pgstore/tenant.go`, `cmd/pgetcd/main.go`, and `extension/pg_etcd--0.1.0.sql`.

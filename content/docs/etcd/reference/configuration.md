@@ -68,7 +68,7 @@ Each gateway process binds its listener to the single configured `database` and 
 | `watch_progress_notify_interval` | `"10m"` | Duration string of at least `1ms` |
 {.wide}
 
-- **Publication slots (`pool_size`)**: Each active request holds one slot until its synchronous `COMMIT` resolves. In `v0.1.0-rc1`, the once-per-second readiness check shares these slots; under high concurrency, set `pool_size` above peak concurrent requests per gateway (for example `128` for 64-client benchmarks).
+- **Publication slots (`pool_size`)**: Each active request holds one slot until its synchronous `COMMIT` resolves. Since `v0.1.0-rc2`, a request that finds every slot busy waits up to 5 s for one and receives `ResourceExhausted` only if still waiting; the readiness check uses a separate reserved slot. Set `pool_size` for the expected concurrency per gateway. In `v0.1.0-rc1` the readiness check shared these slots and requests were refused at once.
 - **Watch byte budget (`watch_max_tenant_bytes`)**: The minimum budget reserves 32 MiB for reading `_tail_v2` batches, 32 MiB for per-stream buffers, and 1.5 MiB for request envelopes. It bounds serialized event data, not total Go process RSS.
 - **HTTP/2 keepalive**: Fixed at a 5-second minimum ping interval with pings disallowed when no stream is open.
 

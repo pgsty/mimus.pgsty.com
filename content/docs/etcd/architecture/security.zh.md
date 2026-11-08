@@ -46,6 +46,6 @@ gRPC 监听器要求 TLS 1.2 或更高版本，并强制验证客户端证书（
 
 ## 验证边界 {#evidence}
 
-在 `v0.1.0-rc1` 回归基线（提交 `250df4c`，2026-11-08 在 `7e43446`、macOS 15.6 arm64 + PostgreSQL 18.6 上完成验证）以及冻结的 P1 单主候选（`e37e197`，2026-10-08）中，测试套件验证了租户 mTLS 强制校验、跨租户 URI SAN 拒绝、SNI 检查与受限数据库角色边界。
+在 `v0.1.0-rc2`（提交 `81691bc`，Linux amd64，PostgreSQL 18.6，2026-11-08）上，`internal/transport` 的 mTLS 测试（包括拒绝其他租户的信任链与 SNI）全部通过，`etcdctl` 探针也确认其他租户的有效证书会被拒绝。冻结的 P1 单主候选（`e37e197`，2026-10-08）在集成测试中验证了租户 mTLS 强制校验、跨租户 URI SAN 拒绝、SNI 检查与受限数据库角色边界。
 
 源码：`internal/transport/mtls.go`、`internal/tenant/config.go`、`internal/pgstore/tenant.go`、`cmd/pgetcd/main.go`、`extension/pg_etcd--0.1.0.sql`。

@@ -22,7 +22,7 @@ PostgreSQL tables, and a response is sent only after a synchronous commit.
 
 | Item | Detail |
 | --- | --- |
-| Status | **Release candidate.** `v0.1.0-rc1` is a local tag; nothing is pushed or published. Production high availability is post-MVP work. |
+| Status | **Release candidate.** `v0.1.0-rc2` (commit `81691bc`) is a local tag; the repository has no remote and nothing is published. Production high availability is post-MVP work. |
 | Ports | gRPC with mTLS on 2379 (`listen`); diagnostics HTTPS on 2381 in examples (`diagnostics_listen`). Both settings are required. |
 | Gateway | `pgetcd`, Go, etcd API 3.7.2, static binary; one process per tenant |
 | Extension | `pg_etcd`, C; schema `etcd` with 7 tables; one Lease worker per database, at most 8 |

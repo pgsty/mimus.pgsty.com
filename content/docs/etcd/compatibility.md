@@ -5,20 +5,20 @@ weight: 30
 icon: fa-solid fa-list-check
 ---
 
-This page documents the API scope, resource bounds, deliberate behavioral differences, and verification evidence for `pgetcd` `v0.1.0-rc1` (local tag on commit `250df4c`, regression run on commit `7e43446` on 2026-11-08) and the earlier 2026-10-08 frozen acceptance candidate (`0.1.0-p1`).
+This page documents the API scope, resource bounds, deliberate behavioral differences, and verification evidence for `pgetcd` `v0.1.0-rc2` (local tag on commit `81691bc`, verified on 2026-11-08) and the earlier 2026-10-08 frozen acceptance candidate (`0.1.0-p1`). `v0.1.0-rc1` (commit `250df4c`) is superseded; its results are kept where noted.
 
 ## MVP scope {#scope}
 
 `pgetcd` provides a subset of the etcd v3 gRPC API backed by a single PostgreSQL 18 primary.
 
-| Area | Supported in `v0.1.0-rc1` |
+| Area | Supported in `v0.1.0-rc2` |
 | --- | --- |
 | Deployment | One PostgreSQL 18 primary; one gateway process per tenant; one database and one SQL role per tenant |
 | KV | `Range`, `Put`, `DeleteRange`, and `Txn`, including historical reads, comparisons, nested branches, and `prev_kv` |
 | Compaction | `Compact`, logical compaction only |
 | Leases | `LeaseGrant`, `LeaseRevoke`, `LeaseTimeToLive`, `LeaseLeases`, and `LeaseKeepAlive` |
 | Watch | Multiple watches per stream, start revisions, filters, `prev_kv`, progress notification, fragmentation, and reconnect |
-| Cluster and maintenance | `MemberList` and `Status`, reporting one logical tenant member |
+| Cluster and maintenance | `MemberList` and `Status`, reporting one logical tenant member; the `Alarm` list query, which returns an empty list |
 | Client authentication | Mutual TLS with client certificate URI SAN `spiffe://pgetcd/tenant/<tenant>` |
 | Platforms | Linux amd64 and arm64; PostgreSQL 18.6 |
 {.wide}
@@ -28,9 +28,9 @@ Target use cases for the MVP:
 - Applications using the official etcd Go `clientv3` or `etcdctl` (configuration, service discovery, and Lease-backed coordination).
 - Kubernetes `kube-apiserver` storage for small clusters or development and test clusters.
 
-Not supported in `v0.1.0-rc1`:
+Not supported in `v0.1.0-rc2`:
 
-- **Unimplemented RPCs (return gRPC `Unimplemented`)**: `RangeStream`, physical `Compact` (`physical=true`), all `Auth`/`User`/`Role` RPCs, cluster membership changes (`MemberAdd`, `MemberRemove`, `MemberUpdate`, `MemberPromote`), Maintenance RPCs other than `Status` (`Alarm`, `Defragment`, `Hash`, `HashKV`, `Snapshot`, `MoveLeader`), and the `Lock` and `Election` services.
+- **Unimplemented RPCs (return gRPC `Unimplemented`)**: `RangeStream`, physical `Compact` (`physical=true`), all `Auth`/`User`/`Role` RPCs, cluster membership changes (`MemberAdd`, `MemberRemove`, `MemberUpdate`, `MemberPromote`), Maintenance RPCs other than `Status` and the `Alarm` list query (alarm activation and deactivation, `Defragment`, `Hash`, `HashKV`, `Snapshot`, `MoveLeader`), and the `Lock` and `Election` services.
 - **High-availability semantics**: no automatic fencing or response-consistency guarantee across a PostgreSQL primary switchover. After a primary promotion, the operator updates `PGETCD_DSN` and restarts the gateway.
 - **HTTP/JSON gateway**: only gRPC is served.
 - **Replica reads, more than 8 tenant databases per PostgreSQL instance, in-place schema upgrade migration, or performance SLAs**.
@@ -49,16 +49,17 @@ An HTTP/JSON gateway and Patroni validation are planned for MVP+1. Even then, a 
 | `Compact` | Logical compaction, history anchor advancement, and boundary retention | `physical=true` returns `Unimplemented` |
 | `LeaseGrant`, `LeaseKeepAlive`, `LeaseTimeToLive`, `LeaseLeases`, `LeaseRevoke` | Logged Lease table, background worker expiration, and atomic deletion of attached keys on revoke or expiry | One public Lease RPC per PostgreSQL transaction; cannot mix Lease and KV calls in one transaction |
 | `Watch` | Multiple watches per stream, create and cancel, filters, `prev_kv`, `RequestProgress`, fragments, and reconnect | Bounded per-tenant stream and buffer quotas; a create response alone does not advance progress |
-| `MemberList`, `Status` | One logical tenant member, certified cluster/member identity, current revision, and PostgreSQL relation size | No Raft peer topology or `Maintenance.Alarm` in `v0.1.0-rc1` |
+| `MemberList`, `Status` | One logical tenant member, certified cluster/member identity, current revision, and PostgreSQL relation size | No Raft peer topology |
+| `Alarm` (from `v0.1.0-rc2`) | The list query returns an empty list under a certified header; an unready tenant returns `Unavailable` | Alarm activation and deactivation return `Unimplemented` |
 {.wide}
 
-Because `Maintenance.Alarm` returns `Unimplemented` in `v0.1.0-rc1`, `etcdctl endpoint health` fails (`48 PASS / 2 FAIL` across the `etcdctl` 3.6.15 and 3.7.2 probes). Use `etcdctl endpoint status` or the diagnostics `/readyz` endpoint to check health on `v0.1.0-rc1`.
+Since `v0.1.0-rc2` (commit `81691bc`), `Maintenance.Alarm` answers list queries, so `etcdctl endpoint health` reports healthy: the `etcdctl` 3.6.15 and 3.7.2 probes recorded `50 PASS / 0 FAIL` on 2026-11-08. On `v0.1.0-rc1` the same probes recorded `48 PASS / 2 FAIL`, both `endpoint health`.
 
 ## Version baseline and advertised compatibility {#versions}
 
-The root source tree for `v0.1.0-rc1` (commit `250df4c`) and the 2026-10-08 frozen P0/P1/P2 acceptance candidate use the following component versions (from `versions.lock.json` and the build metadata):
+The root source tree for `v0.1.0-rc2` (commit `81691bc`; no dependency change since `v0.1.0-rc1`) and the 2026-10-08 frozen P0/P1/P2 acceptance candidate use the following component versions (from `versions.lock.json` and the build metadata):
 
-| Component or identifier | `v0.1.0-rc1` root build | 2026-10-08 frozen candidate |
+| Component or identifier | `v0.1.0-rc2` root build | 2026-10-08 frozen candidate |
 | --- | --- | --- |
 | PostgreSQL | `18.6` (`REL_18_6`) | `18.6` (`REL_18_6`) |
 | Go toolchain | `1.27.3` | `1.27.1` |
@@ -119,22 +120,24 @@ Admission checks reserve serialized space for both the immediate revision and an
 Kubernetes compatibility has been tested at two levels on separate builds:
 
 1. **Upstream `k8s.io/apiserver` storage probe on `v0.1.0-rc1` (commit `7e43446`, Linux amd64, 2026-11-08)**:
-   - Full Kubernetes conformance is outside the MVP verification checklist ([Design 0357](/docs/etcd/design/)).
+   - Kubernetes conformance is outside the MVP verification scope ([MVP goal](/docs/etcd/design/mvp-goal/#verification)). The probe below was not repeated on `v0.1.0-rc2`.
    - Instead, `v0.1.0-rc1` ran the upstream `k8s.io/apiserver` `v0.36.4` and `v0.37.1` `etcd3` storage probes against a live gateway: **65 PASS / 0 FAIL** on each version.
    - On Kubernetes `1.37.1`, where `EtcdRangeStream` is enabled by default in Beta, the storage client attempts `RangeStream`, receives `Unimplemented` with zero chunks, calls `MarkUnsupported` in `feature_support_checker`, and falls back cleanly to unary `Range`.
 2. **Full storage suites and selected conformance on the 2026-10-08 frozen candidate (`0.1.0-p1`, extension `b0e08f12`, gateway `935d9fd4`)**:
    - Across all upstream packages under `k8s.io/apiserver/pkg/storage/etcd3/...` and `k8s.io/apiserver/pkg/storage/cacher/...` (including the 10,001-object `TestConsistencyCheckerDigestMatches` pagination and cache catch-up test under the 8 MiB `p2-kv-response-v1` budget and `pool_size = 32`):
      - Kubernetes `1.36.4` (commit `bb826b1d`, 12 packages, 243 top-level tests, 1,227 test nodes): **1,219 PASS / 0 FAIL / 8 upstream skips**.
      - Kubernetes `1.37.1` (commit `f78e7223`, 14 packages, 233 top-level tests, 1,209 test nodes): **1,196 PASS / 9 FAIL / 4 upstream skips**. All 9 failed nodes are in tests that explicitly assert declared unsupported capabilities: 6 leaf assertions requiring native `RangeStream` (`TestGetListStreamMultiChunk`, `TestWatchChanSync/RangeStream`, `TestWatchChanSyncStreamMatchesPaginated`, `TestWatchChanSyncStreamMetrics`), 1 test calling `WithCompactPhysical()` (`TestWatchChanSyncStreamCompactionError`), and 2 parent test nodes propagating those child failures.
-   - On the same 2026-10-08 frozen candidate, the selected Kubernetes conformance suites passed **446 cases** on `1.36.4` and **462 cases** on `1.37.1` with zero runtime skips. Those results belong to the 2026-10-08 frozen candidate and were not re-run on `v0.1.0-rc1`.
+   - On the same 2026-10-08 frozen candidate, the selected Kubernetes conformance suites passed **446 cases** on `1.36.4` and **462 cases** on `1.37.1` with zero runtime skips. Those results belong to the 2026-10-08 frozen candidate and were not re-run on `v0.1.0-rc1` or `v0.1.0-rc2`.
 
 ## Acceptance evidence {#evidence}
 
 | Suite | Build and platform | Result |
 | --- | --- | --- |
+| `v0.1.0-rc2` official client probes | Commit `81691bc`, Linux amd64, 2026-11-08 | `etcdctl` `3.6.15` and `3.7.2`: `50 PASS / 0 FAIL`, including `endpoint health` |
+| `v0.1.0-rc2` concurrency test | Commit `81691bc`, Linux amd64, default `pool_size = 32`, 2026-11-08 | 64 and 128 clients for a few minutes each: `0` refused requests, `0` readiness withdrawals; a long-lived Watch stayed connected but lagged under sustained writes |
 | `v0.1.0-rc1` P1 mixed model audit | Commit `7e43446`, Linux amd64, 2026-11-08 | `100,000` mixed KV calls, `30,011` Lease calls, `20,006` controls across 2 mTLS gateways and 5,002 windows; `0` unknown outcomes; offline replay, SQL catalog audit, and 2-stream Watch audit passed |
 | `v0.1.0-rc1` official client probes | Commit `7e43446`, Linux amd64, 2026-11-08 | `etcdctl` `3.6.15` and `3.7.2`: `48 PASS / 2 FAIL` (both `endpoint health`); `clientv3` `3.6.15` and `3.7.2` Watch suites passed |
 | Frozen P1 1M-call mixed model audit | 2026-10-08 frozen candidate (`0.1.0-p1`) | `1,000,000` mixed calls across 16 hot keys, 4 workers, 2 gateways, and rotating Watch streams on one primary; passed independent model and Watch audit |
 {.wide}
 
-For the complete `v0.1.0-rc1` checklist results, performance numbers, and known issues, see [Status](/docs/etcd/status/) and [Releases](/docs/etcd/releases/).
+[Status](/docs/etcd/status/) has the `v0.1.0-rc2` results, performance numbers and known issues; [Releases](/docs/etcd/releases/) keeps the full `v0.1.0-rc1` results.

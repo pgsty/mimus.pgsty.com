@@ -5,7 +5,7 @@ weight: 30
 icon: fa-solid fa-hammer
 ---
 
-This page describes the `pgetcd` repository layout, pinned build dependencies, release build commands, and verification suites for `v0.1.0-rc1` (commit `250df4c`). To start a local development tenant after building, see [Quick start](/docs/etcd/quickstart/).
+This page describes the `pgetcd` repository layout, pinned build dependencies, release build commands, and verification suites for `v0.1.0-rc2` (commit `81691bc`). To start a local development tenant after building, see [Quick start](/docs/etcd/quickstart/).
 
 ## Repository layout {#sources}
 
@@ -22,7 +22,7 @@ This page describes the `pgetcd` repository layout, pinned build dependencies, r
 
 ## Toolchain and pinned versions {#versions}
 
-The root build (`v0.1.0-rc1`, upgraded on 2026-10-22 in `root-go1273-20261022`) requires the following versions:
+The root build (`v0.1.0-rc2`; dependencies upgraded on 2026-10-22 in `root-go1273-20261022`) requires the following versions:
 
 | Component | Pinned version | Notes |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ Build a development binary for the local host:
 go build -o .cache/docs-dev/pgetcd ./cmd/pgetcd
 ```
 
-Build a reproducible static Linux binary (used for the `v0.1.0-rc1` release archives on `amd64` and `arm64`):
+Build a reproducible static Linux binary (used for the `v0.1.0-rc1` and `v0.1.0-rc2` archives on `amd64` and `arm64`):
 
 ```bash
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o pgetcd ./cmd/pgetcd
@@ -67,8 +67,8 @@ This installs `lib/pg_etcd.so`, `share/extension/pg_etcd.control`, and `share/ex
 | Command | Scope |
 | --- | --- |
 | `go build ./cmd/...` | Compile gateway and helper commands |
-| `go vet ./...` | Static analysis across all non-isolated packages (`0` findings in `v0.1.0-rc1`) |
-| `go test ./...` | Unit and package tests (`5,168 PASS / 0 FAIL / 49 SKIP` in `v0.1.0-rc1`; integration tests without active fixtures skip cleanly) |
+| `go vet ./...` | Static analysis across all non-isolated packages (`0` findings in `v0.1.0-rc2`, commit `81691bc`) |
+| `go test ./...` | Unit and package tests (`5,176 PASS / 0 FAIL / 49 SKIP` in `v0.1.0-rc2`, commit `81691bc`, Linux amd64; integration tests without active fixtures skip cleanly) |
 | `make -C extension PG_CONFIG=...` | Compile `pg_etcd.so` with zero warnings |
 | `python3 tests/sql/run-p1-native.py` | Spin up an isolated temporary PostgreSQL cluster and run the SQL ABI test suites |
 | `python3 tests/sql/run-p1-multidb.py` | Verify 8-database Lease worker supervision and tenant isolation on a temporary cluster |

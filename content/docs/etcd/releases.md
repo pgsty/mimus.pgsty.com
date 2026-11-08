@@ -11,7 +11,7 @@ icon: fa-solid fa-tag
 
 Each candidate record specifies its source commit, artifact SHA-256 digests, test platform, and verification scope. A result from an earlier checkpoint does not certify modified source bytes, and a local tag or tarball build does not constitute a public release.
 
-| Identifier | Value in `v0.1.0-rc1` | Meaning |
+| Identifier | Value in `v0.1.0-rc2` | Meaning |
 | --- | --- | --- |
 | Gateway product version | `0.1.0` | Reported by `pgetcd --version` and diagnostics `/version` (earlier P1/P2 checkpoints used `0.1.0-p1`) |
 | Extension version | `0.1.0` | Installed by `pg_etcd.control` and `pg_etcd--0.1.0.sql` |
@@ -19,9 +19,37 @@ Each candidate record specifies its source commit, artifact SHA-256 digests, tes
 | Advertised `Status.Version` | `3.6.0` | Used for `clientv3` and Kubernetes feature detection; does not claim full etcd 3.6 RPC coverage |
 {.wide}
 
+## v0.1.0-rc2 (2026-11-08) {#v0-1-0-rc2}
+
+`v0.1.0-rc2` is a local Git tag on commit `81691bc` (branch `main`); the verification ran on that commit. It replaces `v0.1.0-rc1`. The repository has no remote; neither the tag nor the archives are published. An earlier local rc2 tag on `feead4d`, with only the first readiness fix, was never pushed and was replaced the same day.
+
+### Changes since rc1 {#rc2-changes}
+
+- **Readiness under load** (commits `fad4d2f`, `db0577b`): the readiness check uses a reserved slot that only the readiness monitor uses. Client requests that find every publication slot busy wait up to 5 s instead of failing at once; no SQL starts while they wait. The number of slots and connections is unchanged. The gateway logs each readiness change.
+- **`Maintenance.Alarm`** (commit `81691bc`): the list query returns an empty list under a certified header, so `etcdctl endpoint health` reports healthy. Activation and deactivation return `Unimplemented`.
+
+### Artifacts {#rc2-artifacts}
+
+| Archive | SHA-256 |
+| --- | --- |
+| `pgetcd-0.1.0-linux-amd64.tar.gz` | `5353e1dec969a24bf0e620ac5b38aa155c8b9bb69dd9ed1efcbd9b27d167a3c8` |
+| `pgetcd-0.1.0-linux-arm64.tar.gz` | `c8715c4e5f0f1474546e04ba6d2dc49112f1501b1934b11c3675b8c57e99cc84` |
+| `pg_etcd-0.1.0-pg18-linux-amd64.tar.gz` | `3b7686da13211898de044b04fd38e1a4ca96be443b8039116f559756b10d9b07` |
+| `pg_etcd-0.1.0-pg18-linux-arm64.tar.gz` | `caae1311fd9e55b1356d003140b92b7a9d85001b249eb5cc68e2cb150c196a64` |
+{.wide}
+
+Contents, build commands and the `glibc` 2.38 requirement are the same as for [rc1](#artifacts). The extension source has not changed since rc1.
+
+### Verification results {#rc2-regression}
+
+The lean checklist of the [MVP goal](/docs/etcd/design/mvp-goal/#checklist) ran on 2026-11-08 on a clean checkout of `81691bc` (Linux amd64, PostgreSQL 18.6 container, default `pool_size = 32`): Go build, vet and `5,176 PASS / 0 FAIL / 49 SKIP` tests; extension SQL suites; `89 PASS` Watch and gateway race integration; `etcdctl` probes `50 PASS / 0 FAIL`; a few-minute concurrency test at 64 and 128 clients with `0` refused requests and `0` readiness withdrawals; the primary switchover smoke; and the archive install smoke on amd64 and arm64. The P1 audit was not repeated and Kubernetes conformance is outside the MVP verification scope. [Status](/docs/etcd/status/#regression) has the table, the performance numbers and the known issues.
+
 ## v0.1.0-rc1 (2026-11-08) {#v0-1-0-rc1}
 
-`v0.1.0-rc1` is a local Git tag on commit `250df4c` (`mvp/v0.1` branch). The release regression ran on commit `7e43446`; commit `250df4c` changes only `README.md`. Neither the tag nor the binary archives have been pushed or published. Follow-up `rc2` work is in progress on `mvp/v0.1` (`fad4d2f`).
+> [!NOTE]
+> Superseded by [v0.1.0-rc2](#v0-1-0-rc2), which fixes known issues 1 and 2 below.
+
+`v0.1.0-rc1` is a local Git tag on commit `250df4c` (`mvp/v0.1` branch). The release regression ran on commit `7e43446`; commit `250df4c` changes only `README.md`. Neither the tag nor the binary archives have been pushed or published. The `mvp/v0.1` branch has since been renamed `main`.
 
 ### Artifacts and build {#artifacts}
 
@@ -77,16 +105,17 @@ Measured once on `v0.1.0-rc1` (commit `7e43446`, Linux amd64) using `benchmark` 
 
 ### Known issues {#known-issues}
 
-`v0.1.0-rc1` has 8 recorded known issues, including readiness withdrawal when concurrent requests saturate `pool_size` (default `32`), `etcdctl endpoint health` failing on unimplemented `Maintenance.Alarm`, and `glibc` 2.38+ package requirements. See [Status — Known issues](/docs/etcd/status/#known-issues) for the full table and workarounds.
+`v0.1.0-rc1` had 8 recorded known issues. The first two, readiness withdrawal when concurrent requests filled `pool_size` (default `32`) and `etcdctl endpoint health` failing on the unimplemented `Maintenance.Alarm`, are fixed in rc2. The others, such as the `glibc` 2.38+ package requirement, carry over; [Status](/docs/etcd/status/#known-issues) lists the current rc2 issues.
 
 ### Upgrade policy {#upgrade}
 
-`v0.1.0-rc1` supports only a fresh schema `2` installation. In-place upgrade migration from earlier development checkpoints is not supported.
+`v0.1.0-rc1` and `v0.1.0-rc2` support only a fresh schema `2` installation; they share the schema, SQL ABI and extension, so moving from rc1 to rc2 replaces only the gateway binary. In-place upgrade migration from earlier development checkpoints is not supported.
 
 ## Historical checkpoints {#history}
 
 | Date | Candidate or checkpoint | Summary |
 | --- | --- | --- |
+| `2026-11-08` | `v0.1.0-rc2` (commit `81691bc`) | Readiness under load fixed, `Alarm` list query added; lean verification under the MVP goal |
 | `2026-11-08` | `v0.1.0-rc1` (commit `250df4c`, regression `7e43446`) | First MVP release candidate under Design 0357; Linux amd64/arm64 tarballs and regression checklist completed |
 | `2026-10-22` | `root-go1273-20261022` dependency upgrade | Upgraded root checkout to Go `1.27.3`, etcd API/client `3.7.2` (standard `google.golang.org/protobuf` bindings replacing `gogo`), gRPC `1.84.0`, protobuf `1.36.12`, and `grpc-gateway` `2.32.0` while keeping `pgx` `5.11.0`, SQL ABI `1`, and advertised `3.6.0` |
 | `2026-10-11` – `2026-11-04` | P3 native runtime and kernel checkpoints | Research series on custom PG wire/TLS, Go runtime accounting, and Linux kernel SLUB accounting; frozen on 2026-11-08 as post-MVP research (see [Frozen native P3 line](/docs/etcd/design/native-line/)) |

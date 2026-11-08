@@ -31,7 +31,7 @@ curl --cacert /path/to/server-ca.crt \
 `/livez` 仅检查网关 HTTP 处理器能否响应。`/readyz` 与 `/health` 还会在新事务中校验请求准入、主库连接、持久化身份以及 Lease 后台进程就绪状态，并等待同步 `COMMIT` 在 1 秒内完成。
 
 > [!WARNING]
-> 在 `v0.1.0-rc1` 中，`etcdctl endpoint health` 因调用未实现的 `Maintenance.Alarm` 会报错，请改用 `/readyz` 或 `etcdctl endpoint status`。此外，`rc1` 中每秒一次的就绪检查与客户端请求共用 `pool_size` 槽位；请将 `pool_size` 设得高于单网关峰值并发，避免高负载下就绪检查超时。
+> 从 `v0.1.0-rc2`（提交 `81691bc`）起，`etcdctl endpoint health` 显示 healthy；就绪检查改走专用槽位，客户端负载占满 `pool_size` 也不会撤销就绪状态。网关在每次变化时记录 `tenant readiness withdrawn: <原因>` 和 `tenant readiness granted`，可以对 withdrawn 这一行告警。`v0.1.0-rc1` 中 `endpoint health` 会失败，就绪检查也与客户端共用槽位。
 
 ## Prometheus 指标 {#metrics}
 
@@ -72,5 +72,5 @@ curl --cacert /path/to/server-ca.crt \
 
 所有 KV 数据、事件历史、修订清单、历史锚点、租约与发布屏障都保存在 PostgreSQL 的 `etcd` schema 表中。
 
-- **手工主库切换**：要保证已向客户端确认的写入在主库故障后零丢失，PostgreSQL 主库必须开启 `synchronous_commit = on` 并配置同步备库。提升同步备库为新主库后，将 `PGETCD_DSN` 指向新主库并重启 `pgetcd`。在 `v0.1.0-rc1` 主库切换冒烟测试中，提升备库后重启网关耗时 `1.03 s`，已确认的 `52/52` 次写入全部保留。
+- **手工主库切换**：要保证已向客户端确认的写入在主库故障后零丢失，PostgreSQL 主库必须开启 `synchronous_commit = on` 并配置同步备库。提升同步备库为新主库后，将 `PGETCD_DSN` 指向新主库并重启 `pgetcd`。在 `v0.1.0-rc2` 主库切换冒烟测试中（提交 `81691bc`，2026-11-08），提升备库后重启网关耗时 `1.03 s`，已确认的 `52/52` 次写入全部保留。该测试只验证运维步骤，不提供 fencing。
 - **数据库恢复**：网关启动与周期性元数据检查会核对 `database_name`、`database_oid`、`cluster_id`、`member_id` 与 `restore_generation`。核对这些持久化身份前，恢复出的数据库实例应保持网络隔离。自动切换 fencing 与离线 PITR 协议恢复工具（`pgetcd-restore`）属于 MVP 之后的路线图（见[高可用路线图](/docs/etcd/design/ha-roadmap/)与[离线协议恢复](/docs/etcd/design/recovery/)）。

@@ -26,7 +26,7 @@ etcdctl endpoint status --write-out=table
 
 端点主机名或 IP 必须与网关服务端证书（`server.crt`）匹配，客户端证书（`tenant-client.crt`）必须包含该租户的 URI SAN（`spiffe://pgetcd/tenant/demo`）。`ETCDCTL_CACERT` 指向签发网关服务端证书的 CA。
 
-`etcdctl endpoint status` 会输出租户的逻辑成员 ID、当前修订号、对外声明版本（`3.6.0`）以及 PostgreSQL 关系表大小。在 `v0.1.0-rc1` 上不要使用 `etcdctl endpoint health`（`Maintenance.Alarm` 未实现）。若命令报错，见[故障排查](/docs/etcd/operations/troubleshooting/)。
+`etcdctl endpoint status` 会输出租户的逻辑成员 ID、当前修订号、对外声明版本（`3.6.0`）以及 PostgreSQL 关系表大小。从 `v0.1.0-rc2` 起，`etcdctl endpoint health` 会显示 healthy；在 `v0.1.0-rc1` 上它会失败，因为当时 `Maintenance.Alarm` 尚未实现。若命令报错，见[故障排查](/docs/etcd/operations/troubleshooting/)。
 
 ## 读写键值 {#kv}
 

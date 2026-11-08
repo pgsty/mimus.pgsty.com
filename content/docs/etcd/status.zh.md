@@ -5,86 +5,87 @@ weight: 80
 icon: fa-solid fa-flask-vial
 ---
 
-`pgetcd` 当前处于**候选版本**（Release candidate）状态。项目于 2026-11-08 批准 Design 0357，将 MVP 发布候选 `v0.1.0-rcN` 定为唯一当前完成条件，并将 P3 生产级高可用与 native 运行时路线冻结为 MVP 之后的路线图。
+`pgetcd` 当前处于**候选版本**状态。项目于 2026-11-08 批准 [MVP 目标](/docs/etcd/design/mvp-goal/)：发布候选 `v0.1.0-rcN` 是唯一的当前完成条件，P3 高可用和 native 运行时工作移出当前范围。
 
 ## 当前候选版本 {#candidate}
 
 | 项目 | 说明 |
 | --- | --- |
 | 状态 | **候选版本** |
-| 本地标签 | `v0.1.0-rc1`，指向 `mvp/v0.1` 分支提交 `250df4c`；回归测试在提交 `7e43446` 上执行（与 `250df4c` 仅相差 `README.md`） |
-| 发布状态 | 仅在本地打 tag 并生成压缩包，尚未推送到远端或公开发布 |
-| 后续进展 | `mvp/v0.1` 分支正在推进 `rc2` 修复（如提交 `fad4d2f` 为就绪检查预留专用槽位）；本页所有测试数字严格绑定 `v0.1.0-rc1` |
+| 本地标签 | `v0.1.0-rc2`，指向 `main` 分支提交 `81691bc`；验证于 2026-11-08 在该提交上执行 |
+| 已被取代 | `v0.1.0-rc1`，提交 `250df4c` |
+| 发布状态 | 只有本地 tag 和本地压缩包；仓库没有远程，未公开发布 |
 | 工具链与底座 | Go `1.27.3`（`CGO_ENABLED=0`）、etcd API/client `3.7.2`、gRPC `1.84.0`、`pgx` `5.11.0`、PostgreSQL `18.6` |
 | SQL ABI 与 schema | 产品版本 `0.1.0`、扩展版本 `0.1.0`、SQL ABI `1`、schema `2`、对外声明 etcd 版本 `3.6.0` |
 {.fields}
 
-## 发布回归结果 {#regression}
+## 相对 rc1 的修复 {#fixed}
 
-`v0.1.0-rc1` 回归测试于 2026-11-08 在提交 `7e43446` 的干净检出上单线执行。Linux amd64 环境为 Ubuntu 26.04（32 核）上的 PostgreSQL 18.6 容器；Linux arm64 环境为 Apple Silicon 上 Docker Desktop 的 `linux/arm64` 容器。
+- **负载下的就绪状态**（提交 `fad4d2f`、`db0577b`）：每秒一次的就绪检查改走一个专用槽位。客户端请求遇到发布槽位全忙时，最多排队 5 秒，而不是立即失败。并发达到或超过 `pool_size` 时，网关不再报告 `tenant is not ready`。就绪状态每次变化都会写一条日志。
+- **`etcdctl endpoint health`**（提交 `81691bc`）：`Maintenance.Alarm` 的列表查询返回空列表，`endpoint health` 显示 healthy。告警的激活和解除仍返回 `Unimplemented`。
+
+## 验证结果 {#regression}
+
+`v0.1.0-rc2` 的验证于 2026-11-08 在提交 `81691bc` 的干净检出上执行，按 [MVP 目标](/docs/etcd/design/mvp-goal/#checklist)中的精简清单进行。环境为 Linux amd64（Ubuntu 26.04）上的 PostgreSQL 18.6 容器，网关使用默认的 `pool_size = 32`。
 
 | 检查项 | 平台 | 结果 | 说明 |
 | --- | --- | --- | --- |
-| `go build ./cmd/...` | amd64、arm64 | 通过 | 静态编译生成网关二进制 |
-| `go vet ./...` | amd64、arm64 | 通过 | `0` 条告警 |
-| `go test ./...` | amd64、arm64 | 通过 | `5,168 PASS / 0 FAIL / 49 SKIP`（SKIP 均为需要专用夹具的集成测试） |
-| 扩展构建与 SQL 套件 | amd64、arm64 | 通过 | `0` 编译警告；通过 12 个 P1 SQL 套件、P2 KV 输出套件与 1,001 次持久 Tail 调用 |
-| Watch 与网关并发竞争集成 | amd64 | 通过 | `88 PASS`，含 NOTIFY 唤醒与轮询回退场景 |
-| P1 混合模型审计 | amd64 | 通过 | 2 个 mTLS 网关、5,002 个窗口内完成 `100,000` 次混合调用、`30,011` 次租约调用与 `20,006` 次控制操作；未知结果 `0` |
-| 官方 `etcdctl` 3.6.15 / 3.7.2 探针 | amd64 | `48 PASS / 2 FAIL` | 2 项失败均为 `endpoint health`（`rc1` 未实现 `Maintenance.Alarm`） |
-| 官方 `clientv3` 3.6.15 / 3.7.2 Watch | amd64 | 通过 | Watch 创建、过滤、进度通知与断线重连全部通过 |
-| `k8s.io/apiserver` 0.36.4 / 0.37.1 存储探针 | amd64 | 通过 | 两个版本各通过 `65` 项测试，含 1.37 `RangeStream` 一元回退 |
-| 主库切换冒烟 | amd64 | 通过 | 崩溃停止主库、提升同步备库后重启网关耗时 `1.03 s`；`52/52` 次已确认写入全部保留 |
-| 压缩包安装冒烟 | amd64、arm64 | 通过 | 4 个 `tar.gz` 包在原版 `postgres:18.6` 镜像中完成安装、`CREATE EXTENSION`、就绪检查与读写验证 |
-| Kubernetes conformance | — | 未执行 | 不在 MVP 回归清单内；历史结果见[前序冻结候选](#frozen-candidate) |
+| `go build ./cmd/...`、`go vet ./...`、`go test ./...` | amd64 | 通过 | vet `0` 条；`5,176 PASS / 0 FAIL / 49 SKIP`（SKIP 均为需要专用夹具的集成测试） |
+| 扩展构建与 SQL 套件 | amd64 | 通过 | P1 的 12 个 SQL 套件、P2 KV 输出套件和 1,001 次持久 Tail 调用 |
+| Watch 与网关 race 集成 | amd64 | 通过 | `89 PASS`；wake 与轮询兜底场景通过 |
+| 官方 `etcdctl` 3.6.15 / 3.7.2 探针 | amd64 | 通过 | `50 PASS / 0 FAIL`，包括 `endpoint health` |
+| 几分钟的并发压测 | amd64 | 通过，有一项已知问题 | 64 并发写 10 万次（171 秒）、128 并发写 10 万次（168 秒）、128 并发读 5 万次（88 秒）：被拒绝的请求 `0`，就绪撤销 `0` 次；长连接 Watch 始终没有断开，但事件有延迟（已知问题 1） |
+| 主库切换冒烟 | amd64 | 通过 | 崩溃停止主库，promote 同步备库后重启网关用时 `1.03 秒`；`52/52` 次已确认写入全部保留 |
+| 安装冒烟 | amd64、arm64 | 通过 | 4 个 `tar.gz` 在原版 `postgres:18.6` 上完成安装、`CREATE EXTENSION`、就绪检查和读写 |
+| Kubernetes conformance | — | 不在 MVP 验证范围内 | 参考：`rc1` 上 `k8s.io/apiserver` 0.36.4 和 0.37.1 的存储探针各通过 `65` 项 |
 {.wide}
+
+P1 混合模型审计（10 万次调用）已在 `rc1` 上通过，不再属于清单。`rc1` 的完整结果见[发布记录](/docs/etcd/releases/)。
 
 > [!IMPORTANT]
-> 主库切换冒烟仅验证手工运维流程（提升同步备库、更新 `PGETCD_DSN`、重启网关）。`pgetcd` `v0.1.0-rc1` 不提供自动 fencing 或主从切换期间的响应一致性保证。
+> 主库切换冒烟只验证手工运维步骤：promote 同步备库，把 `PGETCD_DSN` 指向它，然后重启网关。`pgetcd` `v0.1.0-rc2` 不提供自动 fencing，也不保证切换期间的响应一致性。
 
-## 性能基线 {#performance}
+## 性能数字 {#performance}
 
-以下数字于 `v0.1.0-rc1`（提交 `7e43446`，Linux amd64）单次实测，拓扑为同机两个网关、一个 PostgreSQL 18.6 主库与一个同步备库，压测工具为 etcd `v3.6.15` 自带的 `benchmark`。64 客户端测试均将 `pool_size` 设为 `128` 以规避已知问题 1。这些数据仅作基线记录，不构成 SLA。
+在 `v0.1.0-rc2`（提交 `81691bc`，Linux amd64，2026-11-08）上测量一次。拓扑为两个网关（默认 `pool_size = 32`）、一个 PostgreSQL 18.6 主库和同机的一个同步备库，工具为 etcd `v3.6.15` 自带的 `benchmark`。这些是观测值，不是 SLA。
 
-| 负载 | 吞吐（ops/s） | p50 延迟 | p99 延迟 |
-| --- | --- | --- | --- |
-| `Put` 256 B，1 客户端 | `591` | `1.6 ms` | `3.1 ms` |
-| `Range`（线性一致），1 客户端 | `482` | `1.7 ms` | `3.1 ms` |
-| `Put` 256 B，64 客户端 | `535` | `76 ms` | `632 ms` |
-| `Put` 8 KiB，64 客户端 | `474` | `67 ms` | `662 ms` |
-| `Range`（线性一致），64 客户端 | `561` | `115 ms` | `125 ms` |
-| `Txn`（4 次写入），64 客户端 | `357` | `174 ms` | `491 ms` |
-| `LeaseKeepAlive`，64 客户端 | `992` | `64 ms` | `71 ms` |
+| 负载 | 吞吐（次/秒） | p50 延迟 | p99 延迟 | 被拒 |
+| --- | --- | --- | --- | --- |
+| `Put` 256 B，1 个客户端 | `628` | `1.6 ms` | `2.7 ms` | `0` |
+| `Range`（线性一致），1 个客户端 | `734` | `1.3 ms` | `2.4 ms` | `0` |
+| `Put` 256 B，64 个客户端 | `585` | `72 ms` | `538 ms` | `0` |
+| `Put` 256 B，128 个客户端 | `595` | `185 ms` | `586 ms` | `0` |
+| `Range`（线性一致），128 个客户端 | `569` | `231 ms` | `248 ms` | `0` |
 {.wide}
 
-## v0.1.0-rc1 已知问题 {#known-issues}
+## v0.1.0-rc2 已知问题 {#known-issues}
 
-| # | 问题 | 影响与规避方式 |
+| # | 问题 | 影响与规避 |
 | --- | --- | --- |
-| 1 | 高并发负载下网关自判未就绪 | 每秒一次的就绪检查与客户端请求共用 `pool_size` 个发布槽位和元数据锁。当单网关并发请求占满 `pool_size`（默认 `32`）时，就绪检查在 1 秒后超时，网关对所有请求返回 `Unavailable: tenant is not ready`，已有 Watch 流被迫重连。`rc1` 规避方式：将 `pool_size` 设得高于单网关峰值并发，并用 `max_rpc_connections` 限制连接数。 |
-| 2 | `etcdctl endpoint health` 报告 unhealthy | `endpoint health` 会调用 `Maintenance.Alarm`，而在 `rc1` 中该接口返回 `Unimplemented`。请改用 `etcdctl endpoint status` 或诊断端口的 `/readyz`。 |
-| 3 | `rc1` 未运行 Kubernetes conformance | 完整 conformance 需要外部集群测试环境，不在精简后的 MVP 验证范围内；`rc1` 改为执行 `k8s.io/apiserver` `0.36.4` 与 `0.37.1` 的 65 项存储探针。 |
-| 4 | 扩展二进制包依赖 `glibc` 2.38+ | 预构建扩展包基于 Debian 13 / Ubuntu 24.04+ 与 PostgreSQL 18 构建。EL8/EL9、Debian 12、Ubuntu 22.04 等旧发行版需从源码编译，目前尚无 RPM 或 DEB 包。 |
-| 5 | 吞吐约 550 ops/s（含读请求） | 读请求同样需要获取 `etcd.meta` 锁、写入发布屏障并等待同步 `COMMIT`；64 客户端并发下 `Put` 的 p99 延迟约 `0.6 s`。 |
-| 6 | 历史 SQL/P2 测试驱动需修补路径 | `tests/sql/run-p1-native.py` 仍断言旧的 P1 2 MiB 输出上限并写死 macOS `.dylib` 后缀，P2 驱动写死了 Homebrew 路径。 |
-| 7 | 就绪状态变更未打日志且启动横幅陈旧 | `rc1` 在就绪状态切换时不输出日志，启动日志仍打印 `"P1 incomplete"`。 |
-| 8 | arm64 平台测试覆盖较窄 | `linux/arm64` 仅执行了 Go 单元测试、扩展 SQL 套件与安装包冒烟；Watch 竞争集成、性能基线与主库切换冒烟仅在 `linux/amd64` 上执行。 |
+| 1 | 持续高写入时 Watch 事件延迟 | Watch 读取器每次 `_tail_v2` 调用只读一个修订，每次都是一个要拿元数据锁并等同步 `COMMIT` 的事务，而且与客户端请求共用槽位。写入接近吞吐上限时读取会落后；连接不会断开，写入回落后会追上。在 `81691bc` 上实测：128 并发、52 秒写入 3 万次后，Watch 在 24 秒后才送达最后一个事件。空闲时事件立即送达。 |
+| 2 | 吞吐约 600 次/秒，读也计算在内 | 读同样要获取 `etcd.meta` 锁、写发布屏障并等同步 `COMMIT`。超出发布槽位的请求最多排队 5 秒，仍未轮到才返回 `ResourceExhausted`。 |
+| 3 | 扩展包需要 `glibc` 2.38 及以上 | 预编译扩展包面向 Debian 13 / Ubuntu 24.04 及以上和 PostgreSQL 18。EL8/EL9、Debian 12、Ubuntu 22.04 需要从源码构建；暂时没有 RPM 和 DEB 包。 |
+| 4 | Kubernetes conformance 不在 MVP 验证范围内 | `rc1` 上的上游存储探针各通过 `65` 项，只作参考。 |
+| 5 | 历史 SQL/P2 测试驱动需要修补路径 | `tests/sql/run-p1-native.py` 仍按 P1 的 2 MiB 输出上限断言，并写死 macOS `.dylib` 后缀；P2 驱动写死了 Homebrew 路径。 |
+| 6 | 启动日志过时 | 启动日志仍打印 `"P1 incomplete"`。 |
+| 7 | arm64 验证范围较小 | `rc2` 在 `linux/arm64` 上只做了打包和安装冒烟；`rc1` 还运行了 Go 单元测试和扩展 SQL 套件。 |
 {.wide}
 
 ## 前序冻结候选（2026-10-08） {#frozen-candidate}
 
-在升级到 Go `1.27.3` 之前，2026-10-08 的冻结候选（`0.1.0-p1`，Go `1.27.1`，PostgreSQL `18.6`）完成了最初的 P0（17 项）、P1（22 组）与 P2（20 组）验收门禁：
+在根目录升级到 Go `1.27.3` 之前，2026-10-08 的冻结候选（`0.1.0-p1`、Go `1.27.1`、PostgreSQL `18.6`）完成了 P0（17 项）、P1（22 组）和 P2（20 组）验收：
 
-- **P1 百万次混合模型审计**：在单主库上通过独立模型与双流 Watch 审计验证了 `1,000,000` 次混合 KV 与租约调用。
-- **P2 Kubernetes 存储套件**：在 `1.36.4` 上取得 `1,219 PASS / 0 FAIL / 8 SKIP`，在 `1.37.1` 上取得 `1,196 PASS / 9 FAIL / 4 SKIP`（`1.37.1` 的 9 项失败全部属于已声明不支持的原生 `RangeStream` 与物理 `Compact` 用例）。
-- **P2 选定 Kubernetes conformance**：`1.36.4` 通过 `446` 项，`1.37.1` 通过 `462` 项，运行时跳过为 0。
+- **P1 混合模型审计**：在单主库上执行 `1,000,000` 次 KV 与 Lease 混合操作，由独立模型和两条 Watch 流审计。
+- **P2 Kubernetes 存储套件**：`1.36.4` 上 `1,219 PASS / 0 FAIL / 8 SKIP`，`1.37.1` 上 `1,196 PASS / 9 FAIL / 4 SKIP`（`1.37.1` 的 9 项失败都属于已声明不支持的 `RangeStream` 和物理 `Compact`）。
+- **P2 选定 Kubernetes conformance**：`1.36.4` 通过 `446` 项，`1.37.1` 通过 `462` 项，运行时无跳过。
 
-这些历史结果用于界定 MVP 的 API 范围，不能直接代表更新后的 `v0.1.0-rc1` 根目录构建。
+这些结果界定了 MVP 的 API 范围，但不能证明更新的 `v0.1.0-rc2` 二进制。
 
-## MVP 之后的路线图 {#roadmap}
+## MVP 之后 {#roadmap}
 
-以下工作不在 `v0.1.0` MVP 范围内，保留为后续路线图：
+[MVP 目标](/docs/etcd/design/mvp-goal/#deferred)推迟了以下事项：
 
-- **MVP+1 HTTP/JSON 网关与 Patroni DCS 支持**：补齐 Patroni `etcd3` 客户端所需的 HTTP/JSON 网关路径，并在独立 PostgreSQL 集群上完成 Patroni 验证。
-- **生产级高可用与 fencing（P3）**：代际 fencing、同步备库提升门禁，以及基于 `pgetcd-restore` 与 `PGETCD_REVISION_JOURNAL` 的离线 PITR 协议恢复（见[高可用路线图](/docs/etcd/design/ha-roadmap/)与[离线协议恢复](/docs/etcd/design/recovery/)）。
-- **已冻结的 native P3 研究路线**：自研 PostgreSQL 线协议/TLS 栈、定制 Go 运行时内存记账与 Linux 内核 SLUB 记账（见[已冻结的 native P3 路线](/docs/etcd/design/native-line/)）。
+- **HA 支持**：需要时再定义范围和验证方式。早先的设计材料保留在 [HA 路线图](/docs/etcd/design/ha-roadmap/)和[恢复设计](/docs/etcd/design/recovery/)中。
+- **MVP+1：HTTP/JSON 网关与 Patroni**：补上 Patroni `etcd3` 客户端使用的 HTTP/JSON 路径，并在 pgetcd 由另一个 PostgreSQL 集群承载的前提下验证 Patroni。
+- **`RangeStream` 等尚未实现的 RPC**、安全专项复核，以及 Mimus 共享运行时。
+- 冻结的 native 研究路线只作为资料保留，见[冻结的 native 路线](/docs/etcd/design/native-line/)。

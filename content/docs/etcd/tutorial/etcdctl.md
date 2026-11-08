@@ -26,7 +26,7 @@ etcdctl endpoint status --write-out=table
 
 The endpoint hostname or IP must match the gateway server certificate (`server.crt`), and the client certificate (`tenant-client.crt`) must carry the tenant's URI SAN (`spiffe://pgetcd/tenant/demo`). `ETCDCTL_CACERT` points to the CA that signed the gateway server certificate.
 
-`etcdctl endpoint status` prints the tenant's logical member ID, current revision, advertised version (`3.6.0`), and PostgreSQL relation size. Do not use `etcdctl endpoint health` on `v0.1.0-rc1` because `Maintenance.Alarm` is unimplemented. If `endpoint status` fails, see [Troubleshooting](/docs/etcd/operations/troubleshooting/).
+`etcdctl endpoint status` prints the tenant's logical member ID, current revision, advertised version (`3.6.0`), and PostgreSQL relation size. `etcdctl endpoint health` reports healthy from `v0.1.0-rc2`; on `v0.1.0-rc1` it fails because `Maintenance.Alarm` was unimplemented. If `endpoint status` fails, see [Troubleshooting](/docs/etcd/operations/troubleshooting/).
 
 ## Read and write keys {#kv}
 

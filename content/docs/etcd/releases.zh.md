@@ -11,7 +11,7 @@ icon: fa-solid fa-tag
 
 每条候选记录均标明源码提交、制品 SHA-256 摘要、测试平台与验证范围。早期检查点的通过记录不能证明修改后的源码，本地 tag 或本地构建压缩包也不代表公开发布。
 
-| 标识项 | `v0.1.0-rc1` 取值 | 含义 |
+| 标识项 | `v0.1.0-rc2` 取值 | 含义 |
 | --- | --- | --- |
 | 网关产品版本 | `0.1.0` | 由 `pgetcd --version` 与诊断接口 `/version` 返回（早期 P1/P2 检查点使用 `0.1.0-p1`） |
 | 扩展版本 | `0.1.0` | 由 `pg_etcd.control` 与 `pg_etcd--0.1.0.sql` 安装 |
@@ -19,9 +19,37 @@ icon: fa-solid fa-tag
 | 对外声明的 `Status.Version` | `3.6.0` | 供 `clientv3` 与 Kubernetes 进行特性探测，不代表实现了全部 etcd 3.6 RPC |
 {.wide}
 
+## v0.1.0-rc2（2026-11-08） {#v0-1-0-rc2}
+
+`v0.1.0-rc2` 是 `main` 分支提交 `81691bc` 上的本地 Git tag，验证就在该提交上执行。它取代 `v0.1.0-rc1`。仓库没有远程，tag 和压缩包都未公开发布。当天早些时候曾有一个指向 `feead4d`、只含第一项就绪修复的本地 rc2 tag，从未推送，已被替换。
+
+### 相对 rc1 的变化 {#rc2-changes}
+
+- **负载下的就绪状态**（提交 `fad4d2f`、`db0577b`）：就绪检查改走一个只有就绪监视器使用的专用槽位。客户端请求遇到发布槽位全忙时最多排队 5 秒，而不是立即失败；排队期间不启动任何 SQL。槽位数和连接数不变。网关会记录每次就绪状态变化。
+- **`Maintenance.Alarm`**（提交 `81691bc`）：列表查询返回带认证响应头的空列表，`etcdctl endpoint health` 显示 healthy。激活与解除返回 `Unimplemented`。
+
+### 制品 {#rc2-artifacts}
+
+| 压缩包 | SHA-256 |
+| --- | --- |
+| `pgetcd-0.1.0-linux-amd64.tar.gz` | `5353e1dec969a24bf0e620ac5b38aa155c8b9bb69dd9ed1efcbd9b27d167a3c8` |
+| `pgetcd-0.1.0-linux-arm64.tar.gz` | `c8715c4e5f0f1474546e04ba6d2dc49112f1501b1934b11c3675b8c57e99cc84` |
+| `pg_etcd-0.1.0-pg18-linux-amd64.tar.gz` | `3b7686da13211898de044b04fd38e1a4ca96be443b8039116f559756b10d9b07` |
+| `pg_etcd-0.1.0-pg18-linux-arm64.tar.gz` | `caae1311fd9e55b1356d003140b92b7a9d85001b249eb5cc68e2cb150c196a64` |
+{.wide}
+
+内容、构建命令和 `glibc` 2.38 要求与 [rc1](#artifacts) 相同。扩展源码自 rc1 以来没有变化。
+
+### 验证结果 {#rc2-regression}
+
+2026-11-08 在 `81691bc` 的干净检出上按 [MVP 目标](/docs/etcd/design/mvp-goal/#checklist)的精简清单执行（Linux amd64，PostgreSQL 18.6 容器，默认 `pool_size = 32`）：Go 构建、vet 和测试（`5,176 PASS / 0 FAIL / 49 SKIP`）；扩展 SQL 套件；Watch 与网关 race 集成 `89 PASS`；`etcdctl` 探针 `50 PASS / 0 FAIL`；64 和 128 并发各几分钟的压测，被拒绝的请求 `0`、就绪撤销 `0` 次；主库切换冒烟；amd64 与 arm64 安装冒烟。P1 审计没有重跑，Kubernetes conformance 不在 MVP 验证范围内。表格、性能数字和已知问题见[状态](/docs/etcd/status/#regression)。
+
 ## v0.1.0-rc1（2026-11-08） {#v0-1-0-rc1}
 
-`v0.1.0-rc1` 是 `mvp/v0.1` 分支提交 `250df4c` 上的本地 Git tag。发布回归在提交 `7e43446` 上执行；提交 `250df4c` 仅更新了 `README.md`。该 tag 与构建产物均未推送或公开发布。`mvp/v0.1` 分支上的后续 `rc2` 修复正在进行中（`fad4d2f`）。
+> [!NOTE]
+> 已被 [v0.1.0-rc2](#v0-1-0-rc2) 取代，下文第 1、2 项已知问题已在 rc2 修复。
+
+`v0.1.0-rc1` 是 `mvp/v0.1` 分支提交 `250df4c` 上的本地 Git tag。发布回归在提交 `7e43446` 上执行；提交 `250df4c` 仅更新了 `README.md`。该 tag 与构建产物均未推送或公开发布。`mvp/v0.1` 分支后来改名为 `main`。
 
 ### 制品与构建方式 {#artifacts}
 
@@ -77,16 +105,17 @@ icon: fa-solid fa-tag
 
 ### 已知问题 {#known-issues}
 
-`v0.1.0-rc1` 共记录 8 项已知问题，包括并发请求占满 `pool_size`（默认 `32`）时就绪检查超时导致网关自判未就绪、`etcdctl endpoint health` 因未实现 `Maintenance.Alarm` 报错，以及扩展二进制包依赖 `glibc` 2.38+。完整列表与规避方法见[状态——已知问题](/docs/etcd/status/#known-issues)。
+`v0.1.0-rc1` 共记录 8 项已知问题。前两项，即并发请求占满 `pool_size`（默认 `32`）时网关自判未就绪，以及 `etcdctl endpoint health` 因 `Maintenance.Alarm` 未实现而报告 unhealthy，已在 rc2 修复。其余问题（如扩展包需要 `glibc` 2.38 及以上）仍然存在；当前 rc2 的问题见[状态](/docs/etcd/status/#known-issues)。
 
 ### 升级策略 {#upgrade}
 
-`v0.1.0-rc1` 仅支持全新安装 schema `2`，不支持从早期开发检查点原地升级。
+`v0.1.0-rc1` 和 `v0.1.0-rc2` 仅支持全新安装 schema `2`，不支持从早期开发检查点原地升级。两者的 schema、SQL ABI 和扩展相同，从 rc1 换到 rc2 只需替换网关二进制。
 
 ## 历史检查点 {#history}
 
 | 日期 | 候选或检查点 | 摘要 |
 | --- | --- | --- |
+| `2026-11-08` | `v0.1.0-rc2`（提交 `81691bc`） | 修复负载下的就绪状态，补上 `Alarm` 列表查询；按 MVP 目标做精简验证 |
 | `2026-11-08` | `v0.1.0-rc1`（提交 `250df4c`，回归 `7e43446`） | Design 0357 下的首个 MVP 候选版本；完成 Linux amd64/arm64 制品构建与回归清单 |
 | `2026-10-22` | `root-go1273-20261022` 根目录依赖升级 | 根目录升级至 Go `1.27.3`、etcd API/client `3.7.2`（以标准 `google.golang.org/protobuf` 替代 `gogo` 绑定）、gRPC `1.84.0`、protobuf `1.36.12` 与 `grpc-gateway` `2.32.0`，保留 `pgx` `5.11.0`、SQL ABI `1` 与兼容声明 `3.6.0` |
 | `2026-10-11` – `2026-11-04` | P3 native 运行时与内核记账检查点 | 围绕自写 PG 线协议/TLS、Go 运行时内存记账与 Linux 内核 SLUB 记账的研究检查点；已于 2026-11-08 冻结为 MVP 后研究资料（见[已冻结的 native P3 路线](/docs/etcd/design/native-line/)） |

@@ -5,20 +5,20 @@ weight: 30
 icon: fa-solid fa-list-check
 ---
 
-本页说明 `pgetcd` `v0.1.0-rc1`（本地 tag 指向提交 `250df4c`，2026-11-08 在提交 `7e43446` 上完成回归）与 2026-10-08 冻结验收候选（`0.1.0-p1`）的 API 范围、资源限制、明确声明的行为差异及验证证据。
+本页说明 `pgetcd` `v0.1.0-rc2`（本地 tag 指向提交 `81691bc`，2026-11-08 完成验证）与 2026-10-08 冻结验收候选（`0.1.0-p1`）的 API 范围、资源限制、明确声明的行为差异及验证证据。`v0.1.0-rc1`（提交 `250df4c`）已被取代，文中注明处保留了它的结果。
 
 ## MVP 支持范围 {#scope}
 
 `pgetcd` 在单个 PostgreSQL 18 主库上提供 etcd v3 gRPC API 的子集。
 
-| 领域 | `v0.1.0-rc1` 支持内容 |
+| 领域 | `v0.1.0-rc2` 支持内容 |
 | --- | --- |
 | 部署模型 | 单个 PostgreSQL 18 主库；每个租户一个网关进程，对应一个独立数据库与一个 SQL 角色 |
 | KV | `Range`、`Put`、`DeleteRange`、`Txn`，含按历史修订读取、条件比较、嵌套分支与 `prev_kv` |
 | 压缩 | `Compact`，仅支持逻辑压缩 |
 | 租约 | `LeaseGrant`、`LeaseRevoke`、`LeaseTimeToLive`、`LeaseLeases`、`LeaseKeepAlive` |
 | Watch | 单条流复用多个 watch、指定起始修订、事件过滤、`prev_kv`、进度通知、分片与断线重连 |
-| 集群与状态 | `MemberList` 与 `Status`，向客户端报告单个逻辑成员 |
+| 集群与状态 | `MemberList` 与 `Status`，向客户端报告单个逻辑成员；`Alarm` 列表查询，返回空列表 |
 | 客户端认证 | 双向 TLS，校验证书 URI SAN `spiffe://pgetcd/tenant/<tenant>` |
 | 平台 | Linux amd64 与 arm64；PostgreSQL 18.6 |
 {.wide}
@@ -28,9 +28,9 @@ MVP 目标场景：
 - 使用官方 etcd Go `clientv3` 或 `etcdctl` 的应用（配置管理、服务发现与基于租约的协调）。
 - 小规模集群或开发测试集群的 Kubernetes `kube-apiserver` 存储后端。
 
-`v0.1.0-rc1` 不支持的能力：
+`v0.1.0-rc2` 不支持的能力：
 
-- **未实现的 RPC（返回 gRPC `Unimplemented`）**：`RangeStream`、物理压缩 `Compact`（`physical=true`）、全部 `Auth`/`User`/`Role` 认证接口、成员变更（`MemberAdd`、`MemberRemove`、`MemberUpdate`、`MemberPromote`）、除 `Status` 外的 Maintenance 接口（`Alarm`、`Defragment`、`Hash`、`HashKV`、`Snapshot`、`MoveLeader`），以及 `Lock` 和 `Election` 服务。
+- **未实现的 RPC（返回 gRPC `Unimplemented`）**：`RangeStream`、物理压缩 `Compact`（`physical=true`）、全部 `Auth`/`User`/`Role` 认证接口、成员变更（`MemberAdd`、`MemberRemove`、`MemberUpdate`、`MemberPromote`）、除 `Status` 和 `Alarm` 列表查询外的 Maintenance 接口（告警的激活与解除、`Defragment`、`Hash`、`HashKV`、`Snapshot`、`MoveLeader`），以及 `Lock` 和 `Election` 服务。
 - **高可用（HA）语义**：主库切换期间不提供自动 fencing，也不承诺切换窗口内的响应一致性。PostgreSQL 主库切换后，运维人员需将 `PGETCD_DSN` 指向新主库并重启网关。
 - **HTTP/JSON 网关**：仅提供 gRPC 接口。
 - **从库读取、单 PostgreSQL 实例超过 8 个租户库、原地升级迁移与性能 SLA**。
@@ -49,16 +49,17 @@ HTTP/JSON 网关与 Patroni 验证列入 MVP+1 计划。即使未来支持，作
 | `Compact` | 逻辑压缩、推进历史锚点、保留压缩边界事件 | `physical=true` 返回 `Unimplemented` |
 | `LeaseGrant`、`LeaseKeepAlive`、`LeaseTimeToLive`、`LeaseLeases`、`LeaseRevoke` | 持久化租约表、后台工作进程驱动过期、撤销或过期时原子删除绑定键 | 单个 PostgreSQL 事务只允许一次公开租约调用，不可与 KV 调用混用 |
 | `Watch` | 单流多 watch、创建与取消、过滤、`prev_kv`、`RequestProgress`、分片与重连 | 单租户流数与缓冲字节受限；创建响应本身不推进进度游标 |
-| `MemberList`、`Status` | 报告单个逻辑租户成员、经提交认证的集群与成员身份、当前修订号与关系表大小 | 不模拟 Raft 节点拓扑；`v0.1.0-rc1` 未实现 `Maintenance.Alarm` |
+| `MemberList`、`Status` | 报告单个逻辑租户成员、经提交认证的集群与成员身份、当前修订号与关系表大小 | 不模拟 Raft 节点拓扑 |
+| `Alarm`（`v0.1.0-rc2` 起） | 列表查询返回带认证响应头的空列表；租户未就绪时返回 `Unavailable` | 告警的激活与解除返回 `Unimplemented` |
 {.wide}
 
-由于 `v0.1.0-rc1` 中 `Maintenance.Alarm` 返回 `Unimplemented`，执行 `etcdctl endpoint health` 会报错（`etcdctl` 3.6.15 与 3.7.2 探针合计 `48 PASS / 2 FAIL`，失败项均为 `endpoint health`）。在 `v0.1.0-rc1` 上请改用 `etcdctl endpoint status` 或诊断端口的 `/readyz` 检查健康状态。
+从 `v0.1.0-rc2`（提交 `81691bc`）起，`Maintenance.Alarm` 响应列表查询，`etcdctl endpoint health` 显示 healthy：2026-11-08 的 `etcdctl` 3.6.15 与 3.7.2 探针为 `50 PASS / 0 FAIL`。`v0.1.0-rc1` 上同样的探针为 `48 PASS / 2 FAIL`，失败项均为 `endpoint health`。
 
 ## 版本基线与兼容版本声明 {#versions}
 
-`v0.1.0-rc1` 根目录构建（提交 `250df4c`）与 2026-10-08 冻结的 P0/P1/P2 验收候选使用以下组件版本（来自 `versions.lock.json` 与构建元数据）：
+`v0.1.0-rc2` 根目录构建（提交 `81691bc`，自 `v0.1.0-rc1` 以来依赖未变）与 2026-10-08 冻结的 P0/P1/P2 验收候选使用以下组件版本（来自 `versions.lock.json` 与构建元数据）：
 
-| 组件或标识 | `v0.1.0-rc1` 根目录构建 | 2026-10-08 冻结候选 |
+| 组件或标识 | `v0.1.0-rc2` 根目录构建 | 2026-10-08 冻结候选 |
 | --- | --- | --- |
 | PostgreSQL | `18.6`（`REL_18_6`） | `18.6`（`REL_18_6`） |
 | Go 工具链 | `1.27.3` | `1.27.1` |
@@ -119,22 +120,24 @@ HTTP/JSON 网关与 Patroni 验证列入 MVP+1 计划。即使未来支持，作
 Kubernetes 兼容性在两个构建上做过两个层级的验证：
 
 1. **`v0.1.0-rc1` 上的上游 `k8s.io/apiserver` 存储探针（提交 `7e43446`，Linux amd64，2026-11-08）**：
-   - 按 [Design 0357](/docs/etcd/design/) 的精简验证规则，完整的 Kubernetes conformance 不在 MVP 回归清单内。
+   - Kubernetes conformance 不在 MVP 验证范围内（见 [MVP 目标](/docs/etcd/design/mvp-goal/#verification)）。下面的探针没有在 `v0.1.0-rc2` 上重跑。
    - `v0.1.0-rc1` 对真实网关执行了上游 `k8s.io/apiserver` `v0.36.4` 与 `v0.37.1` 的 `etcd3` 存储探针：两个版本均为 **65 PASS / 0 FAIL**。
    - 在默认启用 Beta 特性 `EtcdRangeStream` 的 Kubernetes `1.37.1` 中，存储客户端先尝试 `RangeStream`，收到 0 个分片与 `Unimplemented` 后调用 `feature_support_checker` 的 `MarkUnsupported`，随后平滑回退到一元 `Range` 读取。
 2. **2026-10-08 冻结候选（`0.1.0-p1`，扩展 `b0e08f12`，网关 `935d9fd4`）上的完整存储套件与选定 conformance**：
    - 覆盖 `k8s.io/apiserver/pkg/storage/etcd3/...` 与 `k8s.io/apiserver/pkg/storage/cacher/...` 全部包（含 8 MiB `p2-kv-response-v1` 预算与 `pool_size = 32` 下 10,001 个对象的 `TestConsistencyCheckerDigestMatches` 缓存追平与分页校验）：
      - Kubernetes `1.36.4`（提交 `bb826b1d`，12 个包，243 个顶层测试，1,227 个测试节点）：**1,219 PASS / 0 FAIL / 8 个上游跳过**。
      - Kubernetes `1.37.1`（提交 `f78e7223`，14 个包，233 个顶层测试，1,209 个测试节点）：**1,196 PASS / 9 FAIL / 4 个上游跳过**。9 个失败节点全部落在明确声明不支持的能力上：6 个断言原生 `RangeStream` 流式输出的叶子节点（`TestGetListStreamMultiChunk`、`TestWatchChanSync/RangeStream`、`TestWatchChanSyncStreamMatchesPaginated`、`TestWatchChanSyncStreamMetrics`）、1 个调用物理压缩 `WithCompactPhysical()` 的测试（`TestWatchChanSyncStreamCompactionError`），以及 2 个向上传播子测试失败的父节点。
-   - 同一 2026-10-08 冻结候选还跑通了选定的 Kubernetes conformance 集合：`1.36.4` 通过 **446 项**，`1.37.1` 通过 **462 项**，运行时跳过为 0。该结果仅归属于 2026-10-08 冻结候选，`v0.1.0-rc1` 未重跑 conformance。
+   - 同一 2026-10-08 冻结候选还跑通了选定的 Kubernetes conformance 集合：`1.36.4` 通过 **446 项**，`1.37.1` 通过 **462 项**，运行时跳过为 0。该结果仅归属于 2026-10-08 冻结候选，`v0.1.0-rc1` 和 `v0.1.0-rc2` 都没有重跑 conformance。
 
 ## 验收证据汇总 {#evidence}
 
 | 测试套件 | 构建与平台 | 结果 |
 | --- | --- | --- |
+| `v0.1.0-rc2` 官方客户端探针 | 提交 `81691bc`，Linux amd64，2026-11-08 | `etcdctl` `3.6.15` 与 `3.7.2`：`50 PASS / 0 FAIL`，包括 `endpoint health` |
+| `v0.1.0-rc2` 并发压测 | 提交 `81691bc`，Linux amd64，默认 `pool_size = 32`，2026-11-08 | 64 和 128 并发各几分钟：被拒绝的请求 `0`，就绪撤销 `0` 次；长连接 Watch 未断开，但持续写入时事件有延迟 |
 | `v0.1.0-rc1` P1 混合模型审计 | 提交 `7e43446`，Linux amd64，2026-11-08 | 两个 mTLS 网关、5,002 个窗口内执行 `100,000` 次混合 KV 调用、`30,011` 次租约调用、`20,006` 次控制操作；未知结果 `0`；离线重放、独立 SQL 目录审计与双 Watch 流审计全部通过 |
 | `v0.1.0-rc1` 官方客户端探针 | 提交 `7e43446`，Linux amd64，2026-11-08 | `etcdctl` `3.6.15` 与 `3.7.2`：`48 PASS / 2 FAIL`（失败均为 `endpoint health`）；`clientv3` `3.6.15` 与 `3.7.2` Watch 测试全部通过 |
 | 冻结候选 P1 百万次混合模型审计 | 2026-10-08 冻结候选（`0.1.0-p1`） | 单主库、2 个网关、4 个并发 worker、16 个热点键与轮换 Watch 流下执行 `1,000,000` 次混合调用，通过独立模型与 Watch 审计 |
 {.wide}
 
-`v0.1.0-rc1` 的完整回归清单、性能基线与已知问题见[状态](/docs/etcd/status/)与[发布记录](/docs/etcd/releases/)。
+`v0.1.0-rc2` 的结果、性能数字与已知问题见[状态](/docs/etcd/status/)；`v0.1.0-rc1` 的完整结果见[发布记录](/docs/etcd/releases/)。

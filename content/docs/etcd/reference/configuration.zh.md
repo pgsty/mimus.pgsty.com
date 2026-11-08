@@ -68,7 +68,7 @@ icon: fa-solid fa-sliders
 | `watch_progress_notify_interval` | `"10m"` | 不小于 `1ms` 的时间长度字符串 |
 {.wide}
 
-- **发布槽位（`pool_size`）**：每个活动请求在同步 `COMMIT` 结果确定前都会占用一个槽位。在 `v0.1.0-rc1` 中，每秒一次的就绪检查与客户端请求共用这组槽位；高并发场景下应将 `pool_size` 设得高于单网关峰值并发（如 64 客户端压测时设为 `128`）。
+- **发布槽位（`pool_size`）**：每个活动请求在同步 `COMMIT` 结果确定前都会占用一个槽位。从 `v0.1.0-rc2` 起，槽位全忙时请求最多排队 5 秒，仍未轮到才返回 `ResourceExhausted`；就绪检查使用另一个专用槽位。请按单个网关的预期并发设置 `pool_size`。`v0.1.0-rc1` 中就绪检查与客户端共用这组槽位，请求会被立即拒绝。
 - **Watch 字节预算（`watch_max_tenant_bytes`）**：最低预算包含 32 MiB 的 `_tail_v2` 读取预留、32 MiB 的流缓冲和 1.5 MiB 的请求信封预留。该值限制序列化后的事件数据量，不代表 Go 进程总 RSS。
 - **HTTP/2 keepalive**：固定使用 5 秒最小 ping 间隔，且在没有活动流时禁止发送 ping。
 

@@ -6,7 +6,7 @@ icon: fa-solid fa-snowflake
 ---
 
 > [!NOTE]
-> Condensed from **Design 0119** (2026-10-16), **Design 0320** (2026-10-26), and **Design 0357** (2026-11-08). Over 340 records in the companion repository (`0009`–`0356`) belong to this experimental P3 "native" line, which was frozen on 2026-11-08 when the project scoped the `v0.1.0-rc1` MVP release candidate.
+> Condensed from **Design 0119** (2026-10-16), **Design 0320** (2026-10-26), and **Design 0357** (2026-11-08). Over 340 records in the companion repository (`0009`–`0356`) belong to this experimental P3 "native" line, which was frozen on 2026-11-08 when the project adopted the [MVP goal](/docs/etcd/design/mvp-goal/). The [2026-11-08 status review](/docs/etcd/design/review-2026-11-08/) explains why.
 
 ## Goal of the native line {#goal}
 
@@ -36,4 +36,4 @@ Two findings showed why exact precharge accounting cannot be closed purely insid
 Because requiring a custom Go runtime overlay and a custom Linux kernel accounting ABI prevented shipping a usable etcd-on-PostgreSQL gateway, Design 0357 froze the entire P3 native line on 2026-11-08:
 
 - All P3 candidate trees are preserved as research material and are disabled in the default gateway build.
-- `pgetcd` `v0.1.0-rc1` builds directly from the root Go 1.27.3 source tree and `pg_etcd` C extension, enforcing request, stream, and revision budgets at the protocol and SQL boundaries while relying on standard PostgreSQL 18 and OS resource management. See [Status](/docs/etcd/status/) and [Releases](/docs/etcd/releases/).
+- The MVP candidates (`v0.1.0-rc1`, `v0.1.0-rc2`) build directly from the root Go 1.27.3 source tree and `pg_etcd` C extension, enforcing request, stream, and revision budgets at the protocol and SQL boundaries while relying on standard PostgreSQL 18 and OS resource management. See [Status](/docs/etcd/status/) and [Releases](/docs/etcd/releases/).

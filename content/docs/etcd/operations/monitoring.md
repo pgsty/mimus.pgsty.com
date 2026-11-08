@@ -31,7 +31,7 @@ curl --cacert /path/to/server-ca.crt \
 `/livez` checks only that the gateway HTTP handler responds. `/readyz` and `/health` also verify request admission, primary database connectivity, persistent identity, and Lease background worker readiness inside a fresh certified transaction that must complete its synchronous `COMMIT` within 1 second.
 
 > [!WARNING]
-> In `v0.1.0-rc1`, `etcdctl endpoint health` fails because it calls the unimplemented `Maintenance.Alarm` RPC. Use `/readyz` or `etcdctl endpoint status` instead. In addition, the once-per-second readiness check shares `pool_size` slots with client requests in `rc1`; set `pool_size` above peak concurrent requests per gateway so load does not time out the readiness check.
+> Since `v0.1.0-rc2` (commit `81691bc`), `etcdctl endpoint health` reports healthy, and the readiness check uses a reserved slot, so client load that fills `pool_size` does not withdraw readiness. The gateway logs `tenant readiness withdrawn: <reason>` and `tenant readiness granted` on each change; alert on the withdrawn line. In `v0.1.0-rc1`, `endpoint health` failed and the readiness check shared the client slots.
 
 ## Prometheus metrics {#metrics}
 
@@ -72,5 +72,5 @@ In-flight `COMMIT` calls hold their publication slots until they return. A compl
 
 All KV rows, event history, revision manifests, history anchors, Leases, and publication barriers live in PostgreSQL tables under schema `etcd`.
 
-- **Manual primary switchover**: To preserve all acknowledged writes across a primary failure, PostgreSQL must run with `synchronous_commit = on` and a synchronous standby. After promoting the synchronous standby, point `PGETCD_DSN` at the new primary and restart `pgetcd`. In the `v0.1.0-rc1` switchover smoke test, restarting the gateway after promotion took `1.03 s` and preserved all `52/52` acknowledged writes.
+- **Manual primary switchover**: To preserve all acknowledged writes across a primary failure, PostgreSQL must run with `synchronous_commit = on` and a synchronous standby. After promoting the synchronous standby, point `PGETCD_DSN` at the new primary and restart `pgetcd`. In the `v0.1.0-rc2` switchover smoke test (commit `81691bc`, 2026-11-08), restarting the gateways after promotion took `1.03 s` and kept all `52/52` acknowledged writes. This checks the procedure only; it does not provide fencing.
 - **Database restore**: Startup and periodic metadata checks verify `database_name`, `database_oid`, `cluster_id`, `member_id`, and `restore_generation`. Keep a restored database isolated until you verify these identities. Automated failover fencing and offline PITR protocol recovery (`pgetcd-restore`) are post-MVP roadmap items (see [HA roadmap](/docs/etcd/design/ha-roadmap/) and [Offline protocol recovery](/docs/etcd/design/recovery/)).
