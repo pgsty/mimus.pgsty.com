@@ -55,7 +55,8 @@ The object is then readable over S3 as `attachments/invoice/2026-001.txt`.
 
 ## Limits {#limits}
 
-- A gateway uses 32 PostgreSQL connections. Above 32 concurrent requests it answers HTTP 429 at once.
+- A gateway uses 32 PostgreSQL connections by default. Above 32 concurrent requests, the current candidate
+  (`1d387725c`) queues requests for up to 5 s and then answers HTTP 503 `SlowDown`.
 - PgBouncer in transaction-pooling mode is not supported.
 - SQL transactions, native authorization, STS, lifecycle, Object Lock, quota, annotations and ZIP extraction, and
   standby gateways are all Preview features.

@@ -79,6 +79,8 @@ SILO_PG_REQUEST_TIMEOUT="15m"
 SILO_PG_QUEUE_TIMEOUT="5s"
 ```
 
+`SILO_PG_QUEUE_TIMEOUT` 自 `1d387725c`（2026-11-08）起生效，更早的构建会忽略它。
+
 URI DSN 中的密码需对特殊字符进行百分号编码。该文件由 systemd `EnvironmentFile` 加载，切勿用 `source` 直接执行。
 
 ### 配置 systemd 覆盖单元并启动服务 {#linux-systemd}

@@ -17,4 +17,6 @@ This section documents the engineering rationale and internal architecture of `p
 | [SQL API design](/docs/s3/design/sql-api/) | Separating `silo`, `silo_api`, and `silo_bucket`, `session_user` security hardening, and per-bucket `security_barrier` ACL views |
 | [IAM control plane](/docs/s3/design/iam-control-plane/) | Pool isolation, the 5-second freshness lease, standby heartbeats, and the schema 14 `revision_token` split-brain fix |
 | [Lifecycle and Object Lock](/docs/s3/design/lifecycle-lock/) | Database-enforced WORM retention, keyset lifecycle scanning, and epoch-fenced maintenance leases |
+| [MVP goal](/docs/s3/design/mvp-goal/) | 2026-11-08: ship as an experimental Silo backend; support tiers, release checklist, merge prerequisites |
+| [Status review and baseline, 2026-11-08](/docs/s3/design/review-2026-11-08/) | Why testing did not close, the runtime baseline on `299378b`, the IAM snapshot experiment and the request queue fix |
 {.wide}

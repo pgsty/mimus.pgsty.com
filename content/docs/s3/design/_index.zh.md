@@ -17,4 +17,6 @@ icon: fa-solid fa-compass-drafting
 | [SQL 接口设计](/docs/s3/design/sql-api/) | `silo`、`silo_api` 与 `silo_bucket` 三层 schema 隔离、`session_user` 鉴权硬化与每桶 `security_barrier` ACL 视图 |
 | [IAM 控制面](/docs/s3/design/iam-control-plane/) | 连接池隔离、5 秒权限租约、备库复制心跳与 schema 14 `revision_token` 脑裂修复 |
 | [生命周期与对象锁定](/docs/s3/design/lifecycle-lock/) | 数据库层权威 WORM 保留检查、游标式生命周期扫描与带 epoch 隔离的维护租约 |
+| [MVP 目标](/docs/s3/design/mvp-goal/) | 2026-11-08：作为实验性后端并入 Silo；支持分级、发布检查清单、并入前提 |
+| [2026-11-08 状态评审与基线](/docs/s3/design/review-2026-11-08/) | 测试为什么收不了尾、`299378b` 上的运行时基线、IAM 快照实验与请求排队修复 |
 {.wide}

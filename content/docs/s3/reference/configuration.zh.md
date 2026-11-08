@@ -20,7 +20,7 @@ icon: fa-solid fa-sliders
 | `SILO_PG_MAX_OBJECT_SIZE` | `256MiB` | 最大对象大小（`1MiB`–`1GiB`），首次初始化时持久化；同时约束单次 PUT、复制与完成后的分段上传对象 |
 | `SILO_PG_ACQUIRE_TIMEOUT` | `5s` | 连接池获取连接超时（`1ms`–`1m`） |
 | `SILO_PG_REQUEST_TIMEOUT` | `15m` | 存储请求超时（`1ms`–`24h`） |
-| `SILO_PG_QUEUE_TIMEOUT` | `5s` | 并发请求名额已满时的最长排队时间（`0s`–`1m`；`0s` 关闭排队），自 `299378b` MVP 候选版本起提供 |
+| `SILO_PG_QUEUE_TIMEOUT` | `5s` | 并发请求名额已满时的最长排队时间（`0s`–`1m`；`0s` 关闭排队），自 `1d387725c`（2026-11-08）起提供 |
 {.wide}
 
 数据池连接数等于 `SILO_PG_MAX_CONNS - SILO_PG_CONTROL_CONNS - SILO_PG_COORD_CONNS`，结果必须至少为 `2`（默认配置下为 `26`）。启动时三个参数共同校验：例如保留默认 `4+2` 预留连接时，将 `SILO_PG_MAX_CONNS` 设为 `5` 会拒绝启动。
@@ -35,10 +35,10 @@ icon: fa-solid fa-sliders
 - 网关内存上限除以两个分段缓冲区：`内存上限 / (2 * SILO_PG_SEGMENT_SIZE)`（内存上限取 `--memlimit` 或系统可用内存）
 - 已配置的 `api requests_max`（若设置）
 
-在 `feat/pg-backend` MVP 候选版本（`299378b`）中，超出并发上限的请求会进入准入队列等待空闲名额，最长等待 `SILO_PG_QUEUE_TIMEOUT`（默认 `5s`）。排队中的请求不占用数据库连接；客户端断开时立即取消等待。等待超时后网关返回 HTTP 503 `SlowDown`，AWS SDK for Go v2 与 `boto3` 默认会自动重试。将 `SILO_PG_QUEUE_TIMEOUT` 设为 `0s` 可关闭排队，超限请求将立即收到 HTTP 503 `SlowDown`。
+自 `feat/pg-backend` 的 `1d387725c`（2026-11-08）起，超出并发上限的请求会进入准入队列等待空闲名额，最长等待 `SILO_PG_QUEUE_TIMEOUT`（默认 `5s`）。排队中的请求不占用数据库连接；客户端断开时立即取消等待。等待超时后网关返回 HTTP 503 `SlowDown`，AWS SDK for Go v2 与 `boto3` 默认会自动重试。将 `SILO_PG_QUEUE_TIMEOUT` 设为 `0s` 可关闭排队，超限请求将立即收到 HTTP 503 `SlowDown`。
 
 > [!NOTE]
-> 已冻结的 2026-10-08 本地 schema 14 检查点（`3c7fdc03`）未实现准入排队：超限请求会立即收到 HTTP 429 `TooManyRequests`，而主流 S3 SDK 默认不会重试该 429 响应。
+> `1d387725c` 之前的构建（包括 `299378b` 和已冻结的 2026-10-08 本地 schema 14 检查点 `3c7fdc03`）不排队：超限请求会立即收到 HTTP 429 `TooManyRequests`，而 AWS SDK for Go v2 与 `boto3` 默认不会重试该 429 响应。
 
 排队仅能平滑短时突发流量。若需长期承载更高并发客户端：
 

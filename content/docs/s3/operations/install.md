@@ -79,6 +79,8 @@ SILO_PG_REQUEST_TIMEOUT="15m"
 SILO_PG_QUEUE_TIMEOUT="5s"
 ```
 
+`SILO_PG_QUEUE_TIMEOUT` takes effect from `1d387725c` (2026-11-08); earlier builds ignore it.
+
 Percent-encode reserved characters in the DSN password. This file is read by systemd `EnvironmentFile`; do not execute it with `source`.
 
 ### Install the systemd drop-in and start `silo` {#linux-systemd}

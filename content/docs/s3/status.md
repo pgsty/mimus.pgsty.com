@@ -1,6 +1,6 @@
 ---
 title: "Status"
-description: "MVP goal, checklist results, known issues and the history of local deliveries."
+description: "MVP goal, release checklist, 2026-11-08 baseline and fixes, known issues and the history of local deliveries."
 weight: 80
 icon: fa-solid fa-flask-vial
 ---
@@ -9,66 +9,113 @@ icon: fa-solid fa-flask-vial
 | --- | --- |
 | Protocol status | **MVP in progress** |
 | Target release form | Experimental PostgreSQL storage backend merged into Silo and shipped with standard Silo releases (`linux/amd64` and `linux/arm64`, DEB and RPM); no standalone `pgsilo` executable |
-| Current candidate | Silo branch `feat/pg-backend` at commit `299378b562395989eb666d048b4f6138be7deb25` (schema 14, upstream sync 2026-10-26) with companion `silo-pkg` at `cc22fd9` |
-| Public release | None. Neither the current candidate nor the October 2026 local preview has been merged, tagged or published. |
+| Current candidate | Silo branch `feat/pg-backend` at `1d387725c86e8f81fe86a70c30cf25ce5048b189` (2026-11-08, schema 14): `299378b` plus two fixes, `ca158fb6` and `1d387725c`. Companion `silo-pkg` at `cc22fd9` |
+| Public release | None. The candidate has not been pushed, merged into Silo `main`, tagged or published. The October 2026 local preview (`3c7fdc03`) remains an internal ARM64 preview |
 {.fields}
 
 ## MVP goal and release form {#mvp-goal}
 
-Since 2026-11-08, the goal for `pgsilo` is an MVP release candidate that merges into Silo `main` as an **experimental storage backend**. Users start PostgreSQL mode by passing a `postgres://` or `postgresql://` DSN or setting `SILO_PG_DSN` on the standard `silo` binary.
+Since 2026-11-08, the goal for `pgsilo` is an MVP release candidate that merges into Silo `main` as an **experimental storage backend**. Users start PostgreSQL mode by passing a `postgres://` or `postgresql://` DSN or setting `SILO_PG_DSN` on the standard `silo` binary. The full goal is recorded in [MVP goal](/docs/s3/design/mvp-goal/); the Supported, Preview and Not supported tiers are in [Compatibility](/docs/s3/compatibility/#support-tiers).
 
-Two prerequisites gate the merge into Silo `main`:
+The merge into Silo `main` has three prerequisites:
 
-1. **Annotation policy actions in `silo-pkg`**: the server uses four annotation policy actions (`policy.GetObjectAnnotationAction`, `ListObjectAnnotationsAction`, `PutObjectAnnotationAction`, `DeleteObjectAnnotationAction` and their admin counterparts) that currently exist only in a local `silo-pkg` branch (`cc22fd9`). Until those actions are published to the public `silo-pkg` repository, the server does not compile against the public `go.mod` without a local module replacement.
-2. **Upstream Silo release sync**: after the current Silo release ships, `feat/pg-backend` will be rebased onto that release tag and re-verified against the 8-item MVP checklist before merging.
+1. **The current Silo release completes.** `feat/pg-backend` is then synced to that release tag, upstream changes to shared files and new `ObjectOptions` semantics are implemented or explicitly rejected in PostgreSQL mode, and the release checklist runs again.
+2. **The four annotation policy actions are public.** The server uses `GetObjectAnnotationAction`, `ListObjectAnnotationsAction`, `PutObjectAnnotationAction` and `DeleteObjectAnnotationAction`, which exist only in an unpublished `silo-pkg` branch (`cc22fd9`). They must be published to the public `silo-pkg`, coordinated with the Server and Console releases, or handled another way. Without them the server does not compile against its public `go.mod` (checked on 2026-11-08).
+3. **The user decides the merge.** Pushing, merging, publishing packages or images, and deploying each need separate approval.
 
-See [Compatibility](/docs/s3/compatibility/#support-tiers) for the Supported, Preview and Not supported feature tiers.
+## Release checklist {#checklist}
 
-## Current candidate and 2026-11-08 baseline {#baseline}
+Verification is proportional to an MVP: each item is a functional or smoke test that completes in minutes, and the whole checklist completes in one to two hours. Long-running stability or endurance runs, full instrumentation matrices, repeated benchmark rounds and root-cause campaigns for rare intermittent failures are not part of the MVP and are not gates after it.
 
-On 2026-11-08, the 8-item MVP pre-release checklist was executed against `feat/pg-backend` at `299378b562395989eb666d048b4f6138be7deb25` (schema 14, built with Go 1.27.3) against PostgreSQL 18.6 and PostgreSQL 16.15 containers (`fsync=on`, `synchronous_commit=on`). Seven items passed and one item had a single failing unit test:
+| # | Item |
+| --- | --- |
+| 1 | `internal/pgstore` tests on PostgreSQL 18 and on PostgreSQL 16 |
+| 2 | Regular Silo unit tests (`go test`, no race detector), to show that erasure-coded mode did not regress |
+| 3 | `mint` core once over HTTPS (covers SSE-C) |
+| 4 | Ceph `s3-tests`, 195 pinned cases |
+| 5 | Client smoke: `mcli`, AWS CLI v2, `boto3`, AWS SDK for Go v2 |
+| 6 | Reduced performance smoke that takes minutes; numbers are recorded, not gated |
+| 7 | General Silo Console 2.6.0 smoke against PostgreSQL mode |
+| 8 | Runtime smoke on `linux/amd64` |
+{.wide}
 
-| # | Checklist item | Status | Result on `299378b` (2026-11-08) |
+Item 2 needs free disk space: when the temporary directory's disk is nearly full, erasure-coded tests fail in bulk at Silo's minimum free-space threshold.
+
+## Baseline on `299378b` (2026-11-08) {#baseline}
+
+On 2026-11-08, an earlier, fuller form of the checklist ran once against `feat/pg-backend` at `299378b562395989eb666d048b4f6138be7deb25` (schema 14, Go 1.27.3) with PostgreSQL 18.6 and 16.15 containers (`fsync=on`, `synchronous_commit=on`). It used race-enabled unit tests, `mint` core and full over HTTP and HTTPS, and a performance smoke. These are one-off results; they do not apply to newer commits.
+
+| # | Item | Result | Detail (`299378b`, 2026-11-08) |
 | --- | --- | --- | --- |
-| 1 | `internal/pgstore` kernel tests on PG 18 and PG 16 | **Pass** | 185 top-level / 326 total tests pass on both PostgreSQL 18.6 and 16.15 (`-race`, 0 skip) |
-| 2 | Silo `cmd` and erasure-coded regression tests | **Fail (1 test)** | In a non-root Linux container with `-race`: 1,506 of 1,507 top-level tests pass (8 skip) and 1 fails (`TestPGIAMPolicyReadersKeepCompleteSnapshot`); host `internal/...` (excluding `pgstore`) passes 511 top-level tests (4 skip) |
-| 3 | `mint` over HTTP and HTTPS | **Pass** | Core: HTTP 614 pass / 6 NA, HTTPS 644 pass / 6 NA. Full: HTTP 872 pass / 8 NA, HTTPS 947 pass / 7 NA, 0 fail (one transient container-to-host dial timeout in HTTP `minio-go` `testBucketNotification` passed 185/185 on rerun) |
-| 4 | Ceph `s3-tests` (195 pinned cases) | **Pass** | 195/195 pass in 191.6 s (`ceph/s3-tests@5522d1c`) |
-| 5 | Client smoke (`mcli`, AWS CLI v2 2.37.9, `boto3` 1.43.108, Go SDK) | **Pass** | CRUD, 64 MiB multipart, cross-segment `Range`, 256 MiB boundary read-back, and `EntityTooLarge` at 256 MiB + 1 B all pass |
-| 6 | Reduced performance smoke | **Recorded** | Baseline numbers recorded below; performance has no SLA gate in the MVP |
-| 7 | General Silo Console 2.6.0 smoke | **Pass** | API and browser sign-in, bucket creation and listing, 3 MiB object upload, download SHA verification and delete all pass |
-| 8 | `linux/amd64` runtime smoke | **Pass (emulated)** | `linux/amd64` binary passed all 4 client smoke suites and the 256 MiB boundary check under Docker Desktop `x86_64` emulation on Apple Silicon (not tested on native `amd64` hardware) |
+| 1 | `internal/pgstore` on PG 18 and PG 16 | **Pass** | 185 top-level / 326 tests pass on both (`-race`, 0 skip) |
+| 2 | `cmd` and erasure-coded regression | **Fail (1 test)** | Linux container, `-race`: 1,515 top-level tests, 1,499 pass, 8 skip, 8 fail. Seven failures were file-permission tests that fail as root and pass when rerun as a non-root user. The remaining failure, `TestPGIAMPolicyReadersKeepCompleteSnapshot`, was fixed in `ca158fb6` (see [Fixes](#fixes)). `internal/...` without `pgstore`: 511 top-level pass, 4 skip |
+| 3 | `mint` over HTTP and HTTPS | **Pass** | Core: HTTP 614 pass / 6 NA, HTTPS 644 pass / 6 NA. Full: HTTP 872 pass / 8 NA, HTTPS 947 pass / 7 NA, 0 fail. NA cases are replication, SSE-KMS, and SSE-C over HTTP. One transient container-to-host dial timeout in HTTP `minio-go` passed 185/185 on rerun |
+| 4 | Ceph `s3-tests` (195) | **Pass** | 195/195 in 191.6 s (`ceph/s3-tests@5522d1c`) |
+| 5 | Client smoke | **Pass** | `mcli`, AWS CLI v2 2.37.9, `boto3` 1.43.108 and Go SDK: CRUD, 64 MiB multipart, cross-segment `Range`, 256 MiB read-back, `EntityTooLarge` at 256 MiB + 1 B |
+| 6 | Performance smoke | **Recorded** | See [Performance smoke](#performance-20261108) |
+| 7 | Silo Console 2.6.0 | **Pass** | API and browser: sign-in, bucket creation and listing, 3 MiB upload, download with matching SHA-256, delete |
+| 8 | `linux/amd64` | **Pass (emulated)** | All four client suites and the 256 MiB check under `x86_64` emulation; not tested on native `amd64` hardware |
+{.wide}
 
-## Baseline performance smoke (2026-11-08) {#performance-20261108}
+The `mint` image was rebuilt from the pinned source and locks with the same 11 fixture revisions used in October 2026, so `mint` results are not from an unmodified upstream image.
 
-The 2026-11-08 smoke test ran a `darwin/arm64` gateway (`299378b`) on an 18-core Apple Silicon macOS host against PostgreSQL 18.6 in a Docker Desktop VM over port forwarding, using `aws-sdk-go-v2` on the same host with default checksums and zero retries. These numbers come from a Docker Desktop port-forwarded setup and cannot be compared with the October 2026 Lima VM benchmark in the historical section below.
+## Fixes after the baseline (2026-11-08) {#fixes}
+
+Both fixes are local commits on `feat/pg-backend`; neither has been pushed.
+
+| Commit | Change |
+| --- | --- |
+| `ca158fb6` | Test only. `TestPGIAMPolicyReadersKeepCompleteSnapshot` now asserts that cache misses and mutations never merge single stored records, and that a listing or a revision-driven refresh installs the complete snapshot, so added and deleted records appear and disappear together. See [Status review and baseline](/docs/s3/design/review-2026-11-08/#iam-snapshot) |
+| `1d387725c` | When the request budget is full, PostgreSQL mode waits up to `SILO_PG_QUEUE_TIMEOUT` (5 s by default, 0 s–1 min, `0s` disables waiting) without holding a database connection. A disconnecting client stops waiting at once (499). When the wait expires, the gateway answers HTTP 503 `SlowDown`. Erasure-coded mode still answers HTTP 429 at once |
+{.wide}
+
+Verification on `1d387725c` (2026-11-08):
+
+- `cmd` IAM-related tests and the new queue tests (no race): 161 top-level pass, 5 skip, 0 fail; the queue test also passed once with `-race`. `internal/pgstore`: 185 top-level / 326 pass.
+- Ceph `s3-tests`: 195/195. `mint` core over HTTPS: 644 pass, 6 NA, 0 fail.
+- 64 concurrent clients with the default pool (`SILO_PG_MAX_CONNS=32`) and default AWS SDK for Go v2 retries, 90 s per phase:
+
+| Phase | Succeeded | Failed | HTTP 429 / 503 seen | p50 / p95 / p99 / max |
+| --- | --- | --- | --- | --- |
+| PUT 4 KiB | 26,625 (295 ops/s) | 0 | 0 / 0 | 210 / 326 / 466 / 1,110 ms |
+| GET 4 KiB | 33,288 (369 ops/s) | 0 | 0 / 0 | 162 / 247 / 362 / 591 ms |
+{.wide}
+
+With `SILO_PG_QUEUE_TIMEOUT=0s` for comparison (20 s per phase), the gateway returned 596 (PUT) and 646 (GET) HTTP 503 responses. The SDK retried them; most succeeded, but 160 PUT and 188 GET requests still failed after three attempts. Retries alone do not cover a sustained 64-to-32 overload; the queue does.
+
+## Performance smoke on `299378b` (2026-11-08) {#performance-20261108}
+
+The 2026-11-08 smoke ran a `darwin/arm64` gateway (`299378b`) on an 18-core Apple Silicon macOS host against PostgreSQL 18.6 in a Docker Desktop VM over port forwarding, using `aws-sdk-go-v2` on the same host with default checksums and no retries. These numbers cannot be compared with the October 2026 Lima VM benchmark in the [history](#history) below.
 
 | Workload | Default pool (`SILO_PG_MAX_CONNS=32`) | Expanded pool (`SILO_PG_MAX_CONNS=72`) |
 | --- | --- | --- |
 | 1 KiB PUT / GET p50 | 7.92 ms / 5.77 ms | 6.08 ms / 5.68 ms |
 | 1 MiB PUT / GET p50 | 21.9 ms / 12.6 ms | 21.0 ms / 10.9 ms |
 | 64 MiB PUT / GET median | 95.8 MB/s / 234.6 MB/s | 82.9 MB/s / 155.1 MB/s |
-| 64-worker 4 KiB PUT (single bucket / spread) | Immediate HTTP 429 responses (exceeds 32-connection budget) | 350.6 ops/s / 469.1 ops/s (0 errors) |
+| 64-worker 4 KiB PUT (single bucket / spread) | Requests above 32 got HTTP 429 `TooManyRequests` at once (fixed in `1d387725c`) | 350.6 ops/s / 469.1 ops/s (0 errors) |
 | `ListObjectsV2` (1,000 keys) p50 | 10.4 ms | 14.1 ms |
+{.wide}
 
 ## Known issues {#known-issues}
 
+As of `1d387725c` (2026-11-08):
+
 | Issue | Impact and status |
 | --- | --- |
-| `TestPGIAMPolicyReadersKeepCompleteSnapshot` fails (5/5) | Added in commit `ba40455` during the October upstream sync without being run. `pgstore.PutSystem` advances the database revision, and `ListPolicies` / `ListPolicyDocs` force a full snapshot reload at the latest database revision rather than merging single records. Runtime behavior matches `3c7fdc03`; the test assertion awaits adjustment. |
-| Immediate HTTP 429 above 32 concurrent requests | With the default `SILO_PG_MAX_CONNS=32` (4 control, 2 coordination, 26 data), `pgAPIRequestBudget` rejects requests above 32 concurrent operations with HTTP 429 (`SlowDown`) instead of queuing. Raise `SILO_PG_MAX_CONNS` (and PostgreSQL `max_connections`) when running higher client concurrency. |
-| Brief HTTP 503 after IAM modifications | When one gateway updates IAM state, requests can briefly return HTTP 503 while IAM caches refresh across gateways. Clients should retry HTTP 503 responses. |
-| Console 2.6.0 `/api/v1/admin/site-replication` returns HTTP 500 | PostgreSQL mode does not implement site replication and returns `NotImplemented`. Other Console pages are unaffected. |
-| Lifecycle worker log noise under load | Under peak load, the background lifecycle scanner logs a one-time lease query timeout or `"lifecycle policy changed"` message while lease takeover and epoch progression continue normally. |
-| Version string reports `DEVELOPMENT.GOGET` | Local development builds do not inject release linker flags; formal release builds will inject the Silo version string. |
-| Unpublished `silo-pkg` annotation actions | Building from source requires the four annotation policy actions in `silo-pkg` (`cc22fd9`) until they are published upstream. |
+| Brief HTTP 503 after IAM modifications | When one gateway updates IAM state, requests can briefly return HTTP 503 while caches refresh. Clients should retry HTTP 503. Deferred beyond the MVP. |
+| Console 2.6.0 `/api/v1/admin/site-replication` returns HTTP 500 | PostgreSQL mode does not implement site replication and returns `NotImplemented`. Other Console pages work. |
+| Lifecycle worker log noise under load | At peak load, the lifecycle worker logs a one-time lease query timeout or `"lifecycle policy changed"`. Lease takeover and epoch progression continue normally. |
+| Version string reports `DEVELOPMENT.GOGET` | Development builds do not inject a version; the Silo release pipeline will. |
+| Unpublished `silo-pkg` annotation actions | Merge prerequisite 2 above. Building from source needs `silo-pkg` at `cc22fd9` until the actions are public. |
+| `amd64` tested only under emulation | The 2026-11-08 `amd64` smoke ran under `x86_64` emulation, not on native hardware. |
+{.wide}
 
 ## Deferred beyond the MVP {#after-mvp}
 
-- Defining and validating automatic high-availability failover and its RPO boundaries.
-- Smoothing the brief HTTP 503 window during cross-gateway IAM cache refreshes.
-- Merging the annotation interface into the general Silo Console and promoting Preview features to Supported status.
-- Raising the 1 GiB object size ceiling, improving multi-client throughput, and publishing multi-architecture container images.
+- Automatic high availability: define the scope and the validation when it is needed.
+- The brief HTTP 503 window during cross-gateway IAM refresh, and Python client throughput.
+- Merging the annotation interface into the general Silo Console and promoting Preview features to Supported.
+- Objects above 1 GiB, higher throughput, and multi-architecture container images.
 
 ## Historical local delivery (2026-10-08) {#history}
 

@@ -25,7 +25,7 @@ icon: fa-solid fa-microchip
 
 | 维度 | `pgsilo`（Silo PostgreSQL 后端） | `pgs3`（Rust/pgrx 扩展） |
 | --- | --- | --- |
-| 状态 | **MVP 开发中**（`feat/pg-backend` @ `299378b`，schema 14） | **研究验证 / 早期 alpha**（[`v0.1.1`](https://github.com/pgsty/pgs3/releases/tag/v0.1.1)，`d841238`） |
+| 状态 | **MVP 开发中**（`feat/pg-backend` @ `1d387725c`，schema 14） | **研究验证 / 早期 alpha**（[`v0.1.1`](https://github.com/pgsty/pgs3/releases/tag/v0.1.1)，`d841238`） |
 | 许可证 | AGPL-3.0-or-later | Apache-2.0 |
 | 进程模型 | 数据库外部的无状态 Go 网关（`silo server`），通过 `pgx` 连接池访问数据库 | 数据库进程内的 PostgreSQL 后台工作进程（`shared_preload_libraries = 'pgs3'`） |
 | PostgreSQL 版本 | 原生 PostgreSQL 16–18（数据库主机无需安装 C/Rust 扩展二进制） | PostgreSQL 17 与 18（16 为尽力支持）；必须在数据库主机安装 `pgs3` 扩展 |

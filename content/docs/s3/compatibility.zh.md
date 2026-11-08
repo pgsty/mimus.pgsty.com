@@ -68,7 +68,7 @@ PostgreSQL 模式没有本地对象卷、纠删码集合、磁盘仲裁、奇偶
 
 对象发布、分片合并、配额核算与保留期检查都在 PostgreSQL 事务中执行。独立的 S3 HTTP 请求彼此是独立事务。通过 `silo_api` 执行的直接 SQL 可以在单个 Read Committed 事务中原子修改业务表和 S3 对象。
 
-每个网关默认最多打开 32 个 PostgreSQL 连接（控制面 4、协调 2、数据面 26）。当单个网关上的并发 S3 API 请求超过 32 个时，超出的请求不会排队，而是立即返回 **HTTP 429**（`SlowDown`）。
+每个网关默认最多打开 32 个 PostgreSQL 连接（控制面 4、协调 2、数据面 26）。自 `1d387725c`（2026-11-08）起，单个网关上的并发 S3 API 请求超过 32 个时，超出的请求会排队，最长等待 `SILO_PG_QUEUE_TIMEOUT`（默认 5 秒），超时后返回 **HTTP 503 `SlowDown`**。更早的构建（包括 `299378b` 和 `3c7fdc03`）会立即返回 **HTTP 429 `TooManyRequests`**。容量规划见[配置](/docs/s3/reference/configuration/#concurrency)。
 
 只读备用网关可能读到复制延迟下的旧数据，也可能因 PostgreSQL 恢复冲突而被取消查询。如果客户端在提交阶段断开连接，应用需要自行核对写入结果。将 `pg_dump` 逻辑备份恢复到新集群时，基于角色 OID 的授权映射不会自动保留，详见[备份与恢复](/docs/s3/operations/backup/)。
 

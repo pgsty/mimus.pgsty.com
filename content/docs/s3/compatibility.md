@@ -68,7 +68,7 @@ A writable gateway connected to the primary runs the background maintenance work
 
 Object publication, multipart completion, quota accounting and retention checks execute inside PostgreSQL transactions. Separate S3 HTTP requests are separate transactions. Direct SQL via `silo_api` can modify business tables and S3 objects atomically inside a single Read Committed transaction.
 
-Each gateway opens at most 32 PostgreSQL connections by default (4 control, 2 coordination, 26 data). Above 32 concurrent S3 API requests on a gateway, additional requests are rejected immediately with **HTTP 429** (`SlowDown`) rather than queued.
+Each gateway opens at most 32 PostgreSQL connections by default (4 control, 2 coordination, 26 data). Above 32 concurrent S3 API requests on a gateway, additional requests queue for up to `SILO_PG_QUEUE_TIMEOUT` (5 s by default) and then receive **HTTP 503 `SlowDown`**, starting with `1d387725c` (2026-11-08). Earlier builds, including `299378b` and `3c7fdc03`, reject them at once with **HTTP 429 `TooManyRequests`**. See [Configuration](/docs/s3/reference/configuration/#concurrency) for sizing.
 
 Standby gateway reads can observe replication lag or be canceled by PostgreSQL recovery conflicts. If a client loses its connection during commit, the application must verify whether the write succeeded. Restoring a logical `pg_dump` into a new cluster does not preserve role-OID authorization mappings; see [Backup and restore](/docs/s3/operations/backup/).
 

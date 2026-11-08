@@ -25,7 +25,7 @@ The `pgsilo` PRD evaluated the in-process background-worker and deduplicating-bl
 
 | Dimension | `pgsilo` (Silo PostgreSQL backend) | `pgs3` (Rust/pgrx extension) |
 | --- | --- | --- |
-| Status | **MVP in progress** (`feat/pg-backend` @ `299378b`, schema 14) | **Research / early alpha** ([`v0.1.1`](https://github.com/pgsty/pgs3/releases/tag/v0.1.1), `d841238`) |
+| Status | **MVP in progress** (`feat/pg-backend` @ `1d387725c`, schema 14) | **Research / early alpha** ([`v0.1.1`](https://github.com/pgsty/pgs3/releases/tag/v0.1.1), `d841238`) |
 | Licence | AGPL-3.0-or-later | Apache-2.0 |
 | Process model | External stateless Go gateway (`silo server`) connecting over `pgx` pools | In-process PostgreSQL background workers (`shared_preload_libraries = 'pgs3'`) |
 | PostgreSQL versions | Stock PostgreSQL 16–18 (no extension binary required on the DB host) | PostgreSQL 17 and 18 (16 best-effort); requires installing the `pgs3` C/Rust extension |

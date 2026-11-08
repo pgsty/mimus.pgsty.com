@@ -49,7 +49,7 @@ Each gateway splits its PostgreSQL connections across three pools. With the defa
 - **Control pool (4)**: serves bucket configuration and metadata lookups so long object transfers cannot starve control operations.
 - **Coordination pool (2)**: reserves connections for IAM writes, `LISTEN`/`NOTIFY` revision channels and lease heartbeats.
 
-Above 32 concurrent S3 API requests on a single gateway, the request budget rejects additional requests immediately with **HTTP 429** (`SlowDown`). Segmented I/O bounds per-buffer memory, but each active stream still holds a connection, buffer memory and a database snapshot. See [Configuration](/docs/s3/reference/configuration/) for pool settings.
+Above 32 concurrent S3 API requests on a single gateway, additional requests wait for a free slot for up to `SILO_PG_QUEUE_TIMEOUT` (5 s by default) without holding a database connection, then receive **HTTP 503 `SlowDown`**, which SDKs retry. This queue was added in `1d387725c` (2026-11-08); earlier builds, including `299378b` and the frozen `3c7fdc03`, answer **HTTP 429 `TooManyRequests`** at once. Segmented I/O bounds per-buffer memory, but each active stream still holds a connection, buffer memory and a database snapshot. See [Configuration](/docs/s3/reference/configuration/) for pool settings.
 
 ## Multiple gateways and authorization freshness {#multiple-gateways}
 

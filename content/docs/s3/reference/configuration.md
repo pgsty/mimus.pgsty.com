@@ -20,7 +20,7 @@ Set `SILO_PG_DSN` to enable the PostgreSQL backend. In PostgreSQL mode, `silo se
 | `SILO_PG_MAX_OBJECT_SIZE` | `256MiB` | Maximum object size (`1MiB`–`1GiB`), persisted at initial setup; applies to single PUT, copy, and completed multipart objects |
 | `SILO_PG_ACQUIRE_TIMEOUT` | `5s` | Connection pool acquisition deadline (`1ms`–`1m`) |
 | `SILO_PG_REQUEST_TIMEOUT` | `15m` | Storage request deadline (`1ms`–`24h`) |
-| `SILO_PG_QUEUE_TIMEOUT` | `5s` | Maximum wait for a free concurrent request slot (`0s`–`1m`; `0s` disables waiting). Added in the `299378b` MVP candidate |
+| `SILO_PG_QUEUE_TIMEOUT` | `5s` | Maximum wait for a free concurrent request slot (`0s`–`1m`; `0s` disables waiting). Added in `1d387725c` (2026-11-08) |
 {.wide}
 
 The data connection pool size equals `SILO_PG_MAX_CONNS - SILO_PG_CONTROL_CONNS - SILO_PG_COORD_CONNS`. The result must be at least `2` (`26` with default settings). All three settings are validated together at startup: for example, `SILO_PG_MAX_CONNS=5` is rejected if `CONTROL_CONNS` (`4`) and `COORD_CONNS` (`2`) remain at their defaults.
@@ -35,10 +35,10 @@ Each gateway bounds the number of S3 requests executing concurrently to the smal
 - Gateway memory limit divided by two segment buffers: `memlimit / (2 * SILO_PG_SEGMENT_SIZE)` (where `memlimit` comes from `--memlimit` or available system memory)
 - Configured `api requests_max`, if set
 
-In the `feat/pg-backend` MVP candidate (`299378b`), requests above the limit wait in an admission queue for up to `SILO_PG_QUEUE_TIMEOUT` (`5s` by default). Queued requests do not hold database connections, and disconnected clients abort waiting immediately. When the queue timeout expires, the gateway returns HTTP 503 `SlowDown`, which AWS SDK for Go v2 and `boto3` retry by default. Setting `SILO_PG_QUEUE_TIMEOUT=0s` disables queueing and returns HTTP 503 `SlowDown` immediately.
+Starting with `1d387725c` on `feat/pg-backend` (2026-11-08), requests above the limit wait in an admission queue for up to `SILO_PG_QUEUE_TIMEOUT` (`5s` by default). Queued requests do not hold database connections, and disconnected clients abort waiting immediately. When the queue timeout expires, the gateway returns HTTP 503 `SlowDown`, which AWS SDK for Go v2 and `boto3` retry by default. Setting `SILO_PG_QUEUE_TIMEOUT=0s` disables queueing and returns HTTP 503 `SlowDown` immediately.
 
 > [!NOTE]
-> The frozen October 8, 2026 local schema 14 checkpoint (`3c7fdc03`) did not implement admission queueing: requests above the limit received HTTP 429 `TooManyRequests` immediately, which standard S3 SDKs do not retry by default.
+> Builds before `1d387725c`, including `299378b` and the frozen October 8, 2026 local schema 14 checkpoint (`3c7fdc03`), do not queue: requests above the limit receive HTTP 429 `TooManyRequests` immediately, which the AWS SDK for Go v2 and `boto3` do not retry by default.
 
 Admission queueing only absorbs short bursts. To sustain higher client concurrency:
 
