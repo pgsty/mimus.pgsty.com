@@ -162,7 +162,7 @@ faq:
       url: docs/intro/architecture/#protocol-classes
     - question: Can I use it today?
       answer: Not as one product. OpenHalo 18 is published as source; pgredis and pgetcd have unpublished release
-        candidates; pgsilo is an MVP inside Silo. Each protocol section says what works and how to try it.
+        candidates; pgsilo has an MVP candidate that is planned as an experimental Silo backend and is not merged yet. Each protocol section says what works and how to try it.
       url: docs/
     - question: What about Oracle?
       answer: Oracle's wire protocol has no open-source implementation, and IvorySQL changes system catalogs. Mimus

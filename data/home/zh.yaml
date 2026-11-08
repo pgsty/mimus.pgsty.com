@@ -154,7 +154,7 @@ faq:
       answer: PostgreSQL 每个连接一个进程，而 Redis、etcd 客户端会开成千上万个连接，并长期挂着 watch。所以这些协议在网关里终结、由网关多路复用，数据模型放在扩展里。
       url: docs/intro/architecture/#protocol-classes
     - question: 现在就能用吗？
-      answer: 还不能作为一个整体产品使用。OpenHalo 18 源码已公开；pgredis 与 pgetcd 有尚未发布的候选版本；pgsilo 是 Silo 里的 MVP。每个协议栏目都写明了哪些能用、如何试用。
+      answer: 还不能作为一个整体产品使用。OpenHalo 18 源码已公开；pgredis 与 pgetcd 有尚未发布的候选版本；pgsilo 有 MVP 候选，计划作为实验性后端并入 Silo，尚未合并。每个协议栏目都写明了哪些能用、如何试用。
       url: docs/
     - question: Oracle 呢？
       answer: Oracle 线协议没有开源实现，IvorySQL 又改了系统表。Mimus 通过 orafce 提供 Oracle 函数与包，没有 PL/SQL 语法。
