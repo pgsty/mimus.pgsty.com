@@ -39,6 +39,8 @@ DocumentDB 把 BSON 文档存进 PostgreSQL 表，并把 MongoDB 查询运算符
 
 ## 来源与署名 {#source}
 
-DocumentDB 在 [microsoft/documentdb](https://github.com/microsoft/documentdb) 开发；FerretDB 在
-[FerretDB/FerretDB](https://github.com/FerretDB/FerretDB) 开发。MongoDB 是 MongoDB, Inc. 的商标；
-Mimus 与 MongoDB, Inc. 无关联。
+DocumentDB 在 [documentdb/documentdb](https://github.com/documentdb/documentdb)（原
+[microsoft/documentdb](https://github.com/microsoft/documentdb)）开发；FerretDB 在
+[FerretDB/FerretDB](https://github.com/FerretDB/FerretDB) 开发。本栏目的部署与扩展说明整理自
+[Pigsty 文档](https://pigsty.cc/docs/conf/mongo/)（© PGSTY，CC BY 4.0 / Apache-2.0）。MongoDB 是 MongoDB, Inc.
+的商标；Mimus 与 MongoDB, Inc. 无关联。见[许可与署名](/about/license/#adapted)。

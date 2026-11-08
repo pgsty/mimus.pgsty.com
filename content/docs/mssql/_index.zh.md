@@ -48,4 +48,6 @@ PostgreSQL 的 ABI。
 ## 来源与署名 {#source}
 
 Babelfish for PostgreSQL 是 [babelfish-for-postgresql](https://github.com/babelfish-for-postgresql)
-组织的开源项目。Microsoft 与 SQL Server 是 Microsoft Corporation 的商标；Mimus 与 Microsoft 无关联。
+组织的开源项目。本栏目的部分内容整理并改编自 Babelfish 项目网站文档（`babelfish_project_website`，提交 `f468c5ed`），
+© Babelfish for PostgreSQL contributors，采用 Apache-2.0 许可证（上游网站 README 致谢章节另记有 BSD-3-Clause 声明）。
+Microsoft 与 SQL Server 是 Microsoft Corporation 的商标；Mimus 与 Microsoft 无关联。见[许可与署名](/about/license/#adapted)。

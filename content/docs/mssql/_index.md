@@ -50,5 +50,8 @@ kernel patches plus four extensions. It works on the Mimus research base, beside
 ## Source and credit {#source}
 
 Babelfish for PostgreSQL is an open-source project of the
-[babelfish-for-postgresql](https://github.com/babelfish-for-postgresql) organization. Microsoft and SQL Server are
-trademarks of Microsoft Corporation; Mimus is not affiliated with Microsoft.
+[babelfish-for-postgresql](https://github.com/babelfish-for-postgresql) organization. Parts of this section summarize
+and adapt the Babelfish project website documentation (`babelfish_project_website`, commit `f468c5ed`), © Babelfish for
+PostgreSQL contributors, licensed under Apache-2.0 (with BSD-3-Clause noted in the upstream website README credits).
+Microsoft and SQL Server are trademarks of Microsoft Corporation; Mimus is not affiliated with Microsoft. See
+[Licence and attribution](/about/license/#adapted).

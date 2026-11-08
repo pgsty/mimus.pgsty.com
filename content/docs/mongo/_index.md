@@ -40,6 +40,9 @@ PostgreSQL.
 
 ## Source and credit {#source}
 
-DocumentDB is developed at [microsoft/documentdb](https://github.com/microsoft/documentdb); FerretDB at
-[FerretDB/FerretDB](https://github.com/FerretDB/FerretDB). MongoDB is a trademark of MongoDB, Inc.; Mimus is not
-affiliated with MongoDB, Inc.
+DocumentDB is developed at [documentdb/documentdb](https://github.com/documentdb/documentdb) (originally opened at
+[microsoft/documentdb](https://github.com/microsoft/documentdb)); FerretDB at
+[FerretDB/FerretDB](https://github.com/FerretDB/FerretDB). Deployment and extension notes in this section are adapted
+from the [Pigsty documentation](https://pigsty.io/docs/conf/mongo/) (© PGSTY, CC BY 4.0 / Apache-2.0). MongoDB is a
+trademark of MongoDB, Inc.; Mimus is not affiliated with MongoDB, Inc. See
+[Licence and attribution](/about/license/#adapted).
