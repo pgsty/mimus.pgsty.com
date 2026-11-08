@@ -6,28 +6,29 @@ icon: fa-solid fa-flask-vial
 ---
 
 Kernel results come from EL9 aarch64, debug + cassert builds, in November 2026. Each protocol section carries its
-own detailed status. A result applies only to the build it names.
+own detailed status: [MySQL](/docs/mysql/status/), [SQL Server](/docs/mssql/status/), [Redis](/docs/redis/status/),
+[etcd](/docs/etcd/status/) and [S3](/docs/s3/status/). A result applies only to the build it names.
 
 ## Verified {#verified}
 
 | Area | Result | Build |
 | --- | --- | --- |
-| Protocol hook | PostgreSQL regression 231/231 on 18.6. Ported to 19rc1 with one conflict: 239/239 | `pg18-*`, `pg19-*` patches |
-| Hook on other forks | MySQL suite passes on IvorySQL 5.6, OrioleDB, Percona 18.4.2 and Babelfish 6.2 kernels | research builds |
-| MySQL protocol | `caching_sha2_password` over TLS and RSA, prepared statements and the binary protocol, `autocommit=0`, main semantic differences; Go, Java and Python drivers and sysbench run | OpenHalo 18 development tree |
-| TDS beside MySQL | both ports in one instance, each suite passes. Keep them in separate databases; Babelfish's database needs its own `md5` HBA rule | research base |
-| Four kernel capabilities at once | MySQL, TDS, OrioleDB and `pg_tde` preloaded in one instance; no new failures in any suite | research base |
+| [Protocol hook](/docs/kernel/protocol-hook/) | PostgreSQL regression 231/231 on 18.6. Ported to 19rc1 with one conflict: 239/239 | `pg18-*`, `pg19-*` patches |
+| [Hook on other forks](/docs/mysql/design/other-kernels/) | MySQL suite passes on IvorySQL 5.6, OrioleDB, Percona 18.4.2 and Babelfish 6.2 kernels | research builds |
+| [MySQL protocol](/docs/mysql/compatibility/) | `caching_sha2_password` over TLS and RSA, prepared statements and the binary protocol, `autocommit=0`, main semantic differences; Go, Java and Python drivers and sysbench run | OpenHalo 18 development tree |
+| [TDS beside MySQL](/docs/mssql/status/#coexistence) | both ports in one instance, each suite passes. Keep them in separate databases; Babelfish's database needs its own `md5` HBA rule | research base |
+| [Four kernel capabilities at once](/docs/kernel/unified-base/) | MySQL, TDS, OrioleDB and `pg_tde` preloaded in one instance; no new failures in any suite | research base |
 | Native behaviour | with nothing loaded, 229 of the 231 upstream regression outputs are identical (2 differ in an error message and in `pg_stat_io` rows) | research base |
-| Stock extension packages | PostGIS, pgvector, Citus, TimescaleDB, `pg_cron`, VectorChord, `vchord_bm25`, `pg_search`, `pg_graphql`, `pgs3`, `orafce` load unchanged on PostgreSQL 18.6 with the protocol hook | PGDG / Pigsty PG 18 packages |
+| [Stock extension packages](/docs/kernel/extensions/) | PostGIS, pgvector, Citus, TimescaleDB, `pg_cron`, VectorChord, `vchord_bm25`, `pg_search`, `pg_graphql`, `pgs3`, `orafce` load unchanged on PostgreSQL 18.6 with the protocol hook | PGDG / Pigsty PG 18 packages |
 
 ## Failed or blocked {#failed}
 
 | Area | Result |
 | --- | --- |
-| OpenHalo 18 release baseline | An adversarial review of tag `v18.6` (2026-11-07) rejected it as a stable baseline: a backend crash on `ALTER TABLE … AUTO_INCREMENT` for a partitioned table, AUTO_INCREMENT moving backwards, a sequence-lock deadlock, and a race between the extension auto-creation worker and restores. Fixes are in progress. |
-| Babelfish ABI | Babelfish changes structure layouts and parse-node numbers (`T_OidList` 472 → 473). Stock Citus crashed and stock `pg_search` failed on a Babelfish kernel. |
-| OrioleDB ABI | pgvector, VectorChord, `pg_search`, Citus and TimescaleDB crash with stock packages; VectorChord does not compile against the merged base. |
-| MySQL on PG 19 | the `aux_mysql` extension has 47 compile errors against 19rc1. |
+| [OpenHalo 18 release baseline](/docs/mysql/status/) | An adversarial review of tag `v18.6` (2026-11-07) rejected it as a stable baseline: a backend crash on `ALTER TABLE … AUTO_INCREMENT` for a partitioned table, AUTO_INCREMENT moving backwards, a sequence-lock deadlock, and a race between the extension auto-creation worker and restores. Fixes are in progress. |
+| [Babelfish ABI](/docs/mssql/abi/) | Babelfish changes structure layouts and parse-node numbers (`T_OidList` 472 → 473). Stock Citus crashed and stock `pg_search` failed on a Babelfish kernel. |
+| [OrioleDB ABI](/docs/kernel/orioledb/) | pgvector, VectorChord, `pg_search`, Citus and TimescaleDB crash with stock packages; VectorChord does not compile against the merged base. |
+| [MySQL on PG 19](/docs/kernel/pg19/) | the `aux_mysql` extension has 47 compile errors against 19rc1. |
 
 ## Not verified {#unverified}
 

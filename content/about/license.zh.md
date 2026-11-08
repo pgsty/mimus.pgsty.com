@@ -18,11 +18,16 @@ Apache-2.0 许可证。
 
 | 栏目 | 来源 | 版权 | 许可证 |
 | --- | --- | --- | --- |
+| [MySQL](/docs/mysql/) | OpenHalo 18 README、`aux_mysql` 文档（部分派生自 openHalo 文档），以及 2026 年 11 月移植与审查笔记 | PGSTY、Halo Tech Co., Ltd. 与 openHalo 贡献者 | CC BY 4.0 / GPL-3.0（源码文档） |
+| [SQL Server](/docs/mssql/) | Babelfish 项目网站文档（`babelfish-for-postgresql/babelfish_project_website` @ `f468c5ed`） | Babelfish for PostgreSQL 贡献者 | Apache-2.0（`LICENSE`）/ BSD-3-Clause（`README.md#credits`） |
+| [SQL Server](/docs/mssql/)、[MongoDB](/docs/mongo/) | Pigsty 文档（`pigsty.cc` / `pigsty.io`，Babelfish、DocumentDB 与 FerretDB 部署说明） | 冯若航（Vonng）/ PGSTY | CC BY-NC 4.0 / Apache-2.0（由著作权人授权按 CC BY 4.0 改编发布） |
 | [Redis](/docs/redis/) | pgredis 配套文档，其本身改编自 Wok 文档（含 PRD v2，2026-10-06，作者 Ron） | PGSTY 与 pgredis 贡献者 | CC BY 4.0 |
 | [etcd](/docs/etcd/) | pgetcd 配套文档，其本身改编自 Wok 文档 | PGSTY 与 pgetcd 贡献者 | CC BY 4.0 |
 | [S3](/docs/s3/) | pgsilo 配套文档 | PGSTY & SILO Contributors | CC BY 4.0 |
 | [S3](/docs/s3/) 中的 Silo 通用内容 | Silo 文档，部分派生自 MinIO 文档 | MinIO Documentation Team, © 2020–Present MinIO, Inc. | CC BY 4.0 |
-| [简介](/docs/intro/)、[内核](/docs/kernel/) | 2026 年 11 月的 Mimus 范围与统一底座研究笔记 | PGSTY | CC BY 4.0 |
+| [S3（`pgs3`）](/docs/s3/pgs3/) | `pgs3` 仓库文档 | PGSTY 与 pgs3 贡献者 | Apache-2.0 / CC BY 4.0 |
+| [简介](/docs/intro/)、[内核](/docs/kernel/)、[博客](/blog/) | 2026 年 11 月的 Mimus 范围、OpenHalo 18 移植与统一底座研究笔记 | PGSTY | CC BY 4.0 |
+{.wide}
 
 ## 软件 {#software}
 

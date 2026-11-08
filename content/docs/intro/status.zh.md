@@ -5,29 +5,30 @@ weight: 40
 icon: fa-solid fa-flask-vial
 ---
 
-内核结果来自 2026 年 11 月的 EL9 aarch64、debug + cassert 构建。各协议栏目有自己更详细的状态页。
-每条结果只对它注明的构建成立。
+内核结果来自 2026 年 11 月的 EL9 aarch64、debug + cassert 构建。各协议栏目有自己更详细的状态页：
+[MySQL](/docs/mysql/status/)、[SQL Server](/docs/mssql/status/)、[Redis](/docs/redis/status/)、
+[etcd](/docs/etcd/status/) 与 [S3](/docs/s3/status/)。每条结果只对它注明的构建成立。
 
 ## 已验证 {#verified}
 
 | 范围 | 结果 | 构建 |
 | --- | --- | --- |
-| 协议钩子 | PG 18.6 回归 231/231；移植到 19rc1 只有 1 处冲突，回归 239/239 | `pg18-*`、`pg19-*` 补丁 |
-| 钩子在其他内核分支上 | IvorySQL 5.6、OrioleDB、Percona 18.4.2、Babelfish 6.2 内核上 MySQL 全套测试通过 | 研究构建 |
-| MySQL 协议 | TLS / RSA 下的 `caching_sha2_password`、预编译语句与二进制协议、`autocommit=0`、主要语义差异；Go、Java、Python 驱动与 sysbench 跑通 | OpenHalo 18 开发树 |
-| TDS 与 MySQL 同实例 | 两个端口并存，各自测试通过。建议分库，并给 Babelfish 库单独配一条 `md5` HBA 规则 | 研究底座 |
-| 四种内核能力同时加载 | MySQL、TDS、OrioleDB、`pg_tde` 同实例预加载，各自测试无新增失败 | 研究底座 |
+| [协议钩子](/docs/kernel/protocol-hook/) | PG 18.6 回归 231/231；移植到 19rc1 只有 1 处冲突，回归 239/239 | `pg18-*`、`pg19-*` 补丁 |
+| [钩子在其他内核分支上](/docs/mysql/design/other-kernels/) | IvorySQL 5.6、OrioleDB、Percona 18.4.2、Babelfish 6.2 内核上 MySQL 全套测试通过 | 研究构建 |
+| [MySQL 协议](/docs/mysql/compatibility/) | TLS / RSA 下的 `caching_sha2_password`、预编译语句与二进制协议、`autocommit=0`、主要语义差异；Go、Java、Python 驱动与 sysbench 跑通 | OpenHalo 18 开发树 |
+| [TDS 与 MySQL 同实例](/docs/mssql/status/#coexistence) | 两个端口并存，各自测试通过。建议分库，并给 Babelfish 库单独配一条 `md5` HBA 规则 | 研究底座 |
+| [四种内核能力同时加载](/docs/kernel/unified-base/) | MySQL、TDS、OrioleDB、`pg_tde` 同实例预加载，各自测试无新增失败 | 研究底座 |
 | 原生行为 | 不加载任何扩展时，上游 231 项回归里 229 项输出一致（2 项差在一条错误信息和 `pg_stat_io` 的行数） | 研究底座 |
-| 现成扩展包 | PostGIS、pgvector、Citus、TimescaleDB、`pg_cron`、VectorChord、`vchord_bm25`、`pg_search`、`pg_graphql`、`pgs3`、`orafce` 在 PG 18.6 + 协议钩子上原样加载通过 | PGDG / Pigsty PG 18 包 |
+| [现成扩展包](/docs/kernel/extensions/) | PostGIS、pgvector、Citus、TimescaleDB、`pg_cron`、VectorChord、`vchord_bm25`、`pg_search`、`pg_graphql`、`pgs3`、`orafce` 在 PG 18.6 + 协议钩子上原样加载通过 | PGDG / Pigsty PG 18 包 |
 
 ## 失败或受阻 {#failed}
 
 | 范围 | 结果 |
 | --- | --- |
-| OpenHalo 18 发布基线 | 2026-11-07 对 tag `v18.6` 的对抗审查结论是不能作为稳定基线：分区父表 `ALTER TABLE … AUTO_INCREMENT` 导致后端崩溃、自增值倒退、序列锁死锁、自动建扩展的后台进程与恢复操作竞争。修复进行中。 |
-| Babelfish ABI | Babelfish 既改结构体布局，也改解析节点编号（`T_OidList` 472 → 473）。现成 Citus 在 Babelfish 内核上崩溃，现成 `pg_search` 报错。 |
-| OrioleDB ABI | 现成的 pgvector、VectorChord、`pg_search`、Citus、TimescaleDB 包崩溃；VectorChord 针对合并底座编译不过。 |
-| PG 19 上的 MySQL | `aux_mysql` 扩展针对 19rc1 有 47 个编译错误。 |
+| [OpenHalo 18 发布基线](/docs/mysql/status/) | 2026-11-07 对 tag `v18.6` 的对抗审查结论是不能作为稳定基线：分区父表 `ALTER TABLE … AUTO_INCREMENT` 导致后端崩溃、自增值倒退、序列锁死锁、自动建扩展的后台进程与恢复操作竞争。修复进行中。 |
+| [Babelfish ABI](/docs/mssql/abi/) | Babelfish 既改结构体布局，也改解析节点编号（`T_OidList` 472 → 473）。现成 Citus 在 Babelfish 内核上崩溃，现成 `pg_search` 报错。 |
+| [OrioleDB ABI](/docs/kernel/orioledb/) | 现成的 pgvector、VectorChord、`pg_search`、Citus、TimescaleDB 包崩溃；VectorChord 针对合并底座编译不过。 |
+| [PG 19 上的 MySQL](/docs/kernel/pg19/) | `aux_mysql` 扩展针对 19rc1 有 47 个编译错误。 |
 
 ## 未验证 {#unverified}
 

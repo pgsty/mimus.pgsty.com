@@ -20,11 +20,16 @@ implementation.
 
 | Section | Source | Copyright | Licence |
 | --- | --- | --- | --- |
+| [MySQL](/docs/mysql/) | OpenHalo 18 README, `aux_mysql` documentation (derived in part from openHalo documentation), and November 2026 port and review notes | PGSTY, Halo Tech Co., Ltd. and openHalo contributors | CC BY 4.0 / GPL-3.0 (source docs) |
+| [SQL Server](/docs/mssql/) | Babelfish project website documentation (`babelfish-for-postgresql/babelfish_project_website` @ `f468c5ed`) | Babelfish for PostgreSQL contributors | Apache-2.0 (`LICENSE`) / BSD-3-Clause (`README.md#credits`) |
+| [SQL Server](/docs/mssql/), [MongoDB](/docs/mongo/) | Pigsty documentation (`pigsty.io` / `pigsty.cc`, Babelfish, DocumentDB and FerretDB deployment guides) | Feng Ruohang (Vonng) / PGSTY | CC BY-NC 4.0 / Apache-2.0 (adapted by the copyright holder under CC BY 4.0) |
 | [Redis](/docs/redis/) | pgredis companion documentation, itself adapted from the Wok documentation (including PRD v2, 2026-10-06, by Ron) | PGSTY and pgredis contributors | CC BY 4.0 |
 | [etcd](/docs/etcd/) | pgetcd companion documentation, itself adapted from the Wok documentation | PGSTY and pgetcd contributors | CC BY 4.0 |
 | [S3](/docs/s3/) | pgsilo companion documentation | PGSTY & SILO Contributors | CC BY 4.0 |
 | [S3](/docs/s3/), general Silo material | Silo documentation, derived in part from the MinIO documentation | MinIO Documentation Team, © 2020–Present MinIO, Inc. | CC BY 4.0 |
-| [Introduction](/docs/intro/), [Kernel](/docs/kernel/) | Mimus scope and unified-base research notes, November 2026 | PGSTY | CC BY 4.0 |
+| [S3 (`pgs3`)](/docs/s3/pgs3/) | `pgs3` repository documentation | PGSTY and pgs3 contributors | Apache-2.0 / CC BY 4.0 |
+| [Introduction](/docs/intro/), [Kernel](/docs/kernel/), [Blog](/blog/) | Mimus scope, OpenHalo 18 port and unified-base research notes, November 2026 | PGSTY | CC BY 4.0 |
+{.wide}
 
 ## Software {#software}
 
