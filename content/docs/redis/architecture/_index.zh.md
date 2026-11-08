@@ -7,7 +7,7 @@ icon: fa-solid fa-diagram-project
 
 pgredis 属于[服务型 API 协议](/docs/intro/architecture/#protocol-classes)，由运行在原生 PostgreSQL 18 上的两个组件构成：
 
-- **`pgredis`（Go 网关）：** 接收 TCP/TLS 上的 Redis 客户端连接，解析 RESP2 与 RESP3 协议帧，处理认证，维护 `MULTI` 队列与会话状态，并按身份管理 PostgreSQL 连接池（使用带本地读取预算补丁的 `pgx` v5.11.0）。
+- **`pgredis`（Go 网关）：** 接收 TCP/TLS 上的 Redis 客户端连接，解析 RESP2 与 RESP3 协议帧，处理认证，维护 `MULTI` 队列与会话状态，并按身份管理 PostgreSQL 连接池。当前源码使用带本地读取预算补丁的 `pgx` v5.12.0；`v0.1.0-rc1` 安装包使用 v5.11.0。
 - **`pg_redis`（PostgreSQL 18 C 扩展）：** 在 `redis` schema 中实现 Redis 7.2.4 单机命令语义，执行权限检查与加锁顺序控制，通过 `shared_preload_libraries` 运行后台过期清理进程，并将所有键保存在普通的 PostgreSQL WAL 表中。
 
 SQL 调用方（`redis.command` 与 `redis.command_bin`）在自身 PostgreSQL 事务中直接调用同一个 C 核心。

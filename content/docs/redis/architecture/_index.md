@@ -7,7 +7,7 @@ icon: fa-solid fa-diagram-project
 
 pgredis is a [service API protocol](/docs/intro/architecture/#protocol-classes) consisting of two components running on stock PostgreSQL 18:
 
-- **`pgredis` (Go gateway):** accepts Redis client connections over TCP/TLS, parses RESP2 and RESP3 frames, handles authentication, maintains `MULTI` queues and session state, and manages per-identity PostgreSQL connection pools (using `pgx` v5.11.0 with a local read-budget patch).
+- **`pgredis` (Go gateway):** accepts Redis client connections over TCP/TLS, parses RESP2 and RESP3 frames, handles authentication, maintains `MULTI` queues and session state, and manages per-identity PostgreSQL connection pools. Current source uses `pgx` v5.12.0 with a local read-budget patch; the `v0.1.0-rc1` packages use v5.11.0.
 - **`pg_redis` (PostgreSQL 18 C extension):** implements Redis 7.2.4 standalone command semantics in schema `redis`, enforces privileges and lock order, runs a background expiry worker via `shared_preload_libraries`, and stores all keys in ordinary WAL-logged PostgreSQL tables.
 
 SQL callers (`redis.command` and `redis.command_bin`) invoke the same C core directly inside their own PostgreSQL transaction.
