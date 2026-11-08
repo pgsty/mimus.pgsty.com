@@ -25,7 +25,7 @@ work on the same tables. The implementation is **OpenHalo 18**: PostgreSQL 18.6,
 | Status | **Development preview.** Source published as [pgsty/openhalo](https://github.com/pgsty/openhalo) tag `v18.6`. An adversarial review on 2026-11-07 found release blockers; fixes are in progress. |
 | Port | 3306 (`mysql.port`) |
 | Reported version | `5.7.32-log` (`mysql.halo_mysql_version`) |
-| Kernel | PostgreSQL 18.6 + protocol hook (12 files, +357/−18); no catalog or ABI change |
+| Kernel | PostgreSQL 18.6 + protocol hook (12 files, +357/−18); no catalog or parse-node change; stock PGDG extensions load |
 | Extension | `aux_mysql`, preloaded and created automatically in `mysql.database` |
 | Licence | hook: PostgreSQL License; `aux_mysql`: GPL-3.0, derived from openHalo. Builds that include it are GPL-3.0. |
 {.fields}
@@ -71,4 +71,4 @@ The same rows are visible from PostgreSQL as `app.t` in database `postgres`.
 
 OpenHalo 18 is maintained by PGSTY as a fork of [openHalo](https://www.openhalo.org/). The MySQL grammar and the
 `aux_mysql` function library come from openHalo up to upstream commit `90fc8d7`. Halo, HaloBase and openHalo are
-trademarks of Halo Tech Co., Ltd.
+trademarks of Halo Tech Co., Ltd. See [Licence and attribution](/about/license/#adapted).

@@ -25,7 +25,7 @@ MySQL 应用、驱动和 `mysql` 命令行从 3306 端口连入，PostgreSQL 客
 | 状态 | **开发预览。**源码已公开：[pgsty/openhalo](https://github.com/pgsty/openhalo)，tag `v18.6`。2026-11-07 的对抗审查发现了阻断发布的问题，修复进行中。 |
 | 端口 | 3306（`mysql.port`） |
 | 对外版本号 | `5.7.32-log`（`mysql.halo_mysql_version`） |
-| 内核 | PostgreSQL 18.6 + 协议钩子（12 个文件，+357/−18）；不改系统表，不改 ABI |
+| 内核 | PostgreSQL 18.6 + 协议钩子（12 个文件，+357/−18）；不改系统表与解析节点，现成 PGDG 扩展可直接加载 |
 | 扩展 | `aux_mysql`，默认预加载，并在 `mysql.database` 中自动创建 |
 | 许可证 | 钩子：PostgreSQL License；`aux_mysql`：GPL-3.0，派生自 openHalo。包含它的构建按 GPL-3.0 分发。 |
 {.fields}
@@ -68,3 +68,4 @@ select * from t where name = 'ALICE';
 
 OpenHalo 18 由 PGSTY 维护，是 [openHalo](https://www.openhalo.org/) 的分支。MySQL 语法和 `aux_mysql`
 函数库来自 openHalo，同步到上游提交 `90fc8d7`。Halo、HaloBase 与 openHalo 是 Halo Tech Co., Ltd. 的商标。
+见[许可与署名](/about/license/#adapted)。
