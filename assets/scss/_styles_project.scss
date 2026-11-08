@@ -1,0 +1,54 @@
+// Mimus site styles. Scoped to site classes only; never restyle .td-* globally.
+
+// Light/dark image pairs in content pages (OINK docs: components/image#dark-mode).
+html[data-bs-theme="dark"] .only-light,
+html:not([data-bs-theme="dark"]) .only-dark { display: none; }
+
+.mimus-diagram {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin: .5rem auto 1.5rem;
+}
+
+// Home hero: the diagram is a figure, not decoration.
+.mimus-hero {
+  .td-landing-hero__glow { display: none; }
+  .td-landing-hero__title { letter-spacing: -.03em; }
+  .td-landing-hero__lead { max-width: 36rem; }
+  .td-landing-hero__media { background-size: contain; background-position: center; }
+}
+
+// Whole-card links on the home page card sections.
+.mimus-protocols,
+.mimus-layers {
+  .td-landing-card { position: relative; }
+  .td-landing-card a::after { position: absolute; content: ""; inset: 0; }
+  .td-landing-card:focus-within { outline: 2px solid var(--bs-link-color); outline-offset: 3px; }
+}
+
+.mimus-protocols .td-landing-card__meta {
+  font-variant-numeric: tabular-nums;
+}
+
+// Four protocol cards per row get cramped below ~1240px; OINK itself drops to two
+// columns only at 900px. Bridge the gap with two columns (4 x 2 -> 2 x 4).
+@media (min-width: 901px) and (max-width: 1240px) {
+  .mimus-protocols .td-landing-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+// Home demo: plain code panel, no window chrome. The plate is always dark, but
+// OINK 1.5.1 leaves plain-text tokens with the inherited body colour, so set it.
+.mimus-demo {
+  .td-landing-codeplate__head { display: none; }
+  .td-landing-codeplate pre { padding: 1.4rem 1.5rem; color: #e7e2d8; }
+}
+
+// OINK 1.5.1: plain content tables inherit `overflow-wrap: anywhere` from .td-content,
+// so automatic table layout squeezes short labels mid-word ("Statu/s", "Orio/leDB").
+// Keep words whole in cells (very long tokens may still break). This mirrors what
+// OINK already does for `.wide` tables. Remove once the theme changes its default.
+.td-content .td-table-scroll > table > :is(thead, tbody) > tr > :is(th, td) {
+  overflow-wrap: break-word;
+}

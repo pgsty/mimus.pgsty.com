@@ -1,0 +1,97 @@
+# Mimus documentation site — the only site configuration file.
+# OINK v1.5.1 is pinned in go.mod. Read AGENTS.md before changing anything here.
+
+title: &siteTitle Mimus
+baseURL: https://mimus.pgsty.com/
+defaultContentLanguage: en
+defaultContentLanguageInSubdir: false
+enableGitInfo: false
+enableRobotsTXT: true
+enableEmoji: true
+timeZone: Asia/Shanghai
+capitalizeListTitles: false
+
+languages:
+  en:
+    label: English
+    locale: en-US
+    weight: 1
+    title: *siteTitle
+    params:
+      description: One PostgreSQL that speaks many wire protocols. MySQL, SQL Server, MongoDB, Redis, etcd and S3
+        clients work on the same data; dialects and capabilities load as extensions.
+      footer_center_info: '[CC BY 4.0](/about/license/) · Built with [OINK](https://oink.pgsty.com/)'
+  zh:
+    label: 简体中文
+    locale: zh-CN
+    weight: 2
+    title: *siteTitle
+    hasCJKLanguage: true
+    params:
+      description: 一个 PostgreSQL，说多种数据库的线协议。MySQL、SQL Server、MongoDB、Redis、etcd 与 S3 客户端访问同一份数据；方言与能力以扩展形式加载。
+      footer_center_info: '[CC BY 4.0](/zh/about/license/) · 基于 [OINK](https://oink.pgsty.com/) 构建'
+
+# OINK's Markdown components depend on these Goldmark settings. Hugo does not
+# merge a theme's markup block, so the site sets them itself.
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+    parser:
+      attribute:
+        block: true
+      wrapStandAloneImageWithinParagraph: false
+    extensions:
+      footnote: true
+      table: true
+      taskList: true
+  highlight:
+    noClasses: false
+  tableOfContents:
+    startLevel: 2
+    endLevel: 3
+
+outputs:
+  home: [HTML, RSS, markdown, LLMS]
+  page: [HTML, markdown]
+  section: [HTML, RSS, print, markdown]
+
+taxonomies:
+  tag: tags
+  category: categories
+
+permalinks:
+  blog: /blog/:contentbasename/
+
+params:
+  logo: icons/logo.svg
+  copyright:
+    authors: PGSTY & Mimus contributors
+    from_year: 2026
+    url: https://pgsty.com/
+  time_format_blog: 2006-01-02
+  time_format_default: 2006-01-02
+  offline_search: true
+  offline_search_summary_length: 100
+  offline_search_max_results: 12
+  ui:
+    compare: true
+    preset: paper
+    preset_menu: [paper, slate, ink, terminal]
+    dark_mode: true
+    section_index: cards
+    blog_index: cards
+    sidebar_menu_foldable: true
+    sidebar_icon_policy: groups
+    backlinks: true
+    share: [copy, email]
+    quick_links: [docs, blog]
+  # No public repository yet. Set github_repo / github_branch when one exists.
+  # Comments and analytics stay off until the project chooses them completely.
+
+module:
+  imports:
+    - path: github.com/pgsty/oink
+  hugoVersion:
+    extended: true
+    min: 0.168.0

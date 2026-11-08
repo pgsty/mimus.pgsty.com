@@ -1,0 +1,161 @@
+sections:
+  - hero
+  - type: cards
+    key: protocols
+  - type: cards
+    key: layers
+  - code-plate
+  - timeline
+  - faq
+
+hero:
+  class: mimus-hero
+  title_size: 3.6rem
+  title_lines:
+    - 一个 PostgreSQL，
+    - 说多种线协议。
+  lead: Mimus 是一个 PostgreSQL 18 底座，让 MySQL、SQL Server、MongoDB、Redis、etcd 与 S3 客户端访问同一份数据。会话型协议经一层很薄的内核钩子接入，服务型协议经网关接入。
+  note: 工作名，设计阶段。各个部分目前仍以独立项目发布。
+  note_icon: fa-solid fa-compass-drafting
+  image:
+    light: images/arch-zh-light.svg
+    dark: images/arch-zh-dark.svg
+    alt: 会话型协议经协议钩子接入，服务型协议经网关接入，二者共用一个 PostgreSQL 18
+  media:
+    ratio: 1fr 1.05fr
+    max_width: 540px
+    hide_below: lg
+  actions:
+    - label: 阅读概览
+      url: docs/intro/
+      icon: fa-solid fa-arrow-right
+      style: primary
+    - label: 协议矩阵
+      url: docs/#matrix
+      style: ghost
+  detail:
+    label: 哪些已经验证，哪些还没有
+    url: docs/intro/status/
+
+protocols:
+  class: mimus-protocols
+  title: 八种协议，同一份数据
+  desc: 每张卡片通向对应协议的栏目，写明实现方式、当前状态与限制。
+  columns: 4
+  link_label: 打开
+  items:
+    - title: PostgreSQL
+      meta: 5432 · 原生
+      icon: fa-solid fa-database
+      desc: 原生协议与 SQL。其他所有协议读写的都是这同一批表，备份与复制也随之覆盖全部数据。
+      url: docs/intro/architecture/
+    - title: MySQL
+      meta: 3306 · 开发预览
+      icon: fa-solid fa-fish
+      desc: OpenHalo 18。12 个文件的通用协议钩子，加上 aux_mysql 扩展，提供 MySQL 5.7 协议与方言。
+      url: docs/mysql/
+    - title: SQL Server
+      meta: 1433 · 研究验证
+      icon: fa-brands fa-microsoft
+      desc: Babelfish 提供 TDS 与 T‑SQL。已在研究底座上跑通，但它会改变内核 ABI，所以放进 Mimus 2。
+      url: docs/mssql/
+    - title: MongoDB
+      meta: 27017 · 规划中
+      icon: fa-solid fa-leaf
+      desc: DocumentDB 把 BSON 文档存进 PostgreSQL 表，前面由无状态网关对外说 MongoDB 协议。
+      url: docs/mongo/
+    - title: Redis
+      meta: 6379 · 候选版本
+      icon: fa-solid fa-bolt
+      desc: pgredis。Go 网关加 pg_redis 扩展；Redis 写入可以和业务数据在同一个 SQL 事务里提交。
+      url: docs/redis/
+    - title: etcd
+      meta: 2379 · 候选版本
+      icon: fa-solid fa-circle-nodes
+      desc: pgetcd。基于 gRPC 的 etcd v3 接口，修订号、Watch 与 Lease 都保存在 PostgreSQL 表中。
+      url: docs/etcd/
+    - title: S3
+      meta: 9000 · MVP 开发中
+      icon: fa-solid fa-bucket
+      desc: pgsilo。沿用 Silo 的 S3、IAM 与控制台前端，对象内容、元数据与 IAM 都存进 PostgreSQL。
+      url: docs/s3/
+    - title: Kafka
+      meta: 9092 · 探索中
+      icon: fa-solid fa-bars-staggered
+      desc: 开放问题。在 PostgreSQL 上提供 Kafka 兼容的日志与消费者组，目前既没有设计，也没有代码。
+      url: docs/kafka/
+
+layers:
+  class: mimus-layers
+  title: 语言的三个层次
+  desc: 客户端要用协议连进来，用方言说话，再用上各种能力。只有第一层需要动内核。
+  columns: 3
+  link_label: 阅读
+  items:
+    - title: 协议
+      icon: fa-solid fa-plug
+      desc: 客户端怎么连进来。会话型协议走内核钩子；服务型协议走网关，由网关复用大量连接。
+      url: docs/intro/architecture/#protocol-classes
+    - title: 方言
+      icon: fa-solid fa-language
+      desc: 连进来以后说什么。MySQL SQL、T‑SQL 与 orafce 提供的 Oracle 函数，都以扩展加载。
+      url: docs/intro/architecture/#extensions
+    - title: 能力
+      icon: fa-solid fa-layer-group
+      desc: 数据能做什么。PostGIS、pgvector、Citus、TimescaleDB 与 pg_tde 都装在同一个库里。
+      url: docs/intro/scope/#extensions
+
+code-plate:
+  class: mimus-demo
+  title: 用 MySQL 写，用 PostgreSQL 读
+  desc: 在 [OpenHalo 18](docs/mysql/) 中，一个 MySQL 数据库就是 PostgreSQL 里的一个 schema，两种客户端看到同样的行。
+  aria_label: MySQL 客户端与 PostgreSQL 客户端访问同一张表
+  lang: text
+  code: |
+    $ mysql -h 127.0.0.1 -P 3306 -u postgres
+    mysql> create database app; use app;
+    mysql> create table t (id int auto_increment primary key, name varchar(20));
+    mysql> insert into t(name) values ('Alice'), ('bob');
+
+    $ psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -c 'select * from app.t'
+     id | name
+    ----+-------
+      1 | Alice
+      2 | bob
+
+timeline:
+  title: 分两步走到正式版本
+  desc: Babelfish 会改变内核 ABI，所以 SQL Server 放在第二步。
+  items:
+    - date: 已完成
+      title: OpenHalo 18
+      desc: PostgreSQL 18.6、协议钩子与 aux_mysql，源码已公开。审查发现的阻断问题正在修复。
+      url: docs/mysql/
+    - date: 第一步
+      title: Mimus 1：ABI 兼容
+      desc: 协议钩子加 Percona 存储层补丁。MySQL、Redis、etcd、S3，直接使用现成扩展包。
+      url: docs/intro/roadmap/#mimus-1
+    - date: 第二步
+      title: Mimus 2：加入 SQL Server
+      desc: 合入 Babelfish 内核补丁。Mimus 从此有自己的 ABI 和扩展构建矩阵。
+      url: docs/intro/roadmap/#mimus-2
+    - date: 以后
+      title: MongoDB、REST 与 PostgreSQL 19
+      desc: DocumentDB 网关与 PostgREST、pg_graphql 打包。Mimus 19 先发不带 TDS 的版本。
+      url: docs/intro/roadmap/#stages
+
+faq:
+  title: 常见问题
+  items:
+    - question: Mimus 是 PostgreSQL 的分支吗？
+      answer: Mimus 1 是 PostgreSQL 18 加两组小补丁：12 个文件的协议钩子，以及供 pg_tde 使用的约 650 行 Percona 存储层补丁。两者都不改系统表和磁盘格式。实测中 PGDG 现成的 PostGIS、pgvector、Citus、TimescaleDB、pg_cron 包原样加载通过。
+      url: docs/kernel/
+    - question: 为什么 Redis、etcd、S3 不进内核？
+      answer: PostgreSQL 每个连接一个进程，而 Redis、etcd 客户端会开成千上万个连接，并长期挂着 watch。所以这些协议在网关里终结、由网关多路复用，数据模型放在扩展里。
+      url: docs/intro/architecture/#protocol-classes
+    - question: 现在就能用吗？
+      answer: 还不能作为一个整体产品使用。OpenHalo 18 源码已公开；pgredis 与 pgetcd 有尚未发布的候选版本；pgsilo 是 Silo 里的 MVP。每个协议栏目都写明了哪些能用、如何试用。
+      url: docs/
+    - question: Oracle 呢？
+      answer: Oracle 线协议没有开源实现，IvorySQL 又改了系统表。Mimus 通过 orafce 提供 Oracle 函数与包，没有 PL/SQL 语法。
+      url: docs/intro/scope/#out-of-scope

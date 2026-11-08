@@ -1,0 +1,27 @@
+brand:
+  tagline: 一个 PostgreSQL，说多种线协议。
+columns:
+  - title: 了解
+    links:
+      - { label: 简介, url: /docs/intro/ }
+      - { label: 架构, url: /docs/intro/architecture/ }
+      - { label: 内核, url: /docs/kernel/ }
+      - { label: 路线图, url: /docs/intro/roadmap/ }
+  - title: 数据库
+    links:
+      - { label: MySQL, url: /docs/mysql/ }
+      - { label: SQL Server, url: /docs/mssql/ }
+      - { label: MongoDB, url: /docs/mongo/ }
+      - { label: 协议矩阵, url: /docs/#matrix }
+  - title: 服务
+    links:
+      - { label: Redis, url: /docs/redis/ }
+      - { label: etcd, url: /docs/etcd/ }
+      - { label: S3, url: /docs/s3/ }
+      - { label: Kafka, url: /docs/kafka/ }
+  - title: 项目
+    links:
+      - { label: 博客, url: /blog/ }
+      - { label: 关于, url: /about/ }
+      - { label: 许可, url: /about/license/ }
+      - { label: Pigsty, url: 'https://pigsty.io/', external: true }
