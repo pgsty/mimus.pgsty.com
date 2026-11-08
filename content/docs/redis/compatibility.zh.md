@@ -139,15 +139,17 @@ PostgreSQL 或网关重启会终止所有活动网络会话，清空 `WATCH`、�
 
 ### 主要测试结果 {#test-results}
 
-以下完整兼容性矩阵均在早期检查点录制，而非 `v0.1.0-rc1`（`11411411d72a`）的结果；每项结果均绑定其对应的提交、平台与日期：
+`v0.1.0-rc1`（安装包来自 `11411411d`，2026-11-08 记录）的发布回归见[状态](/docs/redis/status/#verified)页：7 客户端冒烟 338/338，核心差分全部通过，outbox 每个配置 46/46，全新安装与 `0.52` → `0.54` 升级通过，官方子集（20 个文件，native RESP2，排除范围外标签）1,090 通过、6 失败、4 个文件中途中止。
+
+下表的完整矩阵没有在 `v0.1.0-rc1` 上运行，每项结果都绑定表中的提交、平台与日期：
 
 | 测试套件 | 构建与平台 | 日期 | 结果 |
 | --- | --- | --- | --- |
-| 官方 Redis 7.2.4 服务器矩阵（39 文件 × RESP2/RESP3 = 78 配置，Redis ACL） | `715827aa0`，Linux arm64，PG 18.6 | 2026-10-21 / 2026-10-22 | 2,311 通过 / 35 失败 / 48 中止 / 4 过滤（2026-10-22 重跑为 2,312 / 34 / 48 / 4） |
+| 官方 Redis 7.2.4 服务器矩阵（39 文件 × RESP2/RESP3 = 78 配置，Redis ACL） | `715827aa0`，Linux arm64，PG 18.6 | 2026-10-21 | 2,311 通过 / 35 失败 / 48 中止 / 4 过滤（2026-10-22 在 `3d319b780` 上运行为 2,312 / 34 / 48 / 4） |
 | 官方 Redis 7.2.4 外部矩阵（39 文件 × native/ACL × RESP2/RESP3 = 156 配置） | `715827aa0`，Linux arm64，PG 18.6 | 2026-10-21 | 3,936 通过 / 56 失败 / 64 中止 / 28 过滤（另有 28 个零调用配置） |
 | 核心 SQL/RESP 差分套件（4 个 RESP + 2 个 SQL 配置） | `715827aa0`，Linux arm64，PG 18.6 | 2026-10-21 | RESP 每配置 5,187 例、SQL 每配置 5,151 例，全部通过 |
-| 七客户端冒烟（`go-redis`、`Jedis`、`Lettuce`、`StackExchange.Redis`、`node-redis`、`ioredis`、`redis-py`、`redis-cli`） | `715827aa0`，Linux arm64，PG 18.6 | 2026-10-21 | 每种认证模式 169 项核心检查（共 338/338 通过；`ioredis` 仅运行 RESP2） |
-| 官方 `unit/tracking` 文件 | `e8cb31f5`，Linux amd64，PG 18.6 | 2026-10-30 | 54/58 通过，4 失败（2 项 Lua/Functions、1 项 `maxmemory` 淘汰、1 项受前置失败 `EVAL` 影响的计数） |
+| 七客户端冒烟（`redis-cli`、`redis-py`、`go-redis`、`ioredis`、`Jedis`、`Lettuce`、`StackExchange.Redis`） | `715827aa0`，Linux arm64，PG 18.6 | 2026-10-21 | 每种认证模式 169 项核心检查（共 338/338 通过；`ioredis` 仅运行 RESP2） |
+| 官方 `unit/tracking` 文件 | `0.53` 安装包，Linux amd64，PG 18.6 | 2026-10-29 | 54/58 通过，4 失败（2 项 Lua/Functions、1 项 `maxmemory` 淘汰、1 项受前置失败 `EVAL` 影响的计数） |
 | 混合数据集 PostgreSQL 恢复（6 个 RESP/SQL 配置，48 阶段） | `e8cb31f5`，Linux amd64，Debian 13，PG 18.6 | 2026-10-30 | 跨正常重启、立即停机 WAL 恢复与逻辑恢复共 246,784 项断言全部通过 |
 | TTL 与重启恢复回归（RESP2/RESP3 各 26 个期限夹具） | `0.53` 包，Linux amd64，Debian 13，PG 18.6 | 2026-10-30 | 跨 12 次数据库重启与 3 个 PG 代次共 1,729/1,729 项检查通过 |
 | 事务性发件箱（`examples/outbox.sql`，native/ACL × RESP2/RESP3） | `715827aa0`，Linux arm64，PG 18.6 | 2026-10-21 | 4 个配置各 46/46 项检查通过 |

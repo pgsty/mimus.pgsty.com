@@ -53,7 +53,7 @@ Configure these PostgreSQL GUCs in `postgresql.conf` (or with `ALTER DATABASE ..
 | --- | --- | --- | --- |
 | `pg_redis.maintenance_database` | `'postgres'` | `postmaster` (`shared_preload_libraries`) | Target database where the background maintenance worker reclaims expired keys and leases. |
 | `pg_redis.maintenance_role` | `'postgres'` | `postmaster` (`shared_preload_libraries`) | PostgreSQL role used by the background maintenance worker. |
-| `pg_redis.object_heat_tracking` | `off` | `superuser` | When `on`, every key access updates LRU/LFU columns on `redis._keyspace` so `OBJECT IDLETIME` and `OBJECT FREQ` report live values (causing plain reads to write WAL). |
+| `pg_redis.object_heat_tracking` | `off` | `superuser` | When `on`, every key access updates LRU/LFU metadata in `redis._object_heat` so `OBJECT IDLETIME` and `OBJECT FREQ` report live values (causing plain reads to write WAL). |
 | `pg_redis.list_layout_tracking` | `off` | `superuser` | When `on`, newly created Lists track exact Redis listpack/quicklist encoding transitions on every write. |
 
 ## Redis `CONFIG GET` and `CONFIG SET` {#redis-config}

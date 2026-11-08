@@ -53,7 +53,7 @@ icon: fa-solid fa-sliders
 | --- | --- | --- | --- |
 | `pg_redis.maintenance_database` | `'postgres'` | `postmaster`（需 `shared_preload_libraries`） | 后台维护 worker 执行过期键删除与会话租约回收的目标数据库。 |
 | `pg_redis.maintenance_role` | `'postgres'` | `postmaster`（需 `shared_preload_libraries`） | 后台维护 worker 连接数据库所使用的 PostgreSQL 角色。 |
-| `pg_redis.object_heat_tracking` | `off` | `superuser` | 设为 `on` 时，每次访问键都会更新 `redis._keyspace` 上的 LRU/LFU 元数据，使 `OBJECT IDLETIME` 与 `OBJECT FREQ` 返回实时统计（此时只读查询也会产生 WAL）。 |
+| `pg_redis.object_heat_tracking` | `off` | `superuser` | 设为 `on` 时，每次访问键都会更新 `redis._object_heat` 中的 LRU/LFU 元数据，使 `OBJECT IDLETIME` 与 `OBJECT FREQ` 返回实时统计（此时只读查询也会产生 WAL）。 |
 | `pg_redis.list_layout_tracking` | `off` | `superuser` | 设为 `on` 时，开启期间新建的列表会在每次写入时维护精确的 listpack/quicklist 编码转换状态。 |
 
 ## Redis `CONFIG GET` 与 `CONFIG SET` {#redis-config}

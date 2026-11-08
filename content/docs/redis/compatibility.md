@@ -139,15 +139,17 @@ A PostgreSQL or gateway restart terminates active network sessions, clearing `WA
 
 ### Headline test results {#test-results}
 
-None of the full compatibility matrices below were run on `v0.1.0-rc1` (`11411411d72a`); each result is bound to the checkpoint commit, platform and date recorded in the table:
+The release regression on `v0.1.0-rc1` (packages from `11411411d`, recorded 2026-11-08) is on the [Status](/docs/redis/status/#verified) page: seven-client smoke 338/338, core differential all pass, outbox 46/46 per profile, new installation and `0.52` → `0.54` upgrade pass, and the official subset (20 files, native RESP2, out-of-scope tags excluded) 1,090 pass, 6 fail, 4 files stopped early.
+
+The full matrices below were not run on `v0.1.0-rc1`. Each result is bound to the commit, platform and date in the table:
 
 | Suite | Build and platform | Date | Result |
 | --- | --- | --- | --- |
-| Official Redis 7.2.4 server matrix (39 files × RESP2/RESP3 = 78 profiles, Redis ACL) | `715827aa0`, Linux arm64, PG 18.6 | 2026-10-21 / 2026-10-22 | 2,311 pass / 35 fail / 48 abort / 4 filtered (2,312 / 34 / 48 / 4 on 2026-10-22 rerun) |
+| Official Redis 7.2.4 server matrix (39 files × RESP2/RESP3 = 78 profiles, Redis ACL) | `715827aa0`, Linux arm64, PG 18.6 | 2026-10-21 | 2,311 pass / 35 fail / 48 abort / 4 filtered (2,312 / 34 / 48 / 4 in the 2026-10-22 run on `3d319b780`) |
 | Official Redis 7.2.4 external matrix (39 files × native/ACL × RESP2/RESP3 = 156 profiles) | `715827aa0`, Linux arm64, PG 18.6 | 2026-10-21 | 3,936 pass / 56 fail / 64 abort / 28 filtered (plus 28 zero-invocation profiles) |
 | Core SQL/RESP differential suite (4 RESP + 2 SQL profiles) | `715827aa0`, Linux arm64, PG 18.6 | 2026-10-21 | 5,187 cases per RESP profile and 5,151 cases per SQL profile; all pass |
-| Seven-client smoke (`go-redis`, `Jedis`, `Lettuce`, `StackExchange.Redis`, `node-redis`, `ioredis`, `redis-py`, `redis-cli`) | `715827aa0`, Linux arm64, PG 18.6 | 2026-10-21 | 169 core checks per auth mode (338/338 pass; `ioredis` RESP2 only) |
-| Official `unit/tracking` file | `e8cb31f5`, Linux amd64, PG 18.6 | 2026-10-30 | 54/58 pass; 4 fail (2 Lua/Functions, 1 `maxmemory` eviction, 1 count after failed `EVAL`) |
+| Seven-client smoke (`redis-cli`, `redis-py`, `go-redis`, `ioredis`, `Jedis`, `Lettuce`, `StackExchange.Redis`) | `715827aa0`, Linux arm64, PG 18.6 | 2026-10-21 | 169 core checks per auth mode (338/338 pass; `ioredis` RESP2 only) |
+| Official `unit/tracking` file | `0.53` package, Linux amd64, PG 18.6 | 2026-10-29 | 54/58 pass; 4 fail (2 Lua/Functions, 1 `maxmemory` eviction, 1 count after failed `EVAL`) |
 | Mixed-dataset PostgreSQL recovery (6 RESP/SQL profiles, 48 phases) | `e8cb31f5`, Linux amd64, Debian 13, PG 18.6 | 2026-10-30 | 246,784 assertions pass across normal restart, immediate shutdown WAL recovery and logical restore |
 | TTL and restart recovery regression (26 deadline fixtures × RESP2/RESP3) | `0.53` package, Linux amd64, Debian 13, PG 18.6 | 2026-10-30 | 1,729/1,729 checks pass across 12 database restarts and 3 PG epochs |
 | Transactional outbox (`examples/outbox.sql`, native/ACL × RESP2/RESP3) | `715827aa0`, Linux arm64, PG 18.6 | 2026-10-21 | 46/46 checks pass in each of 4 profiles |

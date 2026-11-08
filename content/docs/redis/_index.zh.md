@@ -21,7 +21,7 @@ Redis 客户端把 Redis 7.2.4 单机命令发给 **pgredis** 网关，网关在
 
 | 项目 | 说明 |
 | --- | --- |
-| 状态 | **候选版本。**pgredis 0.1.0；候选版本 `v0.1.0-rc1`（2026-11-08）正在准备，未打 tag，未发布。扩展 schema 0.54，ABI 3。 |
+| 状态 | **候选版本。**pgredis 0.1.0；候选版本 `v0.1.0-rc1`（2026-11-08）：本地 tag 位于 `2f8ee8d6a`，安装包来自 `11411411d`，未发布。扩展 schema 0.54，ABI 3。 |
 | 端口 | Mimus 规划为 6379；网关默认 `127.0.0.1:56379` |
 | 网关 | `pgredis`，Go：RESP2/RESP3、TLS、认证、会话、`MULTI` 队列、连接池 |
 | 扩展 | `pg_redis`，C，schema `redis`；需要超级用户权限和 `shared_preload_libraries`（后台过期进程） |

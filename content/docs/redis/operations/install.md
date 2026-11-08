@@ -9,7 +9,7 @@ icon: fa-solid fa-download
 
 ## Candidate packages {#packages}
 
-The `v0.1.0-rc1` development archives target Debian 13 (trixie) and PostgreSQL 18.6 (`18.6-1.pgdg13+1`):
+The `v0.1.0-rc1` development archives target Debian 13 (trixie) and PostgreSQL 18.6 from PGDG:
 
 {.wide}
 | Archive | Platform | Size (bytes) | SHA-256 |
@@ -17,12 +17,13 @@ The `v0.1.0-rc1` development archives target Debian 13 (trixie) and PostgreSQL 1
 | `pgredis-0.1.0-pg18.6-debian13-amd64.tar.gz` | Linux `x86_64`, glibc 2.41 | `9,321,730` | `d72fdcb4f40d429e5b650d0671105c923db7ceb4425b50f68d45eea0d61e2ba8` |
 | `pgredis-0.1.0-pg18.6-debian13-arm64.tar.gz` | Linux `aarch64`, glibc 2.41 | `8,574,419` | `4dcc546ef4c0562eb0b69500c0bbb43f664c3b955259ccde92900ef52e269cd7` |
 
-Each archive unpacks into a self-contained directory containing:
+Each archive contains these members at its top level:
 
 - `bin/pgredis` — the Redis wire gateway executable
 - `lib/pg_redis.so` — the PostgreSQL 18 C extension library (ABI `3`)
-- `extension/pg_redis.control` and `extension/pg_redis--*.sql` — base install (`0.1`) and migration scripts through `0.54`
-- `install.py`, `SHA256SUMS`, and `manifest.json` — checksum and platform verification installer
+- `share/extension/pg_redis.control` and `share/extension/pg_redis--*.sql` — the base script (`0.1`) and upgrade scripts through `0.54`
+- `licenses/` — project, Redis and dependency licence files
+- `install.py` and `manifest.json` — the installer and the file list with SHA-256, size and mode of every member
 
 ## Install files {#install}
 
@@ -40,7 +41,7 @@ Each archive unpacks into a self-contained directory containing:
 
 2. ### Run the installer
 
-   `install.py` validates `manifest.json`, checks that `pg_config --version` matches PostgreSQL 18, and installs the binary and extension files:
+   `install.py` checks that the host is Debian 13 on `x86_64` or `aarch64`, that `pg_config --version` reports PostgreSQL 18.6, and that every member matches `manifest.json`. Then it installs the binary and extension files:
 
    ```bash
    sudo python3 -E pgredis-package/install.py \

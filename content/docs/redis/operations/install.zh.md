@@ -9,7 +9,7 @@ icon: fa-solid fa-download
 
 ## 候选归档包 {#packages}
 
-`v0.1.0-rc1` 开发归档包面向 Debian 13（trixie）与 PostgreSQL 18.6（`18.6-1.pgdg13+1`）：
+`v0.1.0-rc1` 开发归档包面向 Debian 13（trixie）与 PGDG 的 PostgreSQL 18.6：
 
 {.wide}
 | 归档包 | 平台 | 大小（字节） | SHA-256 |
@@ -17,12 +17,13 @@ icon: fa-solid fa-download
 | `pgredis-0.1.0-pg18.6-debian13-amd64.tar.gz` | Linux `x86_64`，glibc 2.41 | `9,321,730` | `d72fdcb4f40d429e5b650d0671105c923db7ceb4425b50f68d45eea0d61e2ba8` |
 | `pgredis-0.1.0-pg18.6-debian13-arm64.tar.gz` | Linux `aarch64`，glibc 2.41 | `8,574,419` | `4dcc546ef4c0562eb0b69500c0bbb43f664c3b955259ccde92900ef52e269cd7` |
 
-每个归档包解压后包含以下文件：
+每个归档包的顶层包含以下成员：
 
 - `bin/pgredis`：Redis 线协议网关可执行文件
 - `lib/pg_redis.so`：PostgreSQL 18 C 扩展动态库（ABI `3`）
-- `extension/pg_redis.control` 与 `extension/pg_redis--*.sql`：基础安装脚本（`0.1`）以及直至 `0.54` 的升级迁移脚本
-- `install.py`、`SHA256SUMS` 与 `manifest.json`：带校验和与平台身份核对的安装脚本
+- `share/extension/pg_redis.control` 与 `share/extension/pg_redis--*.sql`：基础脚本（`0.1`）以及直至 `0.54` 的升级脚本
+- `licenses/`：项目、Redis 及依赖的许可文件
+- `install.py` 与 `manifest.json`：安装器，以及记录每个成员 SHA-256、大小和权限的文件清单
 
 ## 安装步骤 {#install}
 
@@ -40,7 +41,7 @@ icon: fa-solid fa-download
 
 2. ### 运行安装器
 
-   `install.py` 会校验 `manifest.json`，检查 `pg_config --version` 是否属于 PostgreSQL 18，并将二进制与扩展文件复制到对应目录：
+   `install.py` 检查主机是 `x86_64` 或 `aarch64` 的 Debian 13、`pg_config --version` 报告 PostgreSQL 18.6，并核对每个成员与 `manifest.json` 一致，然后将二进制与扩展文件复制到对应目录：
 
    ```bash
    sudo python3 -E pgredis-package/install.py \

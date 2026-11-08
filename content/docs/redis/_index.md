@@ -22,7 +22,7 @@ SQL, so a Redis write can commit or roll back together with business rows.
 
 | Item | Detail |
 | --- | --- |
-| Status | **Release candidate.** pgredis 0.1.0; candidate `v0.1.0-rc1` (2026-11-08) is being prepared. Not tagged, not published. Extension schema 0.54, ABI 3. |
+| Status | **Release candidate.** pgredis 0.1.0; candidate `v0.1.0-rc1` (2026-11-08): local tag on `2f8ee8d6a`, packages from `11411411d`. Not published. Extension schema 0.54, ABI 3. |
 | Port | 6379 in the Mimus plan; the gateway defaults to `127.0.0.1:56379` |
 | Gateway | `pgredis`, Go: RESP2/RESP3, TLS, authentication, sessions, `MULTI` queues, pools |
 | Extension | `pg_redis`, C, schema `redis`; needs superuser and `shared_preload_libraries` (background expiry worker) |
