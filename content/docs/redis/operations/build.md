@@ -12,14 +12,14 @@ Building `pgredis` from source compiles both the `pg_redis` PostgreSQL C extensi
 {.fields}
 - `PostgreSQL 18`
   Server binaries (`initdb`, `pg_ctl`, `postgres`, `psql`), `pg_config`, and server development headers (`postgresql-server-dev-18` on Debian/Ubuntu).
-- `Go 1.27.3`
+- `Go 1.27.4`
   Required to build the gateway and test harnesses. `CGO_ENABLED=1` is mandatory because the gateway uses libc host resolution for `MIGRATE`.
 - `C11 compiler`
   `clang` or `gcc` compatible with the PostgreSQL PGXS build flags reported by `pg_config`.
 - `Python 3`
   Used by `scripts/prepare_pgx.py` (which applies the local read-budget patch to the vendored `pgx` cache) and by the reference/application test runners.
 
-The gateway and both Go test modules require Go 1.27.3. Current source uses `pgx` v5.12.0 with the project's read-budget and password-preparation patch; the `v0.1.0-rc1` packages use v5.11.0. The Go client tests use `go-redis` v9.23.0.
+The gateway and both Go test modules require Go 1.27.4. Current source uses `pgx` v5.12.0 with the project's read-budget and password-preparation patch; the `v0.1.0-rc1` packages use v5.11.0. The Go client tests use `go-redis` v9.23.0.
 
 ## Build the gateway and extension {#build}
 
