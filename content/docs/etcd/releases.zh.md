@@ -117,6 +117,7 @@ icon: fa-solid fa-tag
 | --- | --- | --- |
 | `2026-11-08` | `v0.1.0-rc2`（提交 `81691bc`） | 修复负载下的就绪状态，补上 `Alarm` 列表查询；按 MVP 目标做精简验证 |
 | `2026-11-08` | `v0.1.0-rc1`（提交 `250df4c`，回归 `7e43446`） | Design 0357 下的首个 MVP 候选版本；完成 Linux amd64/arm64 制品构建与回归清单 |
+| `2026-11-11` | 尚未发布的根目录依赖刷新 | Go `1.27.4`、etcd API/client `v3.7.3`、gRPC `v1.85.0`、`pgx` `v5.12.0` 与选定辅助模块；macOS arm64 上的构建、测试与 vet 通过；没有 tag 或制品 |
 | `2026-10-22` | `root-go1273-20261022` 根目录依赖升级 | 根目录升级至 Go `1.27.3`、etcd API/client `3.7.2`（以标准 `google.golang.org/protobuf` 替代 `gogo` 绑定）、gRPC `1.84.0`、protobuf `1.36.12` 与 `grpc-gateway` `2.32.0`，保留 `pgx` `5.11.0`、SQL ABI `1` 与兼容声明 `3.6.0` |
 | `2026-10-11` – `2026-11-04` | P3 native 运行时与内核记账检查点 | 围绕自写 PG 线协议/TLS、Go 运行时内存记账与 Linux 内核 SLUB 记账的研究检查点；已于 2026-11-08 冻结为 MVP 后研究资料（见[已冻结的 native P3 路线](/docs/etcd/design/native-line/)） |
 | `2026-10-08` | 单主库冻结验收检查点（`0.1.0-p1`） | 完成 P0（17 项可行性验证）、P1（22 组，含百万次混合模型与 Watch 审计）与 P2（20 组，8 MiB `p2-kv-response-v1` 预算、Kubernetes `1.36.4`/`1.37.1` 存储套件及 446 / 462 项选定 conformance）验收 |

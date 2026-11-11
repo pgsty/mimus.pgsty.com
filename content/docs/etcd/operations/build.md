@@ -5,7 +5,7 @@ weight: 30
 icon: fa-solid fa-hammer
 ---
 
-This page describes the `pgetcd` repository layout, pinned build dependencies, release build commands, and verification suites for `v0.1.0-rc2` (commit `81691bc`). To start a local development tenant after building, see [Quick start](/docs/etcd/quickstart/).
+This page describes the `pgetcd` repository layout, the current root-module dependencies, release build commands, and verification suites. The current tree is untagged; the `v0.1.0-rc2` candidate remains documented in [Releases](/docs/etcd/releases/). To start a local development tenant after building, see [Quick start](/docs/etcd/quickstart/).
 
 ## Repository layout {#sources}
 
@@ -22,17 +22,20 @@ This page describes the `pgetcd` repository layout, pinned build dependencies, r
 
 ## Toolchain and pinned versions {#versions}
 
-The root build (`v0.1.0-rc2`; dependencies upgraded on 2026-10-22 in `root-go1273-20261022`) requires the following versions:
+The current root tree after the 2026-11-11 dependency refresh requires the following versions:
 
 | Component | Pinned version | Notes |
 | --- | --- | --- |
-| Go | `1.27.3` | Static gateway compilation (`CGO_ENABLED=0`) |
+| Go | `1.27.4` | Static gateway compilation (`CGO_ENABLED=0`) |
 | PostgreSQL | `18.6` (`REL_18_6`) | Server headers (`postgresql-server-dev-18`) and `pg_config` for PGXS |
-| etcd Go API and `clientv3` | `v3.7.2` | Uses standard `google.golang.org/protobuf` bindings |
-| gRPC / protobuf | `v1.84.0` / `v1.36.12` | Upstream generated protobuf bindings are consumed directly; `protoc` is not required for builds |
-| `pgx` | `v5.11.0` | PostgreSQL wire driver and connection pool |
+| etcd Go API and `clientv3` | `v3.7.3` | Uses standard `google.golang.org/protobuf` bindings |
+| gRPC / protobuf | `v1.85.0` / `v1.36.12` | Upstream generated protobuf bindings are consumed directly; `protoc` is not required for builds |
+| `pgx` | `v5.12.0` | PostgreSQL wire driver and connection pool |
+| Supporting modules | `grpc-gateway v2.33.0`; `x/net v0.62.0`; `x/sync v0.25.0`; `x/sys v0.50.0`; `x/text v0.44.0` | The complete selected module graph is recorded in `go.mod` and `go.sum` |
 | Reference servers (test only) | etcd `v3.6.15`, `v3.7.2`; Kubernetes `v1.36.4`, `v1.37.1` | Locked in `versions.lock.json` for differential and storage probes |
 {.wide}
+
+The reference-server modules under `tests/` keep these versions because they are compatibility inputs. They are separate from the root gateway module.
 
 ## Build commands {#build}
 
@@ -64,11 +67,13 @@ This installs `lib/pg_etcd.so`, `share/extension/pg_etcd.control`, and `share/ex
 
 ## Verification commands {#verification}
 
+On 2026-11-11, the current untagged tree passed `go build ./cmd/...`, `go test ./...`, and `go vet ./...` on macOS arm64 with Go `1.27.4`. The `pgx` refresh also required the legacy batch-error adapter to implement `pgx.BatchResults.Tx()`. This local check does not replace the Linux release checklist for a future candidate.
+
 | Command | Scope |
 | --- | --- |
-| `go build ./cmd/...` | Compile gateway and helper commands |
-| `go vet ./...` | Static analysis across all non-isolated packages (`0` findings in `v0.1.0-rc2`, commit `81691bc`) |
-| `go test ./...` | Unit and package tests (`5,176 PASS / 0 FAIL / 49 SKIP` in `v0.1.0-rc2`, commit `81691bc`, Linux amd64; integration tests without active fixtures skip cleanly) |
+| `go build ./cmd/...` | Compile gateway and helper commands; passed on the current macOS arm64 tree on 2026-11-11 |
+| `go vet ./...` | Static analysis across all non-isolated packages; passed on the current macOS arm64 tree on 2026-11-11 |
+| `go test ./...` | Unit and package tests; passed on the current macOS arm64 tree on 2026-11-11 |
 | `make -C extension PG_CONFIG=...` | Compile `pg_etcd.so` with zero warnings |
 | `python3 tests/sql/run-p1-native.py` | Spin up an isolated temporary PostgreSQL cluster and run the SQL ABI test suites |
 | `python3 tests/sql/run-p1-multidb.py` | Verify 8-database Lease worker supervision and tenant isolation on a temporary cluster |

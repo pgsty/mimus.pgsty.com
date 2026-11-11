@@ -117,6 +117,7 @@ Measured once on `v0.1.0-rc1` (commit `7e43446`, Linux amd64) using `benchmark` 
 | --- | --- | --- |
 | `2026-11-08` | `v0.1.0-rc2` (commit `81691bc`) | Readiness under load fixed, `Alarm` list query added; lean verification under the MVP goal |
 | `2026-11-08` | `v0.1.0-rc1` (commit `250df4c`, regression `7e43446`) | First MVP release candidate under Design 0357; Linux amd64/arm64 tarballs and regression checklist completed |
+| `2026-11-11` | Unreleased root dependency refresh | Go `1.27.4`, etcd API/client `v3.7.3`, gRPC `v1.85.0`, `pgx` `v5.12.0` and selected supporting modules; build, test and vet passed on macOS arm64; no tag or archives |
 | `2026-10-22` | `root-go1273-20261022` dependency upgrade | Upgraded root checkout to Go `1.27.3`, etcd API/client `3.7.2` (standard `google.golang.org/protobuf` bindings replacing `gogo`), gRPC `1.84.0`, protobuf `1.36.12`, and `grpc-gateway` `2.32.0` while keeping `pgx` `5.11.0`, SQL ABI `1`, and advertised `3.6.0` |
 | `2026-10-11` – `2026-11-04` | P3 native runtime and kernel checkpoints | Research series on custom PG wire/TLS, Go runtime accounting, and Linux kernel SLUB accounting; frozen on 2026-11-08 as post-MVP research (see [Frozen native P3 line](/docs/etcd/design/native-line/)) |
 | `2026-10-08` | Frozen single-primary checkpoint (`0.1.0-p1`) | Accepted P0 (17 feasibility items), P1 (22 groups, including the 1,000,000-call model/Watch audit), and P2 (20 groups, 8 MiB `p2-kv-response-v1` budget, Kubernetes `1.36.4` and `1.37.1` storage suites, and 446 / 462 selected conformance cases) |

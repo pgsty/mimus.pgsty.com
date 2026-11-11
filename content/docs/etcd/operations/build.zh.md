@@ -5,7 +5,7 @@ weight: 30
 icon: fa-solid fa-hammer
 ---
 
-本页说明 `pgetcd` `v0.1.0-rc2`（提交 `81691bc`）的仓库目录结构、锁定构建依赖、编译命令与验证套件。构建完成后如需启动本地开发租户，见[快速上手](/docs/etcd/quickstart/)。
+本页说明 `pgetcd` 仓库目录结构、当前根模块依赖、发布构建命令与验证套件。当前源码树尚未打 tag；`v0.1.0-rc2` 候选版本仍记录在[版本](/docs/etcd/releases/)页。构建完成后如需启动本地开发租户，见[快速上手](/docs/etcd/quickstart/)。
 
 ## 仓库目录结构 {#sources}
 
@@ -22,17 +22,20 @@ icon: fa-solid fa-hammer
 
 ## 工具链与锁定版本 {#versions}
 
-根目录构建（`v0.1.0-rc2`；依赖于 2026-10-22 在 `root-go1273-20261022` 完成依赖升级）要求以下组件版本：
+2026-11-11 依赖刷新后的当前根目录源码树要求以下组件版本：
 
 | 组件 | 锁定版本 | 说明 |
 | --- | --- | --- |
-| Go | `1.27.3` | 静态编译网关二进制（`CGO_ENABLED=0`） |
+| Go | `1.27.4` | 静态编译网关二进制（`CGO_ENABLED=0`） |
 | PostgreSQL | `18.6`（`REL_18_6`） | 编译扩展需服务端头文件（`postgresql-server-dev-18`）与 `pg_config` |
-| etcd Go API 与 `clientv3` | `v3.7.2` | 使用标准 `google.golang.org/protobuf` 绑定 |
-| gRPC / protobuf | `v1.84.0` / `v1.36.12` | 直接复用上游生成的 Go protobuf 代码，构建时无需运行 `protoc` |
-| `pgx` | `v5.11.0` | PostgreSQL 驱动与连接池 |
+| etcd Go API 与 `clientv3` | `v3.7.3` | 使用标准 `google.golang.org/protobuf` 绑定 |
+| gRPC / protobuf | `v1.85.0` / `v1.36.12` | 直接复用上游生成的 Go protobuf 代码，构建时无需运行 `protoc` |
+| `pgx` | `v5.12.0` | PostgreSQL 驱动与连接池 |
+| 辅助模块 | `grpc-gateway v2.33.0`、`x/net v0.62.0`、`x/sync v0.25.0`、`x/sys v0.50.0`、`x/text v0.44.0` | 完整的已选模块图记录在 `go.mod` 与 `go.sum` 中 |
 | 参考服务端（仅测试） | etcd `v3.6.15`、`v3.7.2`；Kubernetes `v1.36.4`、`v1.37.1` | 在 `versions.lock.json` 中锁定，用于差分对照与存储探针测试 |
 {.wide}
+
+`tests/` 下的参考服务端模块保留这些版本，因为它们是兼容性输入，与根网关模块相互独立。
 
 ## 构建命令 {#build}
 
@@ -64,11 +67,13 @@ make -C extension PG_CONFIG=/path/to/postgresql/bin/pg_config install
 
 ## 验证命令 {#verification}
 
+2026-11-11，当前尚未打 tag 的源码树在 macOS arm64、Go `1.27.4` 下通过了 `go build ./cmd/...`、`go test ./...` 与 `go vet ./...`。`pgx` 刷新还要求 legacy batch-error 适配器实现 `pgx.BatchResults.Tx()`。这次本地检查不能替代未来候选版本的 Linux 发布清单。
+
 | 命令 | 验证范围 |
 | --- | --- |
-| `go build ./cmd/...` | 编译网关及辅助命令包 |
-| `go vet ./...` | 对全部非隔离包执行静态检查（`v0.1.0-rc2`，提交 `81691bc`，为 `0` 告警） |
-| `go test ./...` | 运行单元与包级测试（`v0.1.0-rc2`，提交 `81691bc`，Linux amd64，为 `5,176 PASS / 0 FAIL / 49 SKIP`；无外部夹具的集成测试会自动跳过） |
+| `go build ./cmd/...` | 编译网关及辅助命令包；2026-11-11 当前 macOS arm64 源码树通过 |
+| `go vet ./...` | 对全部非隔离包执行静态检查；2026-11-11 当前 macOS arm64 源码树通过 |
+| `go test ./...` | 运行单元与包级测试；2026-11-11 当前 macOS arm64 源码树通过 |
 | `make -C extension PG_CONFIG=...` | 零警告编译 `pg_etcd.so` |
 | `python3 tests/sql/run-p1-native.py` | 启动独立的临时 PostgreSQL 实例并执行 SQL ABI 测试套件 |
 | `python3 tests/sql/run-p1-multidb.py` | 在独立临时实例上验证 8 数据库 Lease 工作进程监管与多租户隔离 |
