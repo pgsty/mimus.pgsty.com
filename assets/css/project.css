@@ -1,0 +1,63 @@
+html[data-bs-theme=dark] .only-light,
+html:not([data-bs-theme=dark]) .only-dark {
+  display: none;
+}
+
+.mimus-diagram {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin: 0.5rem auto 1.5rem;
+}
+
+.mimus-hero .td-landing-hero__glow {
+  display: none;
+}
+.mimus-hero .td-landing-hero__title {
+  letter-spacing: -0.03em;
+}
+.mimus-hero .td-landing-hero__lead {
+  max-width: 36rem;
+}
+.mimus-hero .td-landing-hero__media {
+  background-size: contain;
+  background-position: center;
+}
+
+.mimus-protocols .td-landing-card,
+.mimus-layers .td-landing-card {
+  position: relative;
+}
+.mimus-protocols .td-landing-card a::after,
+.mimus-layers .td-landing-card a::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+}
+.mimus-protocols .td-landing-card:focus-within,
+.mimus-layers .td-landing-card:focus-within {
+  outline: 2px solid var(--bs-link-color);
+  outline-offset: 3px;
+}
+
+.mimus-protocols .td-landing-card__meta {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 901px) and (max-width: 1240px) {
+  .mimus-protocols .td-landing-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.mimus-demo .td-landing-codeplate__head {
+  display: none;
+}
+.mimus-demo .td-landing-codeplate pre {
+  padding: 1.4rem 1.5rem;
+  color: #e7e2d8;
+}
+
+.td-content .td-table-scroll > table > :is(thead, tbody) > tr > :is(th, td) {
+  overflow-wrap: break-word;
+}
