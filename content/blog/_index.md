@@ -9,6 +9,7 @@ menus:
   main:
     identifier: blog
     weight: 20
+blog_index_toggle: true
 cascade:
   type: blog
   footer_style: slim
