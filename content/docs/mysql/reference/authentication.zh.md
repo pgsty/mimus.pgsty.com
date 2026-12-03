@@ -1,45 +1,28 @@
 ---
-title: "认证"
-description: "TLS 或 RSA 下的 caching_sha2_password、mysql_clear_password，以及它们如何使用 PostgreSQL 凭据。"
-weight: 20
-icon: fa-solid fa-key
+title: "口令认证与 TLS"
+description: "匹配 HBA 规则，认证已有 PostgreSQL 角色并从 MySQL 连接验证 TLS。"
+weight: 10
 ---
 
-OpenHalo 18 对照 PostgreSQL 的 `pg_hba.conf` 规则与 `pg_authid` 中存储的角色凭据完成 MySQL 连接认证。无论通过 `CREATE ROLE ... PASSWORD`、`ALTER ROLE ... PASSWORD`，还是通过 MySQL 的 `CREATE USER ... IDENTIFIED BY` / `ALTER USER` 设置口令，同一个密码均可同时用于 5432 端口和 3306 端口。
+## 口令认证 {#plugins}
 
-## 支持的认证插件 {#plugins}
+使用具备 `LOGIN` 且对目标 PostgreSQL 数据库有 `CONNECT` 权限的角色登录。`pg_hba.conf` 按目标库、角色、传输方式与客户端地址匹配，第一条匹配规则生效；选择 MySQL schema 及检查其权限发生在后。该监听器处理 `reject`、`trust`、`password`、`md5`、`scram-sha-256` 与 `cert`；其他 HBA 认证方式会返回不支持错误。[PostgreSQL HBA 匹配规则](https://www.postgresql.org/docs/19/auth-pg-hba-conf.html)
 
-`aux_mysql` 在初始握手包中通告 `mysql.default_authentication_plugin` 指定的插件（默认为 `caching_sha2_password`）：
+### 完整认证与缓存认证 {#caching-sha2}
 
-| 插件 | 报文交换方式 | 适用场景 |
-| --- | --- | --- |
-| `caching_sha2_password` | 握手包下发 20 字节随机挑战值；快速路径使用共享内存中的 `SHA256(SHA256(pw))` 缓存校验；完整路径通过 TLS 发送口令，或使用服务端 RSA 公钥（RSA-OAEP）加密口令 | MySQL 8.0+ 及现代 5.7/8.x 驱动（Connector/J、`go-sql-driver`、`PyMySQL`、`mysql` / MariaDB CLI）的默认方式。完整认证需启用 OpenSSL。 |
-| `mysql_clear_password` | 客户端发送以 `\0` 结尾的明文口令包；服务端对照 `pg_authid` 校验 | 不支持 `caching_sha2_password` RSA 交换的旧客户端，或未带 `--with-openssl` 编译的构建。建议仅在 TLS 或本机回环上使用。 |
-{.fields}
+默认插件在缓存未命中时走完整认证：TLS 内传递口令，或在非 TLS 连接上通过 RSA-OAEP 交换口令。服务端使用角色的 PostgreSQL 验证器核对口令。`scram-sha-256` HBA 规则要求角色持有 SCRAM 验证器。之后的连接可走快速质询应答；角色改密后旧缓存失效。RSA 仅保护口令交换，保护查询和结果集需要 TLS。旧客户端若要求 `mysql_clear_password`，应在 HBA 中强制 TLS，并在客户端启用该插件。
 
-openHalo 1.0 使用 `mysql_native_password`，而 OpenHalo 18 默认改为 `caching_sha2_password`。原因是 PostgreSQL 在 `pg_authid.rolpassword` 中存储的是 `SCRAM-SHA-256` 或 `MD5` 校验值，服务端在不接触一次原始口令的前提下无法直接推导出 `SHA1(SHA1(password))` 或 `SHA256(SHA256(password))`。
+### 要求并验证 TLS {#hba-tls}
 
-## `caching_sha2_password` 的工作流程 {#caching-sha2}
+在支持 OpenSSL 的内核上设置 `ssl=on` 并提供服务端证书和私钥（`ssl_cert_file`、`ssl_key_file`）。证书须包含客户端使用的主机名或 IP。将下面的规则放在较宽泛的 host 规则前，并将 CIDR 替换成应用实际网段。这两条规则对使用两种 TCP 协议进入该 PostgreSQL 库的指定角色均生效。编辑后重载 HBA。
 
-`caching_sha2_password` 实现与 MySQL 8 相同的双路径状态机：
+```text
+hostssl   postgres  app_user  192.0.2.0/24  scram-sha-256
+hostnossl postgres  app_user  192.0.2.0/24  reject
+```
 
-1. **快速认证路径（`0x03` Perform Fast Authentication）**：
-   - 客户端在握手响应中发送 `XOR(SHA256(pw), SHA256(SHA256(SHA256(pw)) || nonce))`。
-   - 服务端在共享内存缓存（`mysql.auth_cache_size`，默认 `1024` 条）中查找该用户。每条缓存记录保存二阶摘要 `SHA256(SHA256(pw))` 以及当前 `pg_authid.rolpassword` 的 `SHA256` 摘要。
-   - 若缓存命中且 `rolpassword` 摘要与当前 `pg_authid` 一致，服务端以常量时间比对挑战响应，验证通过后返回 `AuthMoreData(0x03)` 与 `OK` 包。
-2. **完整认证路径（`0x04` Perform Full Authentication）**：
-   - 实例启动后某用户首次登录、通过 `ALTER ROLE ... PASSWORD` 修改了密码、或将 `mysql.auth_cache_size` 设为 `0` 时，缓存未命中，服务端返回 `AuthMoreData(0x04)`。
-   - **TLS 连接**：若客户端在握手阶段已升级为 TLS，客户端直接在加密通道内发送口令。
-   - **非加密 TCP 连接（RSA-OAEP）**：客户端发送 `0x02` 请求服务端 RSA 公钥；服务端从 `mysql.rsa_private_key_file`（默认 `$PGDATA/mysql_rsa_private_key.pem`，首次启动不存在时自动生成 2048 位密钥对）导出并返回 PEM 公钥；客户端将口令与 20 字节握手随机数异或后使用 RSA-OAEP 加密发回。
-   - 服务端解密得到口令，对照 `pg_authid` 中的 PostgreSQL `SCRAM-SHA-256` 或 `MD5` 凭据完成校验；校验通过后，将 `SHA256(SHA256(pw))` 与 `SHA256(rolpassword)` 写入共享内存缓存，供后续连接走快速认证。
+Oracle MySQL 客户端使用 `--ssl-mode=VERIFY_IDENTITY --ssl-ca=ca.pem`，MariaDB 客户端使用 `--ssl-verify-server-cert --ssl-ca=ca.pem`。连接证书对应的主机，在 MySQL 客户端中查询本后端的 TLS 状态。
 
-> [!NOTE]
-> 由于每条缓存都绑定了 `SHA256(pg_authid.rolpassword)`，无论从 PostgreSQL 一侧执行 `ALTER ROLE ... PASSWORD`，还是从 MySQL 一侧执行 `ALTER USER ... IDENTIFIED BY`，都会立即使旧缓存条目失效，无需手工执行 `FLUSH PRIVILEGES` 或额外挂载密码钩子。
-
-## 与 `pg_hba.conf` 及 TLS 的配合 {#hba-tls}
-
-`aux_mysql` 在内核钩子的 `authenticate` 阶段读取并执行 `pg_hba.conf`：
-
-- `pg_hba.conf` 中的 **`trust`**、**`reject`** 以及 **`scram-sha-256` / `md5` / `password`** 规则按客户端源 IP、目标数据库（`mysql.database`）和用户名同样作用于 MySQL 连接。
-- **`hostssl`** 规则要求 MySQL 客户端在握手阶段先完成 TLS 升级，未加密连接会被直接拒绝。
-- 3306 端口上的 TLS 直接调用 PostgreSQL 的 `secure_open_server()`，共用 `ssl_cert_file`、`ssl_key_file` 和 `ssl_ca_file` 配置，并在 `pg_stat_ssl` 视图中可观测。
+```sql
+SELECT ssl, version, cipher FROM pg_stat_ssl WHERE pid = pg_backend_pid();
+```

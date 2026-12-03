@@ -1,64 +1,40 @@
 ---
-title: "工作原理"
-description: "一个 MySQL 连接如何变成 PostgreSQL 后端：握手、解析、改写、执行、应答。"
-weight: 30
-icon: fa-solid fa-diagram-project
+title: "协议、方言与来源"
+description: "跟踪连接进入 PostgreSQL 的过程，核对内核、扩展来源与原作者。"
+weight: 70
+aliases: ["/docs/mysql/design/"]
 ---
 
-OpenHalo 18 直接由 PostgreSQL 后端进程处理 MySQL 线协议。12 个文件的内核补丁（见[协议钩子](/docs/kernel/protocol-hook/)）允许扩展注册第二个监听端口并接管客户端通信循环；`aux_mysql` 扩展在此之上实现 MySQL 报文收发、语法解析、解析树改写、DDL 钩子以及函数库。
+## 从 TCP 连接到数据表 {#flow}
 
-## 端到端连接与执行流程 {#flow}
+300 补丁引入 OpenHalo 服务端钩子。预加载扩展在启动时注册 TCP 监听。建立连接时，PostgreSQL 后端进行 MySQL 握手，选择 `mysql.database` 对应的原生数据库并认证 PostgreSQL 角色。在接收业务 SQL 前，后端会确认该库中已安装扩展。客户端发送的数据库名在此库内选择 schema。[300/301 内核补丁](/zh/docs/patches/mysql/)
 
-```text
-PostgreSQL 18.6 + 协议扩展钩子 (12 个文件, +357/-18)
-  postmaster: 同时监听 5432 (libpq) 与 3306 (MySQL) -> 普通后端进程
-  backend:    start (握手) -> authenticate (HBA + 凭据校验) -> read_command
-              -> parse_query -> analyze / plan / execute -> DestReceiver -> end_command / send_message
-       |
-aux_mysql (contrib/aux_mysql)
-  mysql_proto.c   MySQL 线协议报文、文本与二进制结果集、SQLSTATE -> MySQL 错误码
-  mys_auth.c      caching_sha2_password（共享内存快速认证缓存、TLS / RSA-OAEP 完整认证）
-  mys_stmt.c      COM_STMT_PREPARE / EXECUTE / CLOSE / RESET / SEND_LONG_DATA
-  mys_txn.c       autocommit、隐式提交、基于保存点的语句级回滚
-  parser/         openHalo MySQL 语法（mys_gram.y + mys_scan.l，约 2.95 万行）
-  mys_rewrite.c   pg_analyze_and_rewrite 之前的原始解析树改写
-  mys_utility.c   ProcessUtility_hook：处理 MySQL DDL 与 ENGINE= / ENCRYPTION= 映射
-  mysm/ + sql/    openHalo C 运行时（约 1.54 万行）与 SQL 对象层（约 3.5 万行）
-```
+## 解析与执行 {#translation}
 
-每个 MySQL 连接在普通 PostgreSQL 后端进程内依次经过四个阶段：
+扩展负责 MySQL 语法、支持的 DDL/DML 改写、兼容类型和函数，以及 MySQL 结果包编码；PostgreSQL 负责计划、执行与存储。301 补丁整合方言限定的类型转换、专用排序比较器、外键检查和启动依赖。原生客户端使用 PostgreSQL 协议和解析器访问同一套目录。[两种入口的 SQL 行为](/zh/docs/mysql/compatibility/)
+{#extension-design}
 
-1. **监听与后端派生**：`aux_mysql` 在 `_PG_init` 中注册 `ProtocolExtensionConfig`，并请求 `postmaster` 监听 `mysql.port`（默认 3306）。新接受的客户端套接字携带该扩展的 `protocol_id` 进入派生出的子进程。由于每个 MySQL 连接都是标准 PostgreSQL 后端进程，它同样计入 `max_connections`、显示在 `pg_stat_activity` 中，并复用 PostgreSQL 的信号处理与查询取消机制。
-2. **握手与认证**：`start` 回调替代 libpq 启动包，向客户端发送 MySQL 初始握手包（含 `mysql.halo_mysql_version`、20 字节随机挑战值，以及低于 8.0 时的默认字符集 `45` 或 8.0+ 的 `255`），并将 `MyBackendType` 设为 `B_BACKEND`。共享系统表就绪后，`authenticate` 回调匹配 `pg_hba.conf` 规则，并对照 `pg_authid.rolpassword` 校验 `caching_sha2_password` 或 `mysql_clear_password`。
-3. **命令循环**：`read_command` 读取下一个 MySQL 报文。文本查询（`COM_QUERY`）交回 PostgreSQL 主循环的 `exec_simple_query` 执行，从而完整复用事务状态、快照与 Portal 机制；其余命令（`COM_INIT_DB`、`COM_PING`、`COM_STMT_*`、`COM_RESET_CONNECTION`、`COM_QUIT`）由 `process_command` 直接处理。
-4. **结果集与错误编码**：`create_dest_receiver` 将查询结果编码为 MySQL 文本或二进制结果集；`end_command` 发送带事务与自动提交状态标志的 `OK` 或 `EOF` 包；`send_message` 拦截 `elog`/`ereport` 错误，将 PostgreSQL `SQLSTATE` 映射为对应的 MySQL `errno` 与 SQLSTATE。`report_param_status` 则屏蔽发往 MySQL 客户端的 libpq `ParameterStatus` 消息。
+### 原生库中的名称 {#schemas}
 
-内核钩子的详细回调签名与 ABI 性质见[协议钩子](/docs/kernel/protocol-hook/)。
+示例 MySQL 数据库 `app` 映射为 schema `app`。扩展还安装自己的 schema：`mysql` 存放兼容对象，`mys_informa_schema` 提供 information_schema 兼容层，另外还有 `performance_schema` 与 `mys_sys`。迁移时单独导出业务对象，由目标扩展安装过程创建扩展成员。
+{#mapping}
 
-## aux_mysql 内部的查询转换 {#translation}
+## 识别本版构建 {#identity}
 
-openHalo 1.0 分叉了约 320 个 PostgreSQL 14 内核文件，直接在内核的 analyzer 和 executor 中掺入 MySQL 分支；OpenHalo 18 则把全部 MySQL 转换逻辑收敛在 `aux_mysql` 扩展内部：
+| 组件 | 19.0.1 对应身份 |
+|---|---|
+| 原生内核 | PostgreSQL `REL_19_0` 加 Mimus 19.0.1 补丁序列。完整内核树 `98c4dca860f0`，整合提交 `5c4c7d41e0d4`。 |
+| OpenHalo 内核来源 | 300 的上游输入来自 `pgsty/openhalo` 的 `a7e6d509db7f`；301 承载 Mimus 适配。 |
+| 独立扩展 | `pg_mysql` 基线 `8ec69332d1bd` 加 `extensions/pg_mysql-local.diff` 后得到树 `020ab9cac5f3`；原生 `pg_extension.extversion` 显示 `1.0`。 |
+| 客户端可见版本 | 默认 `@@version` 为 `5.7.32-log`，`@@version_comment` 为 `OpenHalo 19.0.0 (PostgreSQL 19.0)`，原生 `SHOW openhalo.version` 为 `19.0.0`。三者标识的层次不同。 |
 
-- **仅针对客户端顶层查询替换解析器（`parse_query`）**：内核钩子只在 `pg_parse_client_query()` 入口调用 `aux_mysql` 解析器。`SPI` 内部查询、PL/pgSQL 函数体、触发器以及 `CREATE EXTENSION` 安装脚本仍使用 PostgreSQL 原生解析器。MySQL 语法（`mys_gram.y`）和词法扫描器（`mys_scan.l`）由 `tools/port_grammar.py` 从 openHalo 自动移植到 PostgreSQL 18 解析节点（适配 `A_Const` 联合体、`ReturningClause`、`PartitionStrategy` 等变化）。
-- **原始解析树改写（`mys_rewrite.c`）**：在进入 `pg_analyze_and_rewrite` 之前，`aux_mysql` 遍历原始解析树，将 MySQL 专有语法结构改写为标准 PostgreSQL 节点：
-  - 核外枚举标记（`AT_ModifyColumn`、`CONSTR_AUTOINC`、`ONCONFLICT_REPLACE`）改写为标准 `ALTER TABLE`、标识列与 `ON CONFLICT` 子句。
-  - `@user` 与 `@@system` 变量引用改写为 `mysql` schema 下的函数调用。
-  - 未显式声明 `COLLATE` 的字符串列自动补上 `COLLATE mysql.case_insensitive`（除非表级指定了二进制 `COLLATE=`）。
-  - 含 `AUTO_INCREMENT` 或 `ON UPDATE CURRENT_TIMESTAMP` 的表在建表后自动安排序列与触发器绑定。
-- **DDL 执行钩子（`mys_utility.c`）**：通过 `ProcessUtility_hook` 拦截无法仅靠解析树改写完成的 MySQL DDL，包括 `ALTER TABLE ... MODIFY / CHANGE / ADD INDEX / DROP INDEX / DROP PRIMARY KEY`、`USE <db>`、`SHOW` 命令以及存储选项映射（`ENGINE=` 与 `ENCRYPTION='Y'`）。拆解出的 PostgreSQL DDL 子命令通过 `PROCESS_UTILITY_QUERY` 而非 `PROCESS_UTILITY_SUBCOMMAND` 下发，确保 `pg_tde` 的 `ddl_command_start` 事件触发器能够正常触发并为表文件加密。
-- **SQL 对象层与 C 运行时（`sql/aux_mysql.sql`、`src/mysm/`）**：由 `tools/port_aux_sql.py` 从 openHalo 生成的 SQL 层在 `mysql`、`mys_infor_schema` 和 `mys_sys` schema 中创建约 1,800 个函数、500 个运算符、180 张视图/表和 70 种类型或域，配合约 1.54 万行 C 代码实现字符串与数学函数、日期时间类型、会话级用户变量和共享内存系统变量。
+## 来源与许可 {#openhalo-1}
 
-## MySQL 概念与设置如何映射到 PostgreSQL {#mapping}
+语法、早期 SQL 定义和兼容例程源于易景科技（Halo Tech）的 PostgreSQL 14 项目。PGSTY 将其移植到 PostgreSQL 18/19，并从 OpenHalo 的 `aux_mysql` 提取独立扩展 `pg_mysql`，由 PGSTY PTE. LTD. 的冯若航维护。早期跨内核实验属于 OpenHalo 18 的移植历史。[OpenHalo 源码](https://github.com/pgsty/openhalo/tree/a7e6d509db7fb3149c92ddc109ef9478fb107447) · [早期移植记录](/zh/blog/mysql-as-a-postgresql-18-extension/#abi-and-portability)
 
-| MySQL 概念 | OpenHalo 18 中的 PostgreSQL 映射 |
-| --- | --- |
-| 3306 端口连接 | 连接到 `mysql.database`（默认 `postgres`）的普通 PostgreSQL 后端进程 |
-| `CREATE DATABASE app` / `USE app` | 在 `mysql.database` 内执行 `CREATE SCHEMA app` 并设置 `search_path = app, public, mysql` |
-| 用户与密码 | `pg_authid` 中的角色；`caching_sha2_password` 直接校验角色的 SCRAM-SHA-256 或 MD5 凭据 |
-| `AUTO_INCREMENT` 自增列 | `GENERATED BY DEFAULT AS IDENTITY` 标识列，配触发器在显式插入/更新时推进序列 |
-| 大小写不敏感 `VARCHAR` / `TEXT` | 绑定 `COLLATE mysql.case_insensitive`（ICU 非确定性排序规则）的字符串列 |
-| `ENGINE=<name>` | 同名的 PostgreSQL 表访问方法 `<name>`（`InnoDB` 与 `MyISAM` 保持默认 `heap`） |
-| `ENCRYPTION='Y'` | 表访问方法 `tde_heap`（需安装 `pg_tde`，未安装时直接报错拒绝） |
-| `@user_var` / `@@global_var` | 后端进程本地哈希表（`mysm`）/ 共享内存系统变量表 |
-| 服务端配置项 | `postgresql.conf` 中的 `mysql.*` GUC 参数 |
-{.fields}
+独立扩展沿用 GPL-3.0-or-later，保留易景科技（Halo Tech Co., Ltd.）与 openHalo.org 的 2019–2026 原始版权声明，以及解析器作者 Jet C.X. ZHANG 的署名。源码另列 PGSTY PTE. LTD.（2026）、PostgreSQL Global Development Group（1996–2026）及加州大学董事会（1994）。源于 PostgreSQL 的部分和关键词工具保留 PostgreSQL License。完整声明随源码的 `LICENSE`、`COPYRIGHT` 和 `3party-legal-notices` 分发。[易景科技原始版权声明](https://github.com/HaloTech-Co-Ltd/openHalo/blob/90fc8d777c3f111d4c8d236625bb15b5d4b19d7c/COPYRIGHT)
+
+### 其他内核 {#matrix}
+
+本手册中的用例要求 Mimus 19.0.1 配套的服务端回调与模块。早期 IvorySQL、Babelfish 移植实验使用了其他内核和扩展身份。在本版 Mimus 上使用 SQL Server 协议时，应使用配套 Babelfish 扩展。[SQL Server 手册](/zh/docs/mssql/) · [加密表访问方法](/zh/docs/mysql/operations/#storage-options)
+{#comparison}

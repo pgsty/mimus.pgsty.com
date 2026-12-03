@@ -1,45 +1,28 @@
 ---
-title: "Authentication"
-description: "caching_sha2_password over TLS or RSA, mysql_clear_password, and how both use the PostgreSQL verifier."
-weight: 20
-icon: fa-solid fa-key
+title: "Password authentication and TLS"
+description: "Match HBA entries, authenticate existing PostgreSQL roles and verify TLS from a MySQL connection."
+weight: 10
 ---
 
-OpenHalo 18 authenticates MySQL connections against PostgreSQL's `pg_hba.conf` rules and the role verifiers stored in `pg_authid`. A single password set with `CREATE ROLE ... PASSWORD`, `ALTER ROLE ... PASSWORD`, or MySQL's `CREATE USER ... IDENTIFIED BY` / `ALTER USER` works on both port 5432 and port 3306.
+## Password authentication {#plugins}
 
-## Supported authentication plugins {#plugins}
+Authenticate as a PostgreSQL role with `LOGIN` and `CONNECT` on the target database. PostgreSQL evaluates `pg_hba.conf` using that database, role, transport and client address. The first matching rule wins. MySQL schema selection and its privileges come later. The listener handles `reject`, `trust`, `password`, `md5`, `scram-sha-256` and `cert`; other HBA authentication methods return an unsupported-method error. [PostgreSQL HBA matching](https://www.postgresql.org/docs/19/auth-pg-hba-conf.html)
 
-`aux_mysql` announces `mysql.default_authentication_plugin` in the initial handshake packet (`caching_sha2_password` by default):
+### Full and cached login {#caching-sha2}
 
-| Plugin | Wire exchange | When to use |
-| --- | --- | --- |
-| `caching_sha2_password` | 20-byte random scramble in handshake; fast path uses shared-memory `SHA256(SHA256(pw))` cache; full path sends the password over TLS or encrypted with the server's RSA public key (RSA-OAEP) | Default for MySQL 8.0+ and modern 5.7/8.x drivers (Connector/J, `go-sql-driver`, `PyMySQL`, `mysql` / MariaDB CLI). Requires OpenSSL for TLS or RSA full authentication. |
-| `mysql_clear_password` | Client sends the cleartext password packet (`\0`-terminated); server validates it against `pg_authid` | Legacy clients that cannot perform `caching_sha2_password` RSA exchange, or builds compiled without `--with-openssl`. Use over TLS or local loopback. |
-{.fields}
+With the default plugin, a cache miss requires full authentication over TLS or an RSA-OAEP password exchange on a non-TLS connection. The server verifies the password using the role's PostgreSQL verifier. A `scram-sha-256` HBA entry requires a SCRAM verifier. Later connections can use the fast challenge/response path. Changing the role password invalidates the old cached credential. RSA protects the password exchange only. To protect queries and rows in transit, use TLS. For a legacy client requiring `mysql_clear_password`, require TLS by HBA and enable that plugin on the client.
 
-Unlike openHalo 1.0, which used `mysql_native_password`, OpenHalo 18 defaults to `caching_sha2_password` because PostgreSQL stores `SCRAM-SHA-256` or `MD5` verifiers in `pg_authid.rolpassword`, from which a `SHA1(SHA1(password))` or `SHA256(SHA256(password))` digest cannot be derived without seeing the plaintext password once.
+### Require and verify TLS {#hba-tls}
 
-## How `caching_sha2_password` works {#caching-sha2}
+Configure an OpenSSL-enabled server with `ssl=on`, a server certificate and private key (`ssl_cert_file`, `ssl_key_file`). The certificate must cover the name or IP used by the client. For example, put these rules above broader host rules for the application subnet, substituting your actual CIDR. They apply to this role and PostgreSQL database on both TCP protocols. Reload HBA after editing.
 
-`caching_sha2_password` follows the same two-path state machine as MySQL 8:
+```text
+hostssl   postgres  app_user  192.0.2.0/24  scram-sha-256
+hostnossl postgres  app_user  192.0.2.0/24  reject
+```
 
-1. **Fast authentication path (`0x03` Perform Fast Authentication)**:
-   - In the initial handshake response, the client sends `XOR(SHA256(pw), SHA256(SHA256(SHA256(pw)) || nonce))`.
-   - The server looks up the role in its shared-memory cache (`mysql.auth_cache_size`, default `1024` entries). Each entry stores the `stage2` digest `SHA256(SHA256(pw))` and a `SHA256` digest of the role's current `pg_authid.rolpassword`.
-   - If an entry exists and its `rolpassword` digest still matches `pg_authid`, the server verifies the scramble in constant time and sends `AuthMoreData(0x03)` followed by `OK`.
-2. **Full authentication path (`0x04` Perform Full Authentication)**:
-   - On the first login of a user after server start (or after `ALTER ROLE ... PASSWORD` changes `pg_authid.rolpassword`, or when `mysql.auth_cache_size = 0`), the cache misses and the server sends `AuthMoreData(0x04)`.
-   - **Over TLS**: if the client negotiated TLS in the handshake capability flags, the client sends the password in cleartext over the encrypted TLS stream.
-   - **Over unencrypted TCP (RSA-OAEP)**: the client sends `0x02` to request the server's RSA public key. The server replies with the PEM public key derived from `mysql.rsa_private_key_file` (default `$PGDATA/mysql_rsa_private_key.pem`, auto-generated on first start). The client XORs the password with the 20-byte handshake nonce, encrypts it with RSA-OAEP, and sends the ciphertext.
-   - The server decrypts the password, validates it against the role's PostgreSQL `SCRAM-SHA-256` or `MD5` verifier in `pg_authid`, and—on success—stores `SHA256(SHA256(pw))` and `SHA256(rolpassword)` in the shared-memory cache for subsequent fast logins.
+With Oracle MySQL use `--ssl-mode=VERIFY_IDENTITY --ssl-ca=ca.pem`. With MariaDB use `--ssl-verify-server-cert --ssl-ca=ca.pem`. Connect to the certificate's host and check the TLS status of this backend in the MySQL client.
 
-> [!NOTE]
-> Because every cache entry records `SHA256(pg_authid.rolpassword)`, changing a user's password from either PostgreSQL (`ALTER ROLE ... PASSWORD`) or MySQL (`ALTER USER ... IDENTIFIED BY`) immediately invalidates the cached `stage2` digest without requiring `FLUSH PRIVILEGES` or a cache hook.
-
-## Interaction with `pg_hba.conf` and TLS {#hba-tls}
-
-`aux_mysql` runs authentication in the kernel hook's `authenticate` callback after reading `pg_hba.conf`:
-
-- **`trust`**, **`reject`**, and **`scram-sha-256` / `md5` / `password`** rules in `pg_hba.conf` are enforced for MySQL connections using the client's IP address, target database (`mysql.database`) and username.
-- **`hostssl`** rules require the MySQL client to upgrade the connection to TLS during the handshake before sending credentials.
-- TLS on port 3306 reuses PostgreSQL's `secure_open_server()` and `ssl_cert_file` / `ssl_key_file` / `ssl_ca_file` settings. Active TLS connections appear in `pg_stat_ssl`.
+```sql
+SELECT ssl, version, cipher FROM pg_stat_ssl WHERE pid = pg_backend_pid();
+```
