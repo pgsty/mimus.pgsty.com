@@ -23,10 +23,10 @@ aliases: ["/docs/mysql/design/"]
 
 | 组件 | 19.0.1 对应身份 |
 |---|---|
-| 原生内核 | PostgreSQL `REL_19_0` 加 Mimus 19.0.1 补丁序列。完整内核树 `98c4dca860f0`，整合提交 `5c4c7d41e0d4`。 |
+| 原生内核 | PostgreSQL `REL_19_0` 加 Mimus 19.0.1 补丁。`patch/current/series.json` 指定基线，`increments/series.json` 中 `kernel` 的最后一项给出最终源码树。 |
 | OpenHalo 内核来源 | 300 的上游输入来自 `pgsty/openhalo` 的 `a7e6d509db7f`；301 承载 Mimus 适配。 |
-| 独立扩展 | `pg_mysql` 基线 `8ec69332d1bd` 加 `extensions/pg_mysql-local.diff` 后得到树 `020ab9cac5f3`；原生 `pg_extension.extversion` 显示 `1.0`。 |
-| 客户端可见版本 | 默认 `@@version` 为 `5.7.32-log`，`@@version_comment` 为 `OpenHalo 19.0.0 (PostgreSQL 19.0)`，原生 `SHOW openhalo.version` 为 `19.0.0`。三者标识的层次不同。 |
+| 独立扩展 | 按清单顺序应用扩展基线和 `pg_mysql` 增量。`pg_extension.extversion` 和 `pg_get_loaded_modules()` 均报告 `1.0`。 |
+| MySQL 协议 | 握手、`VERSION()` 和 `@@version` 均返回 `mysql.compat_version`，默认 `5.7.32-log`。`@@version_comment` 返回 `mimus`。 |
 
 ## 来源与许可 {#openhalo-1}
 

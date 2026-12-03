@@ -10,6 +10,8 @@ Authenticate as a PostgreSQL role with `LOGIN` and `CONNECT` on the target datab
 
 ### Full and cached login {#caching-sha2}
 
+With MariaDB CLI 11.8.9 over TLS, a `trust` rule accepts a passwordless login. Supplying a password on that path produces error 1047. For a password-based login, use a matching `scram-sha-256` HBA entry.
+
 With the default plugin, a cache miss requires full authentication over TLS or an RSA-OAEP password exchange on a non-TLS connection. The server verifies the password using the role's PostgreSQL verifier. A `scram-sha-256` HBA entry requires a SCRAM verifier. Later connections can use the fast challenge/response path. Changing the role password invalidates the old cached credential. RSA protects the password exchange only. To protect queries and rows in transit, use TLS. For a legacy client requiring `mysql_clear_password`, require TLS by HBA and enable that plugin on the client.
 
 ### Require and verify TLS {#hba-tls}

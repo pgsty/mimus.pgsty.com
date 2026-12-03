@@ -19,7 +19,7 @@ aliases: ["/docs/kernel/pg19/"]
 
 19.0.1 工作区的 `patch/current/series.json` 记录九层基线的内核和扩展树。标准安装前缀为 `/usr/mimus-19`，各扩展均用该安装的 `bin/pg_config` 和头文件构建。SQL 扩展版本号不足以识别本地适配。
 
-带 Babelfish 与 TDE 增量的候选构建另有清单，内核、Babelfish、pg_tde 的结果树见[增量说明](/zh/docs/patches/mssql/#tde-increments)。
+下表列出冻结基线。构建当前源码时，`patch/current/increments/series.json` 指定各组件的后续步骤和结果树。[按两份清单构建 pg_mysql](/zh/docs/mysql/quickstart/#build) · [候选构建的增量说明](/zh/docs/patches/mssql/#tde-increments)
 
 | 组件 | 构建输入 | 结果 Git 树 |
 | --- | --- | --- |

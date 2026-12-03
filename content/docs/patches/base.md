@@ -19,7 +19,7 @@ No extension is needed for native PostgreSQL connections. Start here to [connect
 
 Use `patch/current/series.json` in the 19.0.1 source workspace to identify the kernel and extension trees for the nine-patch baseline. The standard installation prefix is `/usr/mimus-19`. Build each extension with that installation's `bin/pg_config` and headers. The SQL extension version alone cannot identify a local adaptation.
 
-The candidate with the Babelfish and TDE changes also carries an incremental manifest identifying the resulting kernel, Babelfish and pg_tde trees. [Candidate patches and build identity](/docs/patches/mssql/#tde-increments)
+The table lists the frozen baseline. For a current build, `patch/current/increments/series.json` supplies the subsequent steps and the resulting tree for each component. [Build pg_mysql from both manifests](/docs/mysql/quickstart/#build) · [Candidate patches and build identity](/docs/patches/mssql/#tde-increments)
 
 | Component | Source to build | Resulting Git tree |
 | --- | --- | --- |

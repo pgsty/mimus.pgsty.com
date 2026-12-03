@@ -8,7 +8,7 @@ This walkthrough uses a fresh Linux instance, a local PostgreSQL administrator a
 
 ## Install the matching server and extension {#build}
 
-Use the 19.0.1 source workspace containing `mimus/`, `pg_mysql/` and `patch/19.0.1/`. The recipe uses the full kernel commit and the extension parent plus its release diff. The 19.0.1 manifest identifies source inputs and supplies no RPM or DEB package names. A binary package repository for this combination is unverified. Build with a C toolchain, GNU make, Git, Bison, Flex, Perl (including FindBin), pkg-config and development headers for ICU, OpenSSL, readline and zlib. Run the following from the workspace root as a build user. The example installs under a new writable prefix. If you already have this exact kernel installed, set `PREFIX` to its prefix and build just the paired extension.
+Use the 19.0.1 workspace containing `mimus/`, `pg_mysql/` and `patch/current/`. The two manifests select the kernel and extension sources, including their increments. Build with a C toolchain, GNU make, Git, jq, Bison, Flex, Perl (including FindBin), pkg-config and development headers for ICU, OpenSSL, readline and zlib. Run the following from the workspace root as a build user with a writable installation prefix. If the matching kernel is already installed, use its `PREFIX` and skip the kernel build.
 {#rpm}
 
 ```bash
@@ -16,12 +16,21 @@ set -e -o pipefail
 SRC=$PWD
 BUILD=$(mktemp -d)
 PREFIX=/usr/mimus-19
-mkdir "$BUILD/kernel" "$BUILD/mysql"
-git -C "$SRC/mimus" archive 5c4c7d41e0d4fa34294a7685f97a67063d6e9af4 | tar -x -C "$BUILD/kernel"
-git -C "$SRC/pg_mysql" archive 8ec69332d1bddae5691514af6fa799dfe6b62cf5 | tar -x -C "$BUILD/mysql"
-(cd "$BUILD/mysql" && git apply "$SRC/patch/19.0.1/extensions/pg_mysql-local.diff")
+SERIES=$SRC/patch/current
+mkdir "$BUILD/kernel" "$BUILD/pg_mysql"
+kernel=$(jq -er '.integration.commit' "$SERIES/series.json")
+ext=$(jq -er '.extension_parents.pg_mysql' "$SERIES/series.json")
+git -C "$SRC/mimus" archive "$kernel" | tar -x -C "$BUILD/kernel"
+git -C "$SRC/pg_mysql" archive "$ext" | tar -x -C "$BUILD/pg_mysql"
+(cd "$BUILD/pg_mysql" && git apply "$SERIES/extensions/pg_mysql-local.diff")
+jq -r '.components | ("kernel", "pg_mysql") as $c | .[$c][] | [$c, .sha256, .file] | @tsv' \
+  "$SERIES/increments/series.json" > "$BUILD/steps"
+while read -r component checksum file; do
+  (cd "$SERIES/increments" && printf '%s  %s\n' "$checksum" "$file" | sha256sum -c -)
+  (cd "$BUILD/$component" && git apply "$SERIES/increments/$file")
+done < "$BUILD/steps"
 (cd "$BUILD/kernel" && ./configure --prefix="$PREFIX" --with-icu --with-ssl=openssl && make -j4 && make install)
-(cd "$BUILD/mysql" && make -j4 PG_CONFIG="$PREFIX/bin/pg_config" && make PG_CONFIG="$PREFIX/bin/pg_config" install)
+(cd "$BUILD/pg_mysql" && make -j4 PG_CONFIG="$PREFIX/bin/pg_config" && make PG_CONFIG="$PREFIX/bin/pg_config" install)
 "$PREFIX/bin/pg_config" --version
 ls "$("$PREFIX/bin/pg_config" --sharedir)/extension/pg_mysql.control"
 ```
@@ -69,7 +78,7 @@ CREATE SCHEMA app AUTHORIZATION app_user;
 \q
 ```
 
-Expect extension version `1.0`. Schema ownership gives `app_user` the rights required by this example.
+Expect extension version `1.0`. Earlier development builds, including unified RC2, also report `1.0`. To move an application from one of those builds, install into a fresh cluster and restore its application schema and data. Check direct calls to private helper functions before restoring views. Schema ownership gives `app_user` the rights required by this example.
 
 ## Write with mysql and read with psql {#query}
 
@@ -90,7 +99,7 @@ INSERT INTO notes (body) VALUES ('hello');
 SELECT id, body FROM notes ORDER BY id;
 ```
 
-The verified MariaDB 10.11.19 client returned `app`, `5.7.32-log`, `OpenHalo 19.0.0 (PostgreSQL 19.0)`, then `1` for TLS. The last query returned one row, `1 | hello`. Type `exit`, then cross-check on the native port as the database administrator.
+With the default configuration the first query returns `app`, `5.7.32-log` and `mimus`. The TLS check returns `1`, and the last query returns one row, `1 | hello`. Type `exit`, then cross-check on the native port as the database administrator.
 
 ```bash
 psql -XAt -d postgres -c 'SELECT id, body FROM app.notes ORDER BY id'

@@ -8,7 +8,7 @@ weight: 10
 
 ## 安装配套内核和扩展 {#build}
 
-准备包含 `mimus/`、`pg_mysql/` 和 `patch/19.0.1/` 的 19.0.1 源码工作区。下列命令使用完整内核提交，以及扩展基线提交与本版差异。19.0.1 清单固定了源码输入，未列出 RPM 或 DEB 包名；这一组合的二进制包仓库尚未验证。构建需要 C 工具链、GNU make、Git、Bison、Flex、Perl（含 FindBin）、pkg-config，以及 ICU、OpenSSL、readline 和 zlib 的开发文件。以构建用户从工作区根目录执行，安装前缀应为新的可写目录。已有完全匹配的内核时，将 `PREFIX` 设为其前缀，只构建配套扩展即可。
+准备包含 `mimus/`、`pg_mysql/` 和 `patch/current/` 的 19.0.1 源码工作区。两份清单共同指定内核、扩展及其增量。构建需要 C 工具链、GNU make、Git、jq、Bison、Flex、Perl（含 FindBin）、pkg-config，以及 ICU、OpenSSL、readline 和 zlib 的开发文件。以构建用户从工作区根目录执行，安装前缀应可写。已有配套内核时，将 `PREFIX` 设为其前缀，跳过内核构建。
 {#rpm}
 
 ```bash
@@ -16,12 +16,21 @@ set -e -o pipefail
 SRC=$PWD
 BUILD=$(mktemp -d)
 PREFIX=/usr/mimus-19
-mkdir "$BUILD/kernel" "$BUILD/mysql"
-git -C "$SRC/mimus" archive 5c4c7d41e0d4fa34294a7685f97a67063d6e9af4 | tar -x -C "$BUILD/kernel"
-git -C "$SRC/pg_mysql" archive 8ec69332d1bddae5691514af6fa799dfe6b62cf5 | tar -x -C "$BUILD/mysql"
-(cd "$BUILD/mysql" && git apply "$SRC/patch/19.0.1/extensions/pg_mysql-local.diff")
+SERIES=$SRC/patch/current
+mkdir "$BUILD/kernel" "$BUILD/pg_mysql"
+kernel=$(jq -er '.integration.commit' "$SERIES/series.json")
+ext=$(jq -er '.extension_parents.pg_mysql' "$SERIES/series.json")
+git -C "$SRC/mimus" archive "$kernel" | tar -x -C "$BUILD/kernel"
+git -C "$SRC/pg_mysql" archive "$ext" | tar -x -C "$BUILD/pg_mysql"
+(cd "$BUILD/pg_mysql" && git apply "$SERIES/extensions/pg_mysql-local.diff")
+jq -r '.components | ("kernel", "pg_mysql") as $c | .[$c][] | [$c, .sha256, .file] | @tsv' \
+  "$SERIES/increments/series.json" > "$BUILD/steps"
+while read -r component checksum file; do
+  (cd "$SERIES/increments" && printf '%s  %s\n' "$checksum" "$file" | sha256sum -c -)
+  (cd "$BUILD/$component" && git apply "$SERIES/increments/$file")
+done < "$BUILD/steps"
 (cd "$BUILD/kernel" && ./configure --prefix="$PREFIX" --with-icu --with-ssl=openssl && make -j4 && make install)
-(cd "$BUILD/mysql" && make -j4 PG_CONFIG="$PREFIX/bin/pg_config" && make PG_CONFIG="$PREFIX/bin/pg_config" install)
+(cd "$BUILD/pg_mysql" && make -j4 PG_CONFIG="$PREFIX/bin/pg_config" && make PG_CONFIG="$PREFIX/bin/pg_config" install)
 "$PREFIX/bin/pg_config" --version
 ls "$("$PREFIX/bin/pg_config" --sharedir)/extension/pg_mysql.control"
 ```
@@ -69,7 +78,7 @@ CREATE SCHEMA app AUTHORIZATION app_user;
 \q
 ```
 
-扩展版本应为 `1.0`。本例所需的建表权限来自 `app_user` 对 `app` schema 的所有权。
+扩展版本应为 `1.0`。统一 RC2 等早期开发构建也报告 `1.0`。从这些构建迁移应用时，在新集群安装扩展，再恢复业务 schema 和数据。恢复视图前，核对其中是否直接调用了扩展的私有辅助函数。本例所需的建表权限来自 `app_user` 对 `app` schema 的所有权。
 
 ## 用 mysql 写入，用 psql 读回 {#query}
 
@@ -90,7 +99,7 @@ INSERT INTO notes (body) VALUES ('hello');
 SELECT id, body FROM notes ORDER BY id;
 ```
 
-实测 MariaDB 10.11.19 客户端依次返回 `app`、`5.7.32-log`、`OpenHalo 19.0.0 (PostgreSQL 19.0)`；TLS 检查返回 `1`。最后一条查询返回一行 `1 | hello`。输入 `exit`，再以数据库管理员身份走原生端口复核。
+默认配置下，第一条查询返回 `app`、`5.7.32-log` 和 `mimus`。TLS 检查返回 `1`，最后一条查询返回一行 `1 | hello`。输入 `exit`，再以数据库管理员身份走原生端口复核。
 
 ```bash
 psql -XAt -d postgres -c 'SELECT id, body FROM app.notes ORDER BY id'

@@ -35,10 +35,12 @@ FROM pg_settings WHERE name LIKE 'mysql.%' ORDER BY name;
 | 参数 | 默认值与取值 | 客户端何时能看到变化 |
 |---|---|---|
 | `mysql.database` | 默认 `postgres`，PostgreSQL 数据库名 | 新连接进入指定库。先建库并在其中安装扩展；既有连接仍留在原库。 |
-| `mysql.halo_mysql_version` | 默认 `5.7.32-log`，字符串 | 用于新握手、`VERSION()`、`@@version` 及带版本号的可执行注释。修改后可能改变驱动行为以及转储中实际执行的语句。 |
+| `mysql.compat_version` | 默认 `5.7.32-log`，字符串 | 可重载，格式为 `主.次.修订`，可带 `-后缀`。握手、`VERSION()` 和 `@@version` 返回完整字符串。数字部分决定握手排序规则和哪些版本条件注释会执行。重载时遇到无效值会保留当前有效版本。 |
 | `mysql.default_authentication_plugin` | `caching_sha2_password`（默认）或 `mysql_clear_password` | 下次登录握手时通告，服务端核验该角色的 PostgreSQL 凭证。 |
 | `mysql.max_allowed_packet` | 默认 `67108864`，整数 1024–1073741823 **字节** | 限制传入的 MySQL 消息和预处理语句累计的 long data。用 `SELECT @@max_allowed_packet` 查询有效值。 |
 | `mysql.deadlock_timeout` | 默认 `50ms`，0–2147483647 毫秒 | 设置 MySQL 会话的动态默认值。正值同时将 `log_lock_waits` 默认设为 off；零继承 PostgreSQL 默认行为。显式实例、角色、库或会话设置优先。 |
+
+重载 `mysql.compat_version` 后，如果版本条件注释让 `?` 占位符的个数或位置发生变化，再次执行该预处理语句会收到错误 `1615`（`HY000`）。此时应重新准备语句，并按新版本绑定参数。参数位置相同的语句可以在原连接上继续执行。
 
 ### 会话参数 {#session}
 

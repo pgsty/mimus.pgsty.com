@@ -10,6 +10,8 @@ weight: 10
 
 ### 完整认证与缓存认证 {#caching-sha2}
 
+MariaDB CLI 11.8.9 通过 TLS 连接时，命中 `trust` 规则的无口令登录可以成功。在同一条规则下提供口令会收到错误 1047。需要用口令登录时，使用匹配的 `scram-sha-256` HBA 规则。
+
 默认插件在缓存未命中时走完整认证：TLS 内传递口令，或在非 TLS 连接上通过 RSA-OAEP 交换口令。服务端使用角色的 PostgreSQL 验证器核对口令。`scram-sha-256` HBA 规则要求角色持有 SCRAM 验证器。之后的连接可走快速质询应答；角色改密后旧缓存失效。RSA 仅保护口令交换，保护查询和结果集需要 TLS。旧客户端若要求 `mysql_clear_password`，应在 HBA 中强制 TLS，并在客户端启用该插件。
 
 ### 要求并验证 TLS {#hba-tls}

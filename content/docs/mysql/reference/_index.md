@@ -35,10 +35,12 @@ Edit the active configuration and run `SELECT pg_reload_conf();` in an administr
 | Parameter | Default and accepted values | When a client sees it |
 |---|---|---|
 | `mysql.database` | `postgres`, PostgreSQL database name | New connections bind to this database. Create it and install the extension there first. Existing connections stay in their original database. |
-| `mysql.halo_mysql_version` | `5.7.32-log`, string | Advertised on new handshakes, read by `VERSION()` and `@@version`, also used for versioned executable comments. Changing the string can change client behavior and which dump statements run. |
+| `mysql.compat_version` | `5.7.32-log`, string | Reloadable `major.minor.patch` with an optional `-suffix`. The handshake, `VERSION()` and `@@version` return the full string. The numeric part determines the handshake collation and which versioned comments execute. An invalid value leaves the active version in effect on reload. |
 | `mysql.default_authentication_plugin` | `caching_sha2_password` or `mysql_clear_password`, default the former | Advertised at the next login. The server checks the role's PostgreSQL credentials. |
 | `mysql.max_allowed_packet` | `67108864`, integer 1024–1073741823 **bytes** | Limit for an incoming MySQL message or accumulated prepared-statement long data. Read the effective limit with `SELECT @@max_allowed_packet`. |
 | `mysql.deadlock_timeout` | `50ms`, 0–2147483647 ms | Dynamic default for MySQL sessions. A positive value also defaults `log_lock_waits` to off. Zero inherits PostgreSQL defaults. Explicit PostgreSQL server, role, database and session settings take precedence. |
+
+If reloading `mysql.compat_version` changes which `?` placeholders occur in an executable comment, the next execution of that prepared statement returns error `1615` (`HY000`). Prepare it again and bind the parameters for the new version. Statements with the same parameter positions can continue on the existing connection.
 
 ### Session settings {#session}
 
