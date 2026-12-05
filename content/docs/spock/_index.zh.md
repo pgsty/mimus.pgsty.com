@@ -18,11 +18,11 @@ Spock 5.0.15 在可写的 PostgreSQL 数据库间复制指定表。一端可以�
 2. [配置冲突策略并监控应用进度](/zh/docs/spock/operations/)，分别核对两个方向。
 3. [准备备库、定点恢复与回退](/zh/docs/spock/recovery/)。部分冲突裁决会生成旧内核无法重放的 WAL。
 
-本版集成的 pgEdge 组件为 Spock。Mimus 的双节点实测包括加密表及 MySQL、TDS 客户端访问。部署自动化、路由和其他 pgEdge 产品需另行评估。[200 / 201 内核改动](/zh/docs/patches/spock/) · [Spock 上游](https://github.com/pgEdge/spock)
+本版集成的双向复制组件为 Spock。Mimus 的双节点实测包括加密表及 MySQL、TDS 客户端访问。部署自动化、路由和其他 pgEdge 产品需另行评估。[200 / 201 内核改动](/zh/docs/patches/spock/) · [Spock 上游](https://github.com/pgEdge/spock)
 
 ## pgEdge 扩展手册 {#upstream}
 
-[PG.CENTER 文集](/zh/docs/spock/upstream/)涵盖四个扩展。当前 Mimus 源码清单收录的是 Spock 5.0.15，部署该版本请使用上面的三份 Mimus 指南。
+[PG.CENTER 文集](/zh/docs/spock/upstream/)涵盖四个扩展。r4 镜像使用 Spock 5.0.15，冻结提交为 `e710faa6fe21`，还包含 LOLOR 1.2.3 和 Snowflake 2.6.1。部署该版 Spock 请使用上面的三份 Mimus 指南。
 
 | 手册 | 上游文档版本 | 用途 |
 | --- | --- | --- |

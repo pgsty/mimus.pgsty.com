@@ -21,11 +21,11 @@ The example MySQL database `app` maps to schema `app`. The extension installs it
 
 ## Identify this build {#identity}
 
-| Component | 19.0.1 identity |
+| Component | 19.0.1-r4 identity |
 |---|---|
-| Native kernel | PostgreSQL `REL_19_0` with the Mimus 19.0.1 patches. `patch/current/series.json` selects the baseline. The last `kernel` entry in `increments/series.json` identifies the resulting source tree. |
+| Native kernel | `pgsty/mimus` at `0d8a551aa121`, tree `07fbb73680de`. This integrates the nine patches on PostgreSQL `REL_19_0`. |
 | OpenHalo kernel input | `pgsty/openhalo` at `a7e6d509db7f` for the upstream part of 300. 301 carries the Mimus adaptations. |
-| Standalone extension | Build the baseline and the `pg_mysql` increments in manifest order. `pg_extension.extversion` and `pg_get_loaded_modules()` report `1.0`. |
+| Standalone extension | `pgsty/pg_mysql` at `1e631f9802c5`, tree `53dd9be3e87b`. Build this commit directly with the matching kernel’s `pg_config`. `pg_extension.extversion` and `pg_get_loaded_modules()` report `1.0`. |
 | MySQL protocol | The handshake, `VERSION()` and `@@version` return `mysql.compat_version`, which defaults to `5.7.32-log`. `@@version_comment` returns `mimus`. |
 
 ## Origins and license {#openhalo-1}

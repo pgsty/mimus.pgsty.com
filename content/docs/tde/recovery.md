@@ -6,7 +6,7 @@ weight: 30
 
 ## Choose the physical backup path {#backup}
 
-Use the binaries paired with the source revision. Set `PGHOST`, `PGPORT` and `PGUSER` for a replication-authorized connection. Choose a new `BACKUP` path on protected storage. Keep key rotation suspended until the backup finishes. These examples assume the default tablespace layout.
+Use the binaries paired with the source revision. Set `PGHOST`, `PGPORT` and `PGUSER` for a replication-authorized connection. Choose a new `BACKUP` path on protected storage. Use data checksums on the source, keep the default online page verification enabled and suspend key rotation until the backup finishes. These examples assume the default tablespace layout. With encrypted WAL, r4 excludes cascading physical replication and a restarted standby receiving WAL again from the start of a segment (RISK-36).
 
 **Only relations encrypted, WAL always plaintext.** With no server WAL key history, the paired ordinary client can stream a plain-format backup:
 
@@ -24,6 +24,8 @@ pg_tde_basebackup -D "$BACKUP" -E -Fp -X stream
 
 ## Read the backup independently {#restore}
 
+Before starting a restored copy, verify the backup manifest and all its WAL ranges with the matching reader and keys. Keep an independent inventory of the expected encrypted objects and mappings. Reject a backup with a missing mapping even if both online and manifest checks pass.
+
 1. On an isolated host, make a working copy of the complete backup owned by the database service account. Keep the original backup intact. Supply the same-major Mimus server, matching preloads and the original provider material. For a file keyring, restore its protected copy separately. If external tablespaces were used, restore their files and mappings.
 2. Set the restore host’s port and socket directory so your client can only reach the copy. Keep it isolated from replication peers and shared archive destinations. Start the copy with `pg_ctl -D "$RESTORE" -l "$RESTORE_LOG" -w start`. For PITR, provision the continuous WAL archive, restore command, recovery target and `recovery.signal` before the first start.
 3. Connect explicitly to the restored database. For the [ledger example](/docs/tde/tables/), run the following. Expect the committed row `1,100`, encryption on table and index, and the `tde` requirement. For a real backup also compare an out-of-line value, row counts and application invariants with the backup-time baseline.
@@ -34,6 +36,8 @@ SELECT pg_tde_is_encrypted('public.ledger'::regclass),
        pg_tde_is_encrypted('public.ledger_pkey'::regclass);
 SHOW mimus_required_features;
 ```
+
+Compare the heap, indexes and TOAST storage with the saved encryption inventory. Shut down the restored copy cleanly and run `pg_tde_checksums --check -D "$RESTORE"`. Require exit code 0 and `Bad checksums` of 0.
 
 Installing `pg_tde` can create recovery dependencies before the first encrypted user table exists. An older backup may cross this activation point during replay. Equip the recovery host before replay and retain the original marker and key metadata. A missing historical key makes the affected backup unreadable even with intact relation files.
 

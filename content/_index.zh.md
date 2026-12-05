@@ -8,7 +8,7 @@ sections:
   title_lines:
   - Mimus 19.0.1
   lead: 基于 PostgreSQL 19.0 的内核，集成表加密、双向逻辑复制，以及 MySQL 和 SQL Server 接入。
-  note: 每个实例可选 MySQL 或 TDS。主干可供评估，正式制品仍待验收。
+  note: 每个实例可选 MySQL 或 TDS。19.0.1-r4 候选版已通过 Debian 13 amd64 产品验收，正式版尚待发布。
   note_icon: fa-solid fa-code-branch
   actions:
   - label: 阅读简介

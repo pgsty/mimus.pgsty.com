@@ -8,7 +8,7 @@ sections:
   title_lines:
   - Mimus 19.0.1
   lead: A PostgreSQL 19.0 kernel with table encryption, bidirectional replication, MySQL and SQL Server connectivity.
-  note: Choose MySQL or TDS per instance. Mainline is available for evaluation; release qualification is pending.
+  note: Choose MySQL or TDS per instance. The 19.0.1-r4 candidate passed product acceptance on Debian 13 amd64. Formal release is pending.
   note_icon: fa-solid fa-code-branch
   actions:
   - label: Start with the introduction

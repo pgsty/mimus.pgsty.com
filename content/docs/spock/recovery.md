@@ -12,14 +12,14 @@ Upgrade physical standbys, failover hosts and PITR environments first. A new sta
 
 Recover a separate, network-isolated copy using a kernel with the 200 / 201 changes. Keep subscriptions from reconnecting to live peers during the drill. With TDE, follow the [key and backup procedure](/docs/tde/recovery/). Restore through the target WAL, pause at the chosen target and check `pg_is_in_recovery()` and `pg_get_wal_replay_pause_state()`. Compare representative rows, `xmin` and `pg_xact_commit_timestamp(xmin)` against values recorded at the target. Verify the table and index encryption status, and the absence of a transaction committed after the target.
 
-The test restored ordinary and encrypted tables to a named point after Delta Apply, with both plaintext and encrypted WAL on the full kernel. Before promoting a physical standby to serve both writers, verify slots, origins, subscriptions and convergence with the other node. That promotion and concurrent recovery of multiple subscriptions still require qualification.
+The test restored ordinary and encrypted tables to a named point after Delta Apply, with both plaintext and encrypted WAL on the full kernel. Before promoting a physical standby to serve both writers, verify slots, origins, subscriptions and convergence with the other node. On Debian 13 amd64, r4 passed all seven Spock checks. After standby catch-up and promotion, row values, commit timestamps and origins matched the primary. The concurrent test verified two subscription apply workers.
 
 ## How far can an older reader go? {#rollback}
 
 | Situation | Operational decision |
 | --- | --- |
 | Before Spock activation | A prior same-major reader handled ordinary WAL in the tested combination. Preserve a pre-activation backup and target for a rollback drill. |
-| Replay crosses `CommitTs/SUBTRANS_TS` | An older kernel without patch 030 cannot replay across the record. Restarting with the matching kernel recovered the transaction. Turning off subscriptions or taking a later checkpoint does not repair an older backup chain. |
+| Replay crosses `CommitTs/SUBTRANS_TS` | Keep the matching RC2 recovery environment for archives with the old `0x20` record. At cutover, quiesce writes and subscriptions and shut down cleanly. Equip the primary and recovery hosts with r4, take a new full backup and rebuild physical standbys from it before resuming replication. |
 | Return to an older system and keep later writes | Recover first with the matching kernel. Quiesce or reconcile writers, migrate representable application data logically and compare the rows. The fallback test moved one business table. Rebuild and validate roles, sequences, keys and topology separately. |
 
-In the physical-reader test the old kernel reached a pre-conflict point with balance 113. The new kernel restored the same backup through the conflict and read 120. A marked directory also enforces its kernel requirements at startup. Keep the feature marker intact. Control-file version and a successful clean start alone cannot qualify a recovery reader. [How Spock changes replay](/docs/patches/spock/)
+In the earlier physical-reader test the old kernel reached a pre-conflict point with balance 113. The new kernel restored the same backup through the conflict and read 120. A marked directory also enforces its kernel requirements at startup. Keep the feature marker intact. Control-file version and a successful clean start alone cannot qualify a recovery reader. [How Spock changes replay](/docs/patches/spock/)

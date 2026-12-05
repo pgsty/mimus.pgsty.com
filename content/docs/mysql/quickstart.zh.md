@@ -8,34 +8,30 @@ weight: 10
 
 ## 安装配套内核和扩展 {#build}
 
-准备包含 `mimus/`、`pg_mysql/` 和 `patch/current/` 的 19.0.1 源码工作区。两份清单共同指定内核、扩展及其增量。构建需要 C 工具链、GNU make、Git、jq、Bison、Flex、Perl（含 FindBin）、pkg-config，以及 ICU、OpenSSL、readline 和 zlib 的开发文件。以构建用户从工作区根目录执行，安装前缀应可写。已有配套内核时，将 `PREFIX` 设为其前缀，跳过内核构建。
+本例从两个本地仓库构建 `19.0.1-r4` 内核和 MySQL 扩展，`pgsty/mimus` 位于 `mimus/`，`pgsty/pg_mysql` 位于 `pg_mysql/`。候选分支尚待上传。请管理员先准备一个构建用户可写的全新安装前缀 `/usr/mimus-19`，再以构建用户在两个仓库的共同上级目录打开 Bash。Debian 13 上的构建依赖为 `build-essential`、`git`、`tar`、`bison`、`flex`、`perl`（含 FindBin）、`pkg-config`、`libicu-dev`、`libssl-dev`、`libreadline-dev` 和 `zlib1g-dev`。
 {#rpm}
 
 ```bash
-set -e -o pipefail
-SRC=$PWD
+set -euo pipefail
+kernel=0d8a551aa12139afd1032eab7d61ac29800ff0e0
+ext=1e631f9802c5ae449d6ca93d5326dc5e2e0418df
+test "$(git -C mimus rev-parse "$kernel^{tree}")" = 07fbb73680de442e5ed2f7e1b120de21914807b0
+test "$(git -C pg_mysql rev-parse "$ext^{tree}")" = 53dd9be3e87bd51174f704c530371e2bb07b724d
+
 BUILD=$(mktemp -d)
 PREFIX=/usr/mimus-19
-SERIES=$SRC/patch/current
 mkdir "$BUILD/kernel" "$BUILD/pg_mysql"
-kernel=$(jq -er '.integration.commit' "$SERIES/series.json")
-ext=$(jq -er '.extension_parents.pg_mysql' "$SERIES/series.json")
-git -C "$SRC/mimus" archive "$kernel" | tar -x -C "$BUILD/kernel"
-git -C "$SRC/pg_mysql" archive "$ext" | tar -x -C "$BUILD/pg_mysql"
-(cd "$BUILD/pg_mysql" && git apply "$SERIES/extensions/pg_mysql-local.diff")
-jq -r '.components | ("kernel", "pg_mysql") as $c | .[$c][] | [$c, .sha256, .file] | @tsv' \
-  "$SERIES/increments/series.json" > "$BUILD/steps"
-while read -r component checksum file; do
-  (cd "$SERIES/increments" && printf '%s  %s\n' "$checksum" "$file" | sha256sum -c -)
-  (cd "$BUILD/$component" && git apply "$SERIES/increments/$file")
-done < "$BUILD/steps"
-(cd "$BUILD/kernel" && ./configure --prefix="$PREFIX" --with-icu --with-ssl=openssl && make -j4 && make install)
-(cd "$BUILD/pg_mysql" && make -j4 PG_CONFIG="$PREFIX/bin/pg_config" && make PG_CONFIG="$PREFIX/bin/pg_config" install)
+git -C mimus archive "$kernel" | tar -x -C "$BUILD/kernel"
+git -C pg_mysql archive "$ext" | tar -x -C "$BUILD/pg_mysql"
+(cd "$BUILD/kernel" && ./configure --prefix="$PREFIX" --with-icu --with-ssl=openssl &&
+  make -j"${JOBS:-4}" && make install)
+make -C "$BUILD/pg_mysql" -j"${JOBS:-4}" PG_CONFIG="$PREFIX/bin/pg_config"
+make -C "$BUILD/pg_mysql" PG_CONFIG="$PREFIX/bin/pg_config" install
 "$PREFIX/bin/pg_config" --version
 ls "$("$PREFIX/bin/pg_config" --sharedir)/extension/pg_mysql.control"
 ```
 
-预期显示 `PostgreSQL 19.0` 和已安装的 control 文件路径。仅凭版本号无法识别打过补丁的内核。两次构建须使用同一前缀，运行数据库的系统用户须能读取和执行其中的文件。示例使用的系统前缀可由管理员预先为构建用户准备。[内核与扩展源码身份](/zh/docs/mysql/architecture/)
+预期显示 `PostgreSQL 19.0` 和已安装的 control 文件路径。若已安装上述提交的内核，将 `PREFIX` 设为该安装前缀，跳过内核的导出、配置、编译和安装步骤。扩展通过该前缀的 `bin/pg_config` 使用已安装的服务端头文件和 PGXS。运行数据库的系统用户须能读取和执行其中的文件。[内核与扩展源码身份](/zh/docs/mysql/architecture/#identity)
 
 ## 初始化实例、预加载并重启 {#init}
 

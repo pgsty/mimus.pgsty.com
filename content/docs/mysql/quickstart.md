@@ -8,34 +8,30 @@ This walkthrough uses a fresh Linux instance, a local PostgreSQL administrator a
 
 ## Install the matching server and extension {#build}
 
-Use the 19.0.1 workspace containing `mimus/`, `pg_mysql/` and `patch/current/`. The two manifests select the kernel and extension sources, including their increments. Build with a C toolchain, GNU make, Git, jq, Bison, Flex, Perl (including FindBin), pkg-config and development headers for ICU, OpenSSL, readline and zlib. Run the following from the workspace root as a build user with a writable installation prefix. If the matching kernel is already installed, use its `PREFIX` and skip the kernel build.
+This example builds the `19.0.1-r4` server and MySQL extension from two local repositories, `pgsty/mimus` in `mimus/` and `pgsty/pg_mysql` in `pg_mysql/`. The candidate branches are pending upload. Run the commands in Bash from their common parent directory. Have the administrator prepare a fresh `/usr/mimus-19` prefix writable by the build user. On Debian 13 the build uses `build-essential`, `git`, `tar`, `bison`, `flex`, `perl` (including FindBin), `pkg-config`, `libicu-dev`, `libssl-dev`, `libreadline-dev` and `zlib1g-dev`.
 {#rpm}
 
 ```bash
-set -e -o pipefail
-SRC=$PWD
+set -euo pipefail
+kernel=0d8a551aa12139afd1032eab7d61ac29800ff0e0
+ext=1e631f9802c5ae449d6ca93d5326dc5e2e0418df
+test "$(git -C mimus rev-parse "$kernel^{tree}")" = 07fbb73680de442e5ed2f7e1b120de21914807b0
+test "$(git -C pg_mysql rev-parse "$ext^{tree}")" = 53dd9be3e87bd51174f704c530371e2bb07b724d
+
 BUILD=$(mktemp -d)
 PREFIX=/usr/mimus-19
-SERIES=$SRC/patch/current
 mkdir "$BUILD/kernel" "$BUILD/pg_mysql"
-kernel=$(jq -er '.integration.commit' "$SERIES/series.json")
-ext=$(jq -er '.extension_parents.pg_mysql' "$SERIES/series.json")
-git -C "$SRC/mimus" archive "$kernel" | tar -x -C "$BUILD/kernel"
-git -C "$SRC/pg_mysql" archive "$ext" | tar -x -C "$BUILD/pg_mysql"
-(cd "$BUILD/pg_mysql" && git apply "$SERIES/extensions/pg_mysql-local.diff")
-jq -r '.components | ("kernel", "pg_mysql") as $c | .[$c][] | [$c, .sha256, .file] | @tsv' \
-  "$SERIES/increments/series.json" > "$BUILD/steps"
-while read -r component checksum file; do
-  (cd "$SERIES/increments" && printf '%s  %s\n' "$checksum" "$file" | sha256sum -c -)
-  (cd "$BUILD/$component" && git apply "$SERIES/increments/$file")
-done < "$BUILD/steps"
-(cd "$BUILD/kernel" && ./configure --prefix="$PREFIX" --with-icu --with-ssl=openssl && make -j4 && make install)
-(cd "$BUILD/pg_mysql" && make -j4 PG_CONFIG="$PREFIX/bin/pg_config" && make PG_CONFIG="$PREFIX/bin/pg_config" install)
+git -C mimus archive "$kernel" | tar -x -C "$BUILD/kernel"
+git -C pg_mysql archive "$ext" | tar -x -C "$BUILD/pg_mysql"
+(cd "$BUILD/kernel" && ./configure --prefix="$PREFIX" --with-icu --with-ssl=openssl &&
+  make -j"${JOBS:-4}" && make install)
+make -C "$BUILD/pg_mysql" -j"${JOBS:-4}" PG_CONFIG="$PREFIX/bin/pg_config"
+make -C "$BUILD/pg_mysql" PG_CONFIG="$PREFIX/bin/pg_config" install
 "$PREFIX/bin/pg_config" --version
 ls "$("$PREFIX/bin/pg_config" --sharedir)/extension/pg_mysql.control"
 ```
 
-Expect `PostgreSQL 19.0` and the installed control file. The version number alone cannot identify the patched server. Both builds must use the same prefix, readable and executable by the server account. A system administrator can provision the example prefix for the build user. [Kernel and source identities](/docs/mysql/architecture/)
+Expect `PostgreSQL 19.0` and the installed control file. If the exact kernel is already installed, set `PREFIX` to that installation and skip the kernel archive, configure and make steps. The extension uses its installed server headers and PGXS through `bin/pg_config`. The server account needs read and execute access to the installation. [Kernel and source identities](/docs/mysql/architecture/#identity)
 
 ## Initialize, preload and restart {#init}
 

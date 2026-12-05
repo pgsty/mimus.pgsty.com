@@ -18,11 +18,11 @@ Spock 5.0.15 replicates selected tables between writable PostgreSQL databases. E
 2. [Choose a conflict policy and monitor apply](/docs/spock/operations/). Check both directions.
 3. [Prepare standbys, PITR and rollback](/docs/spock/recovery/). Some conflict resolutions generate WAL that older kernels cannot replay.
 
-The integrated pgEdge component is Spock. The Mimus tests exercised two nodes, including encrypted tables and access through the MySQL and TDS clients. Deployment automation, routing and other pgEdge products require their own evaluation. [200 / 201 kernel changes](/docs/patches/spock/) · [Upstream Spock](https://github.com/pgEdge/spock)
+The integrated replication component is Spock. The Mimus tests exercised two nodes, including encrypted tables and access through the MySQL and TDS clients. Deployment automation, routing and other pgEdge products require their own evaluation. [200 / 201 kernel changes](/docs/patches/spock/) · [Upstream Spock](https://github.com/pgEdge/spock)
 
 ## pgEdge extension manuals {#upstream}
 
-The [PG.CENTER collection](/docs/spock/upstream/) covers four extensions. Only Spock 5.0.15 is in the Mimus source manifest. Use the three Mimus guides above to operate that version.
+The [PG.CENTER collection](/docs/spock/upstream/) covers four extensions. The r4 image uses Spock 5.0.15 at `e710faa6fe21`. It also includes LOLOR 1.2.3 and Snowflake 2.6.1. Use the three Mimus guides above to operate that version.
 
 | Manual | Upstream reference | Purpose |
 | --- | --- | --- |
