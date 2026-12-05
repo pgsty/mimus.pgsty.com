@@ -25,8 +25,8 @@ translation_status: translated
 **开始前的检查**
 
 ```bash
-source ~/bin/env17.sh                # activates pg_config / PATH
-cd /home/msharp/dev/pgedge7/spock
+export PATH="${PG17_BIN:?Set PG17_BIN to the PostgreSQL 17 bin directory}:$PATH"
+cd "${SPOCK_SRC:?Set SPOCK_SRC to the Spock checkout}"
 git status                           # working tree clean
 make -j4 install                     # baseline build OK
 ```

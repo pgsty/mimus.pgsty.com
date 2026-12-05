@@ -16,7 +16,7 @@ footer_style: "slim"
 | PostgreSQL | PostgreSQL 全球开发组、加州大学董事会。[PostgreSQL 许可证](https://www.postgresql.org/about/licence/) |
 | PG TDE | Percona 及贡献者，含 PostgreSQL 和加州大学的部分。扩展保留自己的[版权与许可条款](https://github.com/percona/pg_tde/blob/main/COPYRIGHT)。 |
 | Spock | pgEdge 及早期 PostgreSQL 贡献者。引入的内核改动保留项目版权和 [PostgreSQL 许可证](https://github.com/pgEdge/spock/blob/v5.0.15/LICENSE.md)。 |
-| MySQL 兼容 | PGSTY、Halo Tech 与 openHalo 贡献者。源自 OpenHalo 的扩展采用 GPL-3.0，服务端引入部分保留自己的声明。[OpenHalo 源码](https://github.com/pgsty/openhalo) |
+| MySQL 兼容 | PGSTY、Halo Tech 与 openHalo 贡献者。源自 OpenHalo 的扩展采用 GPL-3.0-or-later，服务端引入部分保留自己的声明。[OpenHalo 源码](https://github.com/pgsty/openhalo) |
 | SQL Server 兼容 | Babelfish for PostgreSQL 贡献者。各组件采用 Apache 2.0 或 PostgreSQL 许可证。[Babelfish](https://babelfishpg.org/) |
 
 ## 改编材料与商标 {#adapted}

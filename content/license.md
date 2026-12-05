@@ -16,7 +16,7 @@ footer_style: "slim"
 | PostgreSQL | PostgreSQL Global Development Group and the Regents of the University of California. [PostgreSQL License](https://www.postgresql.org/about/licence/) |
 | PG TDE | Percona and contributors, with PostgreSQL and University of California portions. The extension carries its own [copyright terms](https://github.com/percona/pg_tde/blob/main/COPYRIGHT). |
 | Spock | pgEdge and earlier PostgreSQL contributors. The kernel import retains the project’s copyright and [PostgreSQL License](https://github.com/pgEdge/spock/blob/v5.0.15/LICENSE.md). |
-| MySQL compatibility | PGSTY, Halo Tech and openHalo contributors. The OpenHalo-derived extension carries GPL-3.0. The server-side import retains its own notice. [OpenHalo source](https://github.com/pgsty/openhalo) |
+| MySQL compatibility | PGSTY, Halo Tech and openHalo contributors. The OpenHalo-derived extension carries GPL-3.0-or-later. The server-side import retains its own notice. [OpenHalo source](https://github.com/pgsty/openhalo) |
 | SQL Server compatibility | Babelfish for PostgreSQL contributors. The project distributes components under the Apache 2.0 and PostgreSQL licenses. [Babelfish](https://babelfishpg.org/) |
 
 ## Adapted material and trademarks {#adapted}
