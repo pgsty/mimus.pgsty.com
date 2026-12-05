@@ -1,0 +1,19 @@
+{{- /* Resolve the historical articles' absolute links in the reader's language. */ -}}
+{{- $href := .Destination -}}
+{{- $url := urls.Parse $href -}}
+{{- if and (not $url.Host) (hasPrefix $url.Path "/") -}}
+  {{- $path := $url.Path -}}
+  {{- with .Page.Site.GetPage $path -}}
+    {{- $path = .RelPermalink -}}
+  {{- else -}}
+    {{- $slug := strings.Trim $path "/" -}}
+    {{- $aliases := where $.Page.Site.Pages "Aliases" "intersect" (slice (relLangURL $slug) (relLangURL (printf "_print/%s" $slug))) -}}
+    {{- with $aliases -}}
+      {{- $path = ((index . 0).OutputFormats.Get "HTML").RelPermalink -}}
+    {{- else -}}
+      {{- $path = strings.TrimPrefix "/" $path | relLangURL -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $href = printf "%s%s" $path (strings.TrimPrefix $url.Path $href) -}}
+{{- end -}}
+<a href="{{ $href }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>

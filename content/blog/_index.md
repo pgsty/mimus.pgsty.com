@@ -16,5 +16,4 @@ cascade:
   reading_time: true
 ---
 
-Design notes, research results and release news. Dated posts describe the state on their date; the docs describe
-the current state.
+These articles cover the versions under study when they were written, including the earlier PG18 and OrioleDB experiments. For the current kernel, extensions and release status, see [Mimus 19.0.1 verification](/docs/intro/status/).

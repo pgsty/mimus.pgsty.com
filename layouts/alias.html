@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+  <meta charset="utf-8">
+  <title>{{ .Page.LinkTitle }}</title>
+  <link rel="canonical" href="{{ .Permalink }}">
+  {{ $target := (urls.Parse .Permalink).RequestURI }}
+  <noscript><meta http-equiv="refresh" content="0; url={{ $target }}"></noscript>
+</head>
+<body>
+  <a id="destination" href="{{ $target }}">{{ .Page.LinkTitle }}</a>
+  <script>
+    const destination = new URL(document.getElementById('destination').href);
+    destination.search = window.location.search;
+    destination.hash = window.location.hash;
+    window.location.replace(destination.href);
+  </script>
+</body>
+</html>

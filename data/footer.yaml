@@ -1,0 +1,32 @@
+en:
+  brand:
+    tagline: PostgreSQL 19.0 kernel and companion extensions
+  columns:
+    - title: Manuals
+      links:
+        - { label: PG TDE, url: /docs/tde/ }
+        - { label: pgEdge Spock, url: /docs/spock/ }
+        - { label: MySQL, url: /docs/mysql/ }
+        - { label: SQL Server, url: /docs/mssql/ }
+    - title: Project
+      links:
+        - { label: Kernel Patches, url: /docs/patches/ }
+        - { label: Verification, url: /docs/intro/status/ }
+        - { label: Blog, url: /blog/ }
+        - { label: License, url: /license/ }
+zh:
+  brand:
+    tagline: PostgreSQL 19.0 内核与配套扩展
+  columns:
+    - title: 手册
+      links:
+        - { label: PG TDE, url: /docs/tde/ }
+        - { label: pgEdge Spock, url: /docs/spock/ }
+        - { label: MySQL, url: /docs/mysql/ }
+        - { label: SQL Server, url: /docs/mssql/ }
+    - title: 项目
+      links:
+        - { label: 内核补丁, url: /docs/patches/ }
+        - { label: 验证范围, url: /docs/intro/status/ }
+        - { label: 博客, url: /blog/ }
+        - { label: 许可与署名, url: /license/ }

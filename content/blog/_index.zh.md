@@ -16,4 +16,4 @@ cascade:
   reading_time: true
 ---
 
-设计笔记、研究结果与版本动态。带日期的文章描述的是当天的状态；当前状态以文档为准。
+这里的文章保留研究时的版本和结论，包括早期 PG18 与 OrioleDB 实验。当前内核、扩展和发行进度见 [Mimus 19.0.1 验证范围](/zh/docs/intro/status/)。

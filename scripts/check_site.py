@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Site checks for mimus.pgsty.com (site extension, not an OINK feature).
 
-    python3 bin/check_site.py --public <build dir>
+    python3 scripts/check_site.py --public <build dir>
 
 Errors exit 1. Checks:
   1. every content page has its language peer (page.md <-> page.zh.md) with the same weight,
@@ -9,10 +9,13 @@ Errors exit 1. Checks:
   2. no stray space between two CJK characters in Chinese content and data;
   3. no private material or local paths in content/ and data/;
   4. no links to companion sites that are not live;
-  5. every internal link and #anchor in the built HTML resolves.
+  5. every internal link and #anchor in the built HTML resolves;
+  6. every page and asset listed in the PG.CENTER import records is present.
 Drafts are reported, not failed.
 """
 import argparse
+import hashlib
+import json
 import re
 import sys
 from html.parser import HTMLParser
@@ -102,6 +105,31 @@ def check_text():
                 errors.append(f"{rel}: stray space between CJK characters: {m.group(0)!r}")
 
 
+def check_imports(public):
+    for component, section in (("percona", "tde"), ("pgedge", "spock")):
+        section_path = Path("docs", section, "upstream")
+        assets = ROOT / "static" / section_path / "assets"
+        record = assets / "pgcenter-import.json"
+        if not record.is_file():
+            errors.append(f"{record.relative_to(ROOT)}: missing import record")
+            continue
+        manifest = json.loads(record.read_text(encoding="utf-8"))
+        for page in manifest["pages"]:
+            source = Path(page["target"]).relative_to(Path("content") / component)
+            if not (CONTENT / section_path / source).is_file():
+                errors.append(f"{section_path / source}: missing imported page")
+            if public:
+                lang = "zh" if page["language"] == "zh" else ""
+                route = Path(page["route"]).relative_to(Path("/") / lang / component)
+                if not (public / lang / section_path / route / "index.html").is_file():
+                    errors.append(f"{section_path / source}: missing published page")
+        for asset in manifest["assets"]:
+            name = Path(asset["target"]).relative_to(Path("static") / component / "assets")
+            file = assets / name
+            if not file.is_file() or hashlib.sha256(file.read_bytes()).hexdigest() != asset["sha256"]:
+                errors.append(f"{file.relative_to(ROOT)}: differs from the imported asset")
+
+
 class Links(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -159,8 +187,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--public", type=Path, help="built site directory (skip link checks if absent)")
     args = ap.parse_args()
+    if not (CONTENT / "docs" / "_index.md").is_file():
+        ap.error(f"missing Docs source under {CONTENT}")
+    print(f"Checking {CONTENT} and {args.public or DATA}")
     check_pairs()
     check_text()
+    check_imports(args.public)
     if args.public:
         if not (args.public / "index.html").exists():
             errors.append(f"{args.public}: no index.html; build first")

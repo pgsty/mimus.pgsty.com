@@ -27,5 +27,5 @@ build:
 # Strict build into a temporary directory, then site checks. No product tests.
 check:
 	$(ENV_PINNED) $(HUGO) --cleanDestinationDir --gc --minify --environment production \
-		--printPathWarnings --printI18nWarnings --destination $(CHECK_DIR)
-	$(PYTHON) bin/check_site.py --public $(CHECK_DIR)
+		--printPathWarnings --printI18nWarnings --destination "$(CHECK_DIR)"
+	$(PYTHON) scripts/check_site.py --public "$(CHECK_DIR)"
