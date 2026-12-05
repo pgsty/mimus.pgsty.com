@@ -1,17 +1,12 @@
 ---
+draft: true
 title: S3
 description: "S3 object storage through pgsilo, Silo's PostgreSQL backend, with an SQL API."
 weight: 80
 icon: fa-solid fa-bucket
 sidebar_root_for: self
-menus:
-  main:
-    identifier: docs-s3
-    parent: docs
-    weight: 80
-    params:
-      icon: fa-solid fa-bucket
 cascade:
+  draft: true
   theme_color: '#a8480b'
   theme_color_dark: '#f0a46c'
 ---

@@ -34,6 +34,7 @@ Gateway limits bound request frames, reply frames, and PostgreSQL wire buffers i
 | `MONITOR` shared-memory ring | `4 MiB` / `4,096` entries | Drops stalled `MONITOR` cursors that fall behind the ring head. |
 | Pub/Sub queue per client | `1 MiB` / `1,024` frames | Marks the session failed and closes the subscriber connection. |
 | Total retained Pub/Sub payload | `64 MiB` (`4,096` sessions, `16,384` subscriptions) | Rejects new publications/registrations and fails overflowing routes. |
+{.wide .expand}
 
 In `SET ... GET` and `GETSET`, the C extension releases the temporary replacement copy as soon as storage consumes it and before constructing the old-value reply, allowing full 512 MiB replacements within the default 2 GiB backend budget.
 

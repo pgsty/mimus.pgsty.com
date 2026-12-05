@@ -1,53 +1,38 @@
 ---
-title: SQL Server
-description: "来自 Babelfish 的 TDS 与 T‑SQL，已在研究构建上验证，计划进入 Mimus 2。"
-weight: 40
+title: "SQL Server"
+description: "通过 Babelfish for PostgreSQL 连接 Mimus 19.0.1，在迁移前评估 T-SQL 应用。"
+weight: 60
 icon: fa-brands fa-microsoft
-sidebar_root_for: self
 menus:
   main:
     identifier: docs-mssql
     parent: docs
-    weight: 40
+    weight: 60
     params:
       icon: fa-brands fa-microsoft
-cascade:
-  theme_color: '#0b5cad'
-  theme_color_dark: '#78aef0'
 ---
 
-SQL Server 客户端在 1433 端口说 TDS 协议、发送 T-SQL。实现是 **Babelfish for PostgreSQL**：内核补丁加四个扩展。
-它在 Mimus 研究底座上能与 MySQL 同时运行。它计划进入 **Mimus 2**，而不是第一个版本，因为它的内核补丁会改变
-PostgreSQL 的 ABI。
+Mimus 19.0.1 的 SQL Server 兼容能力由 **Babelfish for PostgreSQL** 实现。SQL Server 客户端通过 TDS（Tabular Data Stream，默认 TCP 1433）连接 PostgreSQL 后端，提交 T-SQL。DBA 通过 PostgreSQL 原生连接（默认 5432）初始化 Babelfish、检查物理表并备份集群。
 
-| 项目 | 说明 |
+## 从一张表开始 {#start}
+
+在 Rocky Linux 10.3 x86-64 上，FreeTDS 1.5.18 已登录 `master`，写入两行，读回合计 42。PostgreSQL 连接从 `wire` 数据库的 `master_dbo` 模式读到了同样的两行。业务若同时需要 MySQL，请为 TDS 配置单独的实例。依次完成[安装与初始化](/zh/docs/mssql/install/)和[首次 TDS 连接](/zh/docs/mssql/connect/)，即可核对这条路径。
+
+| 要解决的问题 | 对应章节 |
 | --- | --- |
-| 状态 | **研究验证。**研究底座（PostgreSQL 18.6）上的 Babelfish 6.2；TDS 与 MySQL 同实例运行，各自测试通过。 |
-| 端口 | 1433 |
-| 内核 | Babelfish 内核补丁：93 个头文件，改了解析节点结构和节点编号 |
-| 扩展 | `babelfishpg_common`、`babelfishpg_money`、`babelfishpg_tds`、`babelfishpg_tsql` |
-| 许可证 | Babelfish 扩展：Apache-2.0；修改版 PostgreSQL：PostgreSQL License |
-{.fields}
+| 应用该连哪个逻辑库、用哪个模式和登录名？ | [数据库、模式与角色映射](/zh/docs/mssql/mapping/) |
+| 现有驱动、存储过程和事务能否直接使用？ | [T-SQL 与客户端兼容性](/zh/docs/mssql/compatibility/) |
+| 如何迁入数据、备份并验证恢复？ | [迁移与运维](/zh/docs/mssql/operations/) |
+| 怎样从 TDS 建加密持久表，并核验主键、索引和大字段？ | [通过 TDS 创建加密持久表](/zh/docs/mssql/encrypted-tables/) |
+| 存储过程同时用密表和临时表，哪些数据可能明文落盘？ | [临时表、表变量与明文落盘](/zh/docs/mssql/temporary-storage/) |
+| 登录、导入或恢复失败时如何排查？ | [已知限制与排障](/zh/docs/mssql/status/) |
 
-## 测过什么 {#tested}
+## 如何识别本版 {#version}
 
-- TDS 登录；T-SQL 的 `AFTER` 与 `INSTEAD OF` 触发器、`IDENTITY`、表变量、`#temp` 临时表。
-- 有一个 `TRY … CATCH` 用例里，"给 `IDENTITY` 列显式赋值"的错误没有被 CATCH 捕获。各种配置下表现一致，
-  尚未与官方 Babelfish 内核比对。
-- 在 Babelfish 内核上，MySQL 走 Babelfish 自带的协议接口，不需要那 12 个文件的协议钩子。
-- Babelfish 的 JDBC 全套（1,973 项）以及 .NET、Python TDS 驱动**都没有跑**。
+Mimus 基于 PostgreSQL `REL_19_0`。400 引入 Babelfish 内核改动，401 完成 PG19 移植和协议整合。冻结九层基线的内核树为 `e94b1957f077`，配套 Babelfish 扩展树为 `7ae1f519a130`。本手册的早期连接和编译示例使用内核树 `98c4dca860f0`。持久表加密与临时对象两篇专题使用带后续增量的候选镜像 `a3b80a5a99a1`。核对制品时请同时检查内核和扩展。[候选构建清单](/zh/docs/patches/mssql/#tde-increments)
 
-## 使用前须知 {#notes}
+## 上游署名 {#credits}
 
-- TDS 登录不接受 `scram-sha-256` 的 HBA 规则，要给 Babelfish 库单独加一条 `md5` 规则。
-- TDS 与 MySQL 最好分库。
-- Babelfish 模式的实例不宜同时当普通 PostgreSQL 用。预加载 Babelfish 后，上游回归有 2 项不同（原生
-  `GRANT 角色` 会去找 Babelfish 的管理角色）；在集群里初始化 Babelfish 之后变成 9 项。
-- 所有扩展都要针对 Babelfish 内核重编。现成的 Citus 会崩溃，现成的 `pg_search` 会报错。
+Babelfish for PostgreSQL 来自 Amazon Web Services、Babelfish 及 PostgreSQL 贡献者。扩展可按 Apache-2.0 或 PostgreSQL License 使用，货币类型源自 EDB / 2ndQuadrant 的 fixeddecimal。修改版 PostgreSQL 内核保留 PostgreSQL License。[上游扩展与声明](https://github.com/babelfish-for-postgresql/babelfish_extensions) · [上游内核](https://github.com/babelfish-for-postgresql/postgresql_modified_for_babelfish)
 
-## 来源与署名 {#source}
-
-Babelfish for PostgreSQL 是 [babelfish-for-postgresql](https://github.com/babelfish-for-postgresql)
-组织的开源项目。本栏目的部分内容整理并改编自 Babelfish 项目网站文档（`babelfish_project_website`，提交 `f468c5ed`），
-© Babelfish for PostgreSQL contributors，采用 Apache-2.0 许可证（上游网站 README 致谢章节另记有 BSD-3-Clause 声明）。
-Microsoft 与 SQL Server 是 Microsoft Corporation 的商标；Mimus 与 Microsoft 无关联。见[许可与署名](/about/license/#adapted)。
+更多 T-SQL 与迁移资料见 [PG.CENTER 的 Babelfish 手册](https://doc.pg.center/zh/babelfish/)。

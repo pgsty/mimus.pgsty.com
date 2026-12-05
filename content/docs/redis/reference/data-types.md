@@ -18,6 +18,7 @@ icon: fa-solid fa-shapes
 | Set | `redis._set` | Unordered collections of unique members | `SADD`, `SREM`, `SMEMBERS`, `SISMEMBER`, `SUNION`, `SINTER`, `SSCAN` |
 | Sorted set | `redis._zset` | Unique members ordered by `float8` score, then raw member bytes | `ZADD`, `ZRANGE`, `ZREM`, `ZSCORE`, `ZRANK`, `ZUNIONSTORE`, `BZPOPMIN` |
 | Stream | `redis._stream`, `redis._stream_group`, `redis._stream_pel` | Append-only entries ordered by `(ms, seq)` ID with consumer groups | `XADD`, `XRANGE`, `XREAD`, `XGROUP`, `XREADGROUP`, `XACK`, `XAUTOCLAIM` |
+{.wide .expand}
 
 Keys, string values, hash fields, list elements, set members, and sorted-set members are stored as `bytea` and preserve arbitrary binary sequences, including `NUL` (`\x00`) bytes. When calling from SQL with non-UTF-8 or `NUL`-containing bytes, use [`redis.command_bin`](/docs/redis/tutorial/binary-data/).
 

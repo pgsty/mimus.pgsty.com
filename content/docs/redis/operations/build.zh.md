@@ -45,6 +45,7 @@ sudo make -C extension PG_CONFIG=/path/to/pg_config install
 | `make test` | `go test ./cmd/... ./internal/... ./tests/integration/... ./tests/load/... ./tests/probes/...` | 无需启动 PostgreSQL 即可运行的快速 Go 单元测试（RESP2/RESP3 解析与编码、命令表生成、SQL 错误探针）。 |
 | `make test-integration` | `PGREDIS_INTEGRATION=1 go test -count=1 -v ...` | 初始化临时 PostgreSQL 18 集群并安装 `pg_redis`，运行端到端网关、SQL 回滚、Pub/Sub、Streams、阻塞与 Tracking 集成测试。 |
 | `make test-reference` | `python3 tests/reference/prepare.py && python3 tests/reference/run.py --mode external --variant prd` | 编译固定的 Redis 7.2.4 参考二进制（`5221b82623c`），并针对 `pgredis` 运行上游 Tcl 测试套件（需安装 `tclsh`）。 |
+{.wide .expand}
 
 ## 仓库目录结构 {#layout}
 

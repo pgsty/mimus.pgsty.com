@@ -78,6 +78,18 @@ After uncommenting the `pg-mongo` cluster and the two additional etcd members in
 mongosh 'mongodb://mongod:<password>@10.10.10.4:27017/'
 ```
 
+## Backup scope for DocumentDB 1.2 {#backup}
+
+On PostgreSQL 19 with DocumentDB 1.2 and pg_cron 1.6.8, exclude the cron schema at dump time only if the destination may recreate the default jobs and you can discard user jobs, schedule or active-state changes, original job IDs, and execution history.
+
+```sh
+pg_dump -Fc -N cron -d doclab -f doclab.dump
+```
+
+This omits the entire cron schema, including jobs registered by other extensions. To keep your options open, omit `-N cron` at dump time and retain the full custom-format archive. Use `pg_restore --exit-on-error -N cron -d doclab doclab.dump` only on a fresh destination that may start with default jobs. Other restores can still use the original scheduling data. If scheduling state must survive, keep it in the backup and use a tested restore procedure. Excluding only `cron.job` leaves history pointing to old job IDs.
+
+A PostgreSQL logical archive of stock DocumentDB 1.2 can contain the physical document tables but omit the catalog that maps collection names to those tables. A successful `pg_restore` can therefore leave a collection returning zero documents. To preserve the full document database, use a tested same-version physical backup. On a separate restored instance, read known documents by collection name and check their indexes. Include `documentdb_data` whenever the backup is intended to preserve documents.
+
 ## Operational notes {#notes}
 
 - **Loopback binding by default**: in single-node mode, `FERRETDB_BIND_ADDR` defaults to `127.0.0.1`. Change `FERRETDB_BIND_ADDR` only when remote MongoDB clients need direct network access.

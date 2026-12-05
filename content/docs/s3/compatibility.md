@@ -85,3 +85,4 @@ Standby gateway reads can observe replication lag or be canceled by PostgreSQL r
 | Bucket notifications | Emits configured S3 bucket events | Emits no S3 bucket events; use a transactional outbox table in SQL |
 | Force bucket deletion | Supported with `s3:ForceDeleteBucket` (except on Object Lock buckets) | `drop_bucket` only drops empty buckets |
 | Listing | Full `ListObjects` V1/V2 and `ListObjectVersions` parameters | `list_objects` uses prefix and key-cursor pagination, returning at most 1,000 rows |
+{.wide .expand}

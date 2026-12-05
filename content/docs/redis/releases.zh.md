@@ -23,6 +23,7 @@ icon: fa-solid fa-tag
 | --- | --- | --- | --- |
 | `pgredis-0.1.0-pg18.6-debian13-amd64.tar.gz` | Debian 13 `x86_64` | `9,321,730` | `d72fdcb4f40d429e5b650d0671105c923db7ceb4425b50f68d45eea0d61e2ba8` |
 | `pgredis-0.1.0-pg18.6-debian13-arm64.tar.gz` | Debian 13 `aarch64` | `8,574,419` | `4dcc546ef4c0562eb0b69500c0bbb43f664c3b955259ccde92900ef52e269cd7` |
+{.wide .expand}
 
 ### Schema 0.54 的主要变更 {#rc1-changes}
 
@@ -41,6 +42,7 @@ icon: fa-solid fa-tag
 | G5 | `GET` | 29,833 次/秒，p50 0.807 ms | 32,787 次/秒，p50 0.775 ms |
 | B1（单个热键） | `INCR` | 2,469 次/秒，p50 19.2 ms | 6,207 次/秒，p50 7.0 ms |
 | B1（单个热键，列表增长到 50,000） | `LPUSH` | 2,057 次/秒，p50 23.6 ms | 4,902 次/秒，p50 9.4 ms |
+{.wide}
 
 `off` 时 G5 达到原定指标（`GET` ≥ 10,000 次/秒、`SET` ≥ 5,000 次/秒、p50 ≤ 2 ms）。`on` 时 `GET` 达标，`SET` 不达标。schema `0.54` 之前，同一环境下单热键 `LPUSH` 为 64.6 次/秒（`on`）。
 

@@ -1,0 +1,34 @@
+{{/* The built-in alias refresh drops fragments. These old chapters have section-level successors. */}}
+{{ .EnableAllLanguages }}
+{{ $root := printf "%s/docs/mysql/" .Site.LanguagePrefix }}
+{{ $label := cond (eq .Site.Language.Lang "zh") "打开 MySQL 手册" "Open the MySQL manual" }}
+{{ $moves := dict
+  "operations/install" (dict "page" "quickstart/" "sections" (dict
+    "build" "quickstart/#build" "rpm" "quickstart/#rpm" "setup" "quickstart/#setup" "remote-upgrade" "quickstart/#remote"))
+  "operations/testing" (dict "page" "drivers/" "sections" (dict
+    "instance" "quickstart/#init" "mysql-suite" "drivers/#mysql-suite"))
+  "operations/upstream" (dict "page" "architecture/#openhalo-1" "sections" (dict
+    "commits" "architecture/#openhalo-1" "regenerate" "quickstart/#build"))
+  "reference/parameters" (dict "page" "reference/" "sections" (dict
+    "parameters" "reference/#parameters"))
+  "design/from-openhalo-1" (dict "page" "architecture/#openhalo-1" "sections" (dict
+    "openhalo-1" "architecture/#openhalo-1" "extension-design" "architecture/#translation"
+    "comparison" "architecture/#matrix"))
+  "design/other-kernels" (dict "page" "architecture/#matrix" "sections" (dict
+    "matrix" "architecture/#matrix" "storage-options" "operations/#storage-options"))
+}}
+{{ range $old, $move := $moves }}
+  {{ $target := print $root $move.page }}
+  {{ $html := printf `<!doctype html>
+<html lang="%s"><head><meta charset="utf-8"><title>%s</title>
+<link rel="canonical" href="%s">
+<script>
+const sections = %s;
+const section = location.hash.slice(1);
+location.replace(Object.hasOwn(sections, section) ? %s + sections[section] : %s);
+</script>
+<meta http-equiv="refresh" content="0;url=%s"></head>
+<body><a href="%s">%s</a></body></html>`
+      $.Site.Language.Lang $label $target ($move.sections | jsonify) ($root | jsonify) ($target | jsonify) $target $target $label }}
+  {{ $.AddResource (dict "path" (print $old "/index.html") "content" (dict "mediaType" "text/html" "value" $html)) }}
+{{ end }}

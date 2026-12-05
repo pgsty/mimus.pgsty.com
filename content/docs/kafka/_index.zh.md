@@ -1,17 +1,12 @@
 ---
+draft: true
 title: Kafka
 description: "在 PostgreSQL 上提供 Kafka 协议：开放问题，尚无设计与代码。"
 weight: 90
 icon: fa-solid fa-bars-staggered
 sidebar_root_for: self
-menus:
-  main:
-    identifier: docs-kafka
-    parent: docs
-    weight: 90
-    params:
-      icon: fa-solid fa-bars-staggered
 cascade:
+  draft: true
   theme_color: '#3f4a5a'
   theme_color_dark: '#aab4c3'
 ---

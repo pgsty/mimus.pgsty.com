@@ -45,6 +45,7 @@ What each step produces:
 | `make test` | `go test ./cmd/... ./internal/... ./tests/integration/... ./tests/load/... ./tests/probes/...` | Fast Go unit tests (RESP parser/writer, command table generation, SQL error probes) without a running PostgreSQL cluster. |
 | `make test-integration` | `PGREDIS_INTEGRATION=1 go test -count=1 -v ...` | Initializes a temporary PostgreSQL 18 cluster, installs `pg_redis`, and runs end-to-end gateway, SQL rollback, Pub/Sub, Streams, Blocking, and Tracking tests. |
 | `make test-reference` | `python3 tests/reference/prepare.py && python3 tests/reference/run.py --mode external --variant prd` | Builds the pinned Redis 7.2.4 reference binary (`5221b82623c`) and runs the upstream Tcl test harness against `pgredis` (requires `tclsh`). |
+{.wide .expand}
 
 ## Repository layout {#layout}
 

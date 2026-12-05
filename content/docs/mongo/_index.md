@@ -1,17 +1,12 @@
 ---
+draft: true
 title: MongoDB
 description: "MongoDB wire protocol through DocumentDB and a stateless gateway; planned."
 weight: 50
 icon: fa-solid fa-leaf
 sidebar_root_for: self
-menus:
-  main:
-    identifier: docs-mongo
-    parent: docs
-    weight: 50
-    params:
-      icon: fa-solid fa-leaf
 cascade:
+  draft: true
   theme_color: '#16683b'
   theme_color_dark: '#62c98f'
 ---

@@ -36,6 +36,7 @@ icon: fa-solid fa-sliders
 | `-write-timeout` | `10s` | 向客户端套接字写出回复帧的超时时间。 |
 | `-tls-handshake-timeout` | `5s` | 客户端 TLS 握手超时时间。 |
 | `-version` | `false` | 打印产品版本（如 `pgredis 0.1.0`）并退出。 |
+{.wide .expand}
 
 `-pg` 端点不得包含密码。在 `native` 模式下，客户端通过 `AUTH` 或 `HELLO ... AUTH` 提交其 PostgreSQL 角色凭据；在 `redis-acl` 模式下，网关使用 `-acl-service-user` 连接数据库，并由扩展核验 `redis._acl_user` 中的用户密码哈希。
 
@@ -55,6 +56,7 @@ icon: fa-solid fa-sliders
 | `pg_redis.maintenance_role` | `'postgres'` | `postmaster`（需 `shared_preload_libraries`） | 后台维护 worker 连接数据库所使用的 PostgreSQL 角色。 |
 | `pg_redis.object_heat_tracking` | `off` | `superuser` | 设为 `on` 时，每次访问键都会更新 `redis._object_heat` 中的 LRU/LFU 元数据，使 `OBJECT IDLETIME` 与 `OBJECT FREQ` 返回实时统计（此时只读查询也会产生 WAL）。 |
 | `pg_redis.list_layout_tracking` | `off` | `superuser` | 设为 `on` 时，开启期间新建的列表会在每次写入时维护精确的 listpack/quicklist 编码转换状态。 |
+{.wide .expand}
 
 ## Redis `CONFIG GET` 与 `CONFIG SET` {#redis-config}
 
@@ -73,6 +75,7 @@ icon: fa-solid fa-sliders
 | `tracking-table-max-keys` | `1000000` | `redis._tracking_config` | `redis._tracking_key` 跟踪键数量上限，超出时淘汰早期条目并发送失效通知。 |
 | `client-output-buffer-limit` | `"normal 0 0 0 slave 268435456 67108864 60 pubsub 33554432 8388608 60"` | `redis._output_config` | 按连接类别设置的 `<硬限额> <软限额> <持续秒数>` 输出缓冲限制（接受 `replica` 作为 `slave` 别名）。 |
 | `hash-max-listpack-entries`、`hash-max-listpack-value`、`list-max-listpack-size`、`list-compress-depth`、`set-max-intset-entries`、`set-max-listpack-entries`、`set-max-listpack-value`、`zset-max-listpack-entries`、`zset-max-listpack-value`、`stream-node-max-bytes`、`stream-node-max-entries` | Redis 7.2.4 默认值 | `redis._config` | 控制 `OBJECT ENCODING` 报告阈值与 `XTRIM` 近似裁剪的内部节点边界。 |
+{.wide .expand}
 
 ## 客户端输出缓冲限制与路由日志 {#client-output}
 

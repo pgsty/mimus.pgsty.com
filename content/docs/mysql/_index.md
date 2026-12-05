@@ -1,74 +1,27 @@
 ---
-title: MySQL
-description: "MySQL protocol and dialect from OpenHalo 18: aux_mysql on a protocol hook."
-weight: 30
-icon: fa-solid fa-fish
-sidebar_root_for: self
-menus:
-  main:
-    identifier: docs-mysql
-    parent: docs
-    weight: 30
-    params:
-      icon: fa-solid fa-fish
-cascade:
-  theme_color: '#00627a'
-  theme_color_dark: '#57b8cf'
+title: "MySQL"
+description: "Connect a MySQL application to Mimus 19.0.1 and read the same tables with PostgreSQL."
+weight: 50
+icon: "fa-solid fa-fish"
+menus: {"main":{"identifier":"docs-mysql","parent":"docs","weight":50,"params":{"icon":"fa-solid fa-fish"}}}
 ---
 
-MySQL applications, drivers and the `mysql` CLI connect on port 3306; PostgreSQL clients connect on 5432; both
-work on the same tables. The implementation is **OpenHalo 18**: PostgreSQL 18.6, a generic protocol hook, and the
-`aux_mysql` extension that carries the MySQL protocol, dialect and semantics.
+A MySQL client can create a table on TCP port 3306 and a PostgreSQL client can read it on port 5432. Mimus 19.0.1 runs PostgreSQL 19.0 with the OpenHalo protocol hooks and the standalone `pg_mysql` 1.0 extension. The two connections share tables, roles and transactions committed by other sessions. Each uses its own wire protocol and SQL dialect.
 
-| Item | Detail |
-| --- | --- |
-| Status | **Development preview.** Source published as [pgsty/openhalo](https://github.com/pgsty/openhalo) tag `v18.6`. An adversarial review on 2026-11-07 found release blockers; fixes are in progress. |
-| Port | 3306 (`mysql.port`) |
-| Reported version | `5.7.32-log` (`mysql.halo_mysql_version`) |
-| Kernel | PostgreSQL 18.6 + protocol hook (12 files, +357/−18); no catalog or parse-node change; stock PGDG extensions load |
-| Extension | `aux_mysql`, preloaded and created automatically in `mysql.database` |
-| Licence | hook: PostgreSQL License; `aux_mysql`: GPL-3.0, derived from openHalo. Builds that include it are GPL-3.0. |
-{.fields}
+## Which database am I using? {#mapping}
 
-## How MySQL maps onto PostgreSQL {#mapping}
+All MySQL connections enter the PostgreSQL database selected by `mysql.database` (default `postgres`). Inside it, a MySQL “database” is a PostgreSQL schema. With the example settings, `mysql … app` selects schema `app` and `psql -d postgres` sees its table as `app.notes`. A MySQL `USE` changes the selected schema on that connection.
 
-- **Connections** are ordinary PostgreSQL backends: they count against `max_connections`, appear in
-  `pg_stat_activity` and follow `pg_hba.conf`.
-- **Databases**: a MySQL database is a schema inside `mysql.database` (default `postgres`). Keep PostgreSQL
-  applications in other databases, because the extension adds global casts to that one.
-- **Passwords**: `caching_sha2_password` is checked against the PostgreSQL SCRAM or MD5 verifier, so one password
-  serves both protocols.
-- **Storage options**: `ENGINE=` maps to a table access method of that name; `ENCRYPTION='Y'` maps to `tde_heap` when
-  `pg_tde` is installed. `AUTO_INCREMENT` becomes an identity column.
-- **Semantics**: string columns are case-insensitive by default, `/` returns DECIMAL, a failing statement inside a
-  transaction rolls back only itself.
+## First connection {#try}
 
-## Try it {#try}
+[Install and connect](/docs/mysql/quickstart/) takes you from matching source trees to an ordinary login, an insert and a native PostgreSQL read. For additional hosts and existing services, see [server configuration and authentication](/docs/mysql/reference/).
 
-```bash
-mysql -h 127.0.0.1 -P 3306 -u postgres
-```
+## Before moving an application {#gaps}
 
-```sql
-create database app;  use app;
-create table t (id int auto_increment primary key, name varchar(20));
-insert into t(name) values ('Alice'), ('bob');
-select * from t where name = 'ALICE';
-```
+Start with the columns that identify rows and the transactions that read them. An unsigned 64-bit key can exceed the supported range, and two plain reads in a writable `REPEATABLE READ` transaction can see different commits. Check your source values and replay one complete transaction with your own driver. [SQL and types](/docs/mysql/compatibility/) · [Tested drivers](/docs/mysql/drivers/) · [Migration and recovery](/docs/mysql/operations/) · [Limits and troubleshooting](/docs/mysql/status/)
 
-The same rows are visible from PostgreSQL as `app.t` in database `postgres`.
+## How it works {#source}
 
-## Known gaps {#gaps}
+OpenHalo contributed the protocol and grammar. Mimus pairs the 300/301 kernel changes with a separately built extension. [MySQL kernel patches](/docs/patches/mysql/) · [Source versions and credits](/docs/mysql/architecture/)
 
-- `SHOW WARNINGS`, `SHOW ERRORS`, `SHOW STATUS`, `SHOW VARIABLES LIKE`; `information_schema` is partial, which
-  affects GUI tools and ORMs.
-- More than 64 writing statements in one transaction overflow the subtransaction cache while statement-level
-  rollback is on.
-- `bigint unsigned` stops at 2^63−1; no zero dates; no stored procedures, `KILL`, `COM_CHANGE_USER` or Unix socket.
-- PostgreSQL MVCC differs from InnoDB locking reads for a concurrent delete and insert of the same key.
-
-## Source and credit {#source}
-
-OpenHalo 18 is maintained by PGSTY as a fork of [openHalo](https://www.openhalo.org/). The MySQL grammar and the
-`aux_mysql` function library come from openHalo up to upstream commit `90fc8d7`. Halo, HaloBase and openHalo are
-trademarks of Halo Tech Co., Ltd. See [Licence and attribution](/about/license/#adapted).
+Use a separate instance for applications that need the SQL Server protocol. For additional dialect reference see the PG.CENTER OpenHalo manual. [Instance configuration](/docs/intro/architecture/#connections) · [OpenHalo reference](https://doc.pg.center/openhalo/)

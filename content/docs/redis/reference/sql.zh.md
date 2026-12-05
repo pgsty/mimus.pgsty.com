@@ -16,6 +16,7 @@ icon: fa-solid fa-database
 | --- | --- | --- |
 | `redis.command(text[], integer DEFAULT 0)` | `text[]` 形式的命令词与参数，以及逻辑库编号（`0..15`） | 执行单条命令，以 `bytea` 返回 RESP2 回复。 |
 | `redis.command_bin(bytea[], integer DEFAULT 0)` | `bytea[]` 形式的命令词与参数，以及逻辑库编号（`0..15`） | 二进制安全入口，支持包含 `NUL`（`\x00`）字节或非 UTF-8 的数据，以 `bytea` 返回 RESP2 回复。 |
+{.wide .expand}
 
 ```sql
 SELECT encode(redis.command(ARRAY['PING']), 'hex');
@@ -49,6 +50,7 @@ SELECT convert_from(redis.command(ARRAY['GET', 'example:key'], 1), 'UTF8');
 | `redis.pubsub_change(bytea, bytea[])` | `token, args` | 执行订阅变更命令（`SUBSCRIBE`、`UNSUBSCRIBE`、`PSUBSCRIBE`、`SSUBSCRIBE` 等）；返回 `[count, frames]`。 |
 | `redis.pubsub_poll(bytea)` | `token` | 在当前事务内取出排队消息；返回 `[count, frames]`。 |
 | `redis.pubsub_cancel(bytea)` | `token` | 关闭 Pub/Sub 会话并清理排队消息；返回 `+OK\r\n`。 |
+{.wide .expand}
 
 参数与生命周期规则：
 

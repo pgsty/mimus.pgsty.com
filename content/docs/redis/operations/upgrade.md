@@ -60,6 +60,7 @@ What a logical dump includes and excludes:
 | Extension configuration | `_acl_user`, `_acl_config`, `_acl_service`, `_slowlog_config`, `_tracking_config`, `_output_config` | Registered via `pg_extension_config_dump` and restored across clusters. |
 | Derived caches | `_list_length` | Excluded from dumps; statement triggers on `redis._list` rebuild it automatically as rows are copied back during `pg_restore`. |
 | Transient session state | `_pubsub_session`, `_pubsub_event`, `_blocked`, `_transaction_session`, `_watch`, `_acl_session`, `_tracking_*`, `_monitor_client` | Excluded from dumps; reconnecting clients establish fresh sessions. |
+{.wide .expand}
 
 ## Failure handling and timeouts {#timeouts}
 

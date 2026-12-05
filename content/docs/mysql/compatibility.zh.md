@@ -1,71 +1,96 @@
 ---
-title: "兼容性"
-description: "MySQL 协议下能用什么、已知差距，以及与 MySQL 5.7 的语义差异。"
-weight: 20
-icon: fa-solid fa-list-check
+title: "SQL 与类型兼容"
+description: "对照写入结果、类型范围、排序规则、事务可见性与约束。"
+weight: 30
 ---
 
-OpenHalo 18（`v18.6`，提交 `60e7a225`）在 PostgreSQL 18.6 上通过 `aux_mysql` 扩展实现 MySQL 5.7 / 8.0 线协议与 MySQL SQL 方言。本页按模块列出 `v18.6` 已支持的能力，注明审查后在本地提交中新增或修复的功能（`9dc937f..407f15f`，尚未推送至 `github.com/pgsty/openhalo`），并汇总已知差距与明确保留的 PostgreSQL 边界。
+本页示例使用普通 MySQL 连接，在临时 schema 中执行。原生 PostgreSQL 连接可以读到同一组行；解析规则、事务边界与驱动返回类型取决于所用入口。
 
-## 连接与认证 {#connections}
+## 两个入口的 SQL 语义 {#dialect}
 
-- **`caching_sha2_password`（默认）**：实现 MySQL 8 的快速认证路径（共享内存缓存 `SHA256(SHA256(password))`）与完整认证路径（TLS 通道上传输明文，或未加密 TCP 上使用 RSA-OAEP 公钥加密）。口令最终对照 PostgreSQL `pg_authid` 中的 `scram-sha-256` 或 `md5` 凭据完成校验，一套密码同时用于两种协议。缓存条目同时记录 `rolpassword` 摘要，`ALTER ROLE ... PASSWORD` 会自动使旧缓存失效。
-- **`mysql_clear_password`**：客户端主动请求或通过 `mysql.default_authentication_plugin` 指定时可用。
-- **TLS 与主机访问控制**：直接复用 PostgreSQL 的 `secure_open_server()`。`ssl_*` 参数、`pg_hba.conf` 中的 `hostssl` 规则以及 `pg_stat_ssl` 视图在 3306 端口与 5432 端口同样生效。
-- **数据库切换**：`USE <db>` 与 `COM_INIT_DB` 切换的是 `mysql.database`（默认 `postgres`）内部的当前 schema（`search_path`）。
+| 操作 | 19.0.1 的 MySQL 行为 | 迁移影响 |
+|---|---|---|
+| 建表与改列 | 支持反引号、内联 `KEY`、`AUTO_INCREMENT`、`MODIFY`、`CHANGE`。自增列由 PostgreSQL identity 序列实现。 | 导入显式键值后核对下一个生成值。变更默认值或生成表达式后实际写入一行。 |
+| 查询与联表更新 | 支持反引号、`LIMIT offset,count`、单目标 `UPDATE … JOIN` 及部分 `DELETE FROM target USING …` 形式。 | 多目标写入及 `DELETE target FROM … JOIN` 需拆成单目标操作，按业务事务边界比对受影响行。 |
+| 处理重复键 | `ON DUPLICATE KEY UPDATE` 检查唯一键。`REPLACE` 删除冲突行并插入新行，应用列默认值，也可能触发外键动作和触发器。 | 需要保留未指定的列或引用行时，用显式更新。普通 `UPDATE` 统计匹配行，含值未改变的行。 |
+| 使用布尔或整数条件 | `SELECT 1 WHERE 1` 返回 `1`，向 `INT` 列写入 `1=1` 得到 `1`。原生 `psql` 会拒绝整数条件（SQLSTATE 42804）。 | 跨方言查询使用 `WHERE flag <> 0`。原生整数与布尔互转需要显式转换。扩展另行定义的一些类型和转换在整个库中可见。 |
+| 查看或回放定义 | `SHOW CREATE TABLE`、`SHOW COLUMNS` 和 `SHOW INDEX` 提供 MySQL 侧定义。`information_schema`、`SHOW STATUS` 和系统变量仅覆盖部分接口。 | 在临时 schema 中重放 DDL，并从原生目录核对约束和物理存储。 |
 
-## 预编译语句 {#prepared-statements}
+以下四次写入实测分别影响 `1、1、2、2` 行。最终行为 `(1,9)`：替换后，未指定的列使用了默认值。
 
-- **二进制协议**：支持 `COM_STMT_PREPARE`、`COM_STMT_EXECUTE`、`COM_STMT_CLOSE`、`COM_STMT_RESET` 与 `COM_STMT_SEND_LONG_DATA`，返回 MySQL 二进制结果集。
-- **参数改写**：MySQL 扫描器定位 `?` 占位符，将绑定参数渲染为带类型的字面量后走标准 MySQL 解析树改写路径，保证 MySQL 语义规则在预编译语句中同样生效；返回列名与 MySQL 一致（如 `? + 1`）。
-- **连接重置与 SQL 级 `PREPARE`**：在 `v18.6` 中，`COM_RESET_CONNECTION` 仅关闭预编译语句句柄，且 `DATETIME(3)` / `DATETIME(6)` 在二进制结果集元数据中会丢失小数秒精度（`F13`、`N01`）。本地未推送提交 `9dc937f` 已修复这两项，本地提交 `b30e931` 另行补齐了 SQL 级 `PREPARE stmt FROM ...`、`EXECUTE stmt [USING @var, ...]` 与 `DEALLOCATE PREPARE`。
+```sql
+CREATE TABLE counters (id INT PRIMARY KEY, v INT DEFAULT 9);
+INSERT INTO counters VALUES (1,7);
+UPDATE counters SET v=7 WHERE id=1;
+INSERT INTO counters VALUES (1,8) ON DUPLICATE KEY UPDATE v=8;
+REPLACE INTO counters (id) VALUES (1);
+SELECT * FROM counters;
+```
 
-## 事务 {#transactions}
+## 类型、字节与排序规则 {#semantics}
 
-- **自动提交与隐式提交**：`autocommit=0` 会隐式开启事务块。`BEGIN`、DDL 语句和 `SET autocommit=1` 之前会触发隐式提交；DDL 自身在执行后提交；`autocommit=1` 下的多语句 `COM_QUERY` 按语句逐条提交。
-- **语句级回滚**：当 `mysql.statement_rollback = on`（默认）时，事务块内的每条语句都在隐藏的保存点（savepoint）下运行。单条语句失败（含语法错误）只回滚该语句自身，外层事务保持开启，与 InnoDB 行为一致。
-- **已中止事务**：若 PostgreSQL 事务已处于中止状态（例如关闭了 `mysql.statement_rollback`），执行 `COMMIT` 会明确报错，而不是静默回滚并返回 `OK`。
-- **隔离级别与只读模式**：在本地未推送提交（`510d65f`、`27963ec`）中，`SET [GLOBAL | SESSION] TRANSACTION`、`transaction_isolation` / `tx_isolation`、`transaction_read_only` / `tx_read_only`、`START TRANSACTION WITH CONSISTENT SNAPSHOT` 以及 `SET GLOBAL read_only` / `super_read_only` 均已实际生效。
+| 源值或 DDL | 示例库中的实际结果 | 替代表示或核对办法 |
+|---|---|---|
+| `CREATE TABLE ids(k BIGINT UNSIGNED)`，再 `INSERT INTO ids VALUES(9223372036854775808)` | 报 1264，表仍为空。目标域范围为 0 到 9223372036854775807。 | 需完整 uint64 范围时，可改用带上下界约束的 `DECIMAL(20,0)`，同时调整驱动解码、键生成及外键。 |
+| `CREATE TABLE cents(n DECIMAL)`，插入 `1.6` | 读回 `n` 为 `2`，省略精度的声明表示 `DECIMAL(10,0)`。 | 显式指定精度和标度。原生无精度限制的 numeric 导出时可能以 `decimal(65,30)` 报告，并伴有警告。 |
+| 向 `TEXT` 写入 `0x610062`，再写入 `VARBINARY(4)` | 文本列遇 NUL 报 1366，二进制列的 `HEX(binary_column)` 返回 `610062`。`BINARY(n)` 还会在末尾补零。 | 需要保存任意字节的负载应使用二进制列，比较 `HEX()`、长度和末尾零字节。 |
+| 向 `TIME` 写入 `'27:30:00'`，或执行 `CAST('0000-00-00' AS DATE)` | 两者都报 1292。这里的时间列表示一天中的时刻。 | 有符号时长可存为整数微秒，或显式转换为 PostgreSQL `interval`。零日期按业务约定映射为其他值或 NULL。 |
+| `CREATE TABLE e(v ENUM('a','b'))` 或 `CREATE TABLE s(v SET('a','b'))` | 在新库中均报 1091。 | 按成员约束和排序需求，改用带检查约束的文本、字典表或显式位掩码。 |
+| `CREATE TABLE calc(i INT, twice INT AS(i*2) VIRTUAL)`，写入 `i=4` | 读回 `(4,8)`。`VIRTUAL` 和 `STORED` 均在写入时物化。 | 使用确定性表达式，导入后比对存储值，并计入存储与写入开销。 |
 
-## 语义 {#semantics}
+### 重建唯一键前先比较字符 {#collation}
 
-- **除法**：`/` 返回 `DECIMAL`（`5 / 2 = 2.5000`，`5.0 / 2 = 2.50000`），`DIV` 执行整除。除零或模零返回 `NULL` 并记入警告；当严格 `sql_mode` 与 `ERROR_FOR_DIVISION_BY_ZERO` 同时开启时，`INSERT` / `UPDATE` 报 1365 错误（`ER_DIVISION_BY_ZERO`）。
-- **大小写不敏感字符串**：未显式指定 `COLLATE` 的字符串列默认使用 `mysql.case_insensitive`（ICU 非确定性排序规则）。`=`、`LIKE`、`REGEXP`、`LOCATE`、唯一约束与 `GROUP BY` 默认大小写不敏感；显式 `*_bin` 排序规则及表级非 `_ci` 的 `COLLATE=` 保持大小写敏感。
-- **宽松类型转换**：非严格 `sql_mode` 下，非法数字字符串和越界值会按 MySQL 规则截断或收敛（`'12abc'` → `12`、`TINYINT` 的 `300` → `127`、`VARCHAR` 按字符长度截断）并记录警告。
-- **`ON UPDATE CURRENT_TIMESTAMP` 与 `AUTO_INCREMENT`**：通过触发器与 PostgreSQL 标识列（identity column）实现。显式插入或更新会推进自增序列，`ALTER TABLE ... AUTO_INCREMENT = n` 可调整起点，`ALTER TABLE ... MODIFY / CHANGE` 支持保留、新增或移除自增属性。`v18.6` 的自增实现存在若干已知缺陷（`F01`–`F03`、`F05`、`F07`、`F08`，见[状态](/docs/mysql/status/)）。
+字符串按 UTF-8 存储和返回。`SET NAMES` 更新会话字符设置，其他编码可能近似映射并报 1105 警告。应先显式转换源端旧编码的字节，再核对解码结果。
 
-## SQL 方言与存储映射 {#dialect}
+`utf8_general_ci` 和 `utf8mb4_general_ci` 对应同一种 general-ci 实现，`utf8_bin` 和 `utf8mb4_bin` 对应同一种二进制排序实现，两者都采用 PAD SPACE。其他 MySQL 排序规则名以 `_ci` 结尾时映射为 general-ci 权重，其余后缀映射为二进制顺序，可能改变特定语言的等价关系、排序、唯一性及重复键的处理结果。字面量也可能与列值表现不同：在本例 C locale 数据库中，`SELECT 'a'='A'` 返回 `0`。
 
-- **MySQL 语法**：移植自 openHalo（`mys_gram.y`，约 2.95 万行）。支持反引号标识符、`"双引号"` 字符串、`LIMIT offset, count`、`UPDATE ... JOIN`、表内 `KEY` / `INDEX` 定义、列与表 `COMMENT`、`ALTER TABLE ... MODIFY / CHANGE / ADD INDEX / DROP PRIMARY KEY`、`INSERT ... ON DUPLICATE KEY UPDATE`、`REPLACE INTO`、`INSERT IGNORE`、`CREATE USER ... IDENTIFIED BY`、`LAST_INSERT_ID()`、`ROW_COUNT()`、`@user` 与 `@@system` 变量，以及 `SHOW DATABASES / TABLES / COLUMNS / INDEX / CREATE TABLE / CHARACTER SET`。
-- **函数与运算符库**：openHalo 的 `aux_mysql` SQL 层（约 3.5 万行 SQL 与 `mysm` C 库，含约 1,800 个函数和 500 个运算符）提供常用 MySQL 日期时间、字符串、数学与 JSON 函数。
-- **存储引擎映射**：`ENGINE=<name>` 映射为同名的 PostgreSQL 表访问方法（`InnoDB` 和 `MyISAM` 保持默认 `heap`；在 OrioleDB 内核上 `ENGINE=OrioleDB` 映射为 `orioledb`）。安装 `pg_tde` 时 `ENCRYPTION='Y'` 映射为 `tde_heap`；未安装 `pg_tde` 时直接报错拒绝，不会把声明加密的表静默存成明文。
-- **未推送的方言扩展（本地 `main` 分支，`9dc937f..407f15f`）**：可执行注释 `/*! ... */`、`#` 与 `-- ` 注释规则、`DO expr`、`FOREIGN_KEY_CHECKS=0` 约束开关、前缀索引 `KEY (col(n))`、按表作用域隔离的索引名、MySQL 5.7 用户级锁（`GET_LOCK`、`RELEASE_LOCK`、`IS_FREE_LOCK`、`IS_USED_LOCK`、`RELEASE_ALL_LOCKS`）、二进制安全字面量与 `HEX()` / `UNHEX()`，以及 `VIRTUAL` / `STORED` 生成列。
+```sql
+CREATE TABLE labels(v VARCHAR(20) COLLATE utf8mb4_unicode_ci UNIQUE);
+SHOW WARNINGS;
+SHOW CREATE TABLE labels;
+INSERT INTO labels VALUES ('A');
+INSERT INTO labels VALUES ('a');
+```
 
-## 已测客户端与工具 {#clients}
+实测警告码为 1105，回显的有效定义包含 `utf8mb4_general_ci`，最后一次插入报 1062。先将候选键导入不带唯一索引的暂存表，按目标排序规则和实际前缀长度分组查重，处理冲突后再建唯一索引。
 
-以下客户端结果均于 2026-11-07 在 Enterprise Linux 9 aarch64（debug + cassert 构建）上针对 `v18.6`（`60e7a225`）实测，并列出本地修复提交 `9dc937f`（未推送）的对照数字：
+## 事务边界与快照 {#transactions}
 
-| 客户端 / 测试套件 | `v18.6`（`60e7a225`） | 本地修复（`9dc937f`，未推送） | 说明 |
-| --- | --- | --- | --- |
-| `mysql` / MariaDB CLI、`mysqlslap` | 通过 | 通过 | 交互式 DDL/DML、TLS 与 RSA 密码登录 |
-| MySQL Connector/J 8.4.0 | 自带冒烟通过 | 自带冒烟通过 | 默认 URL 走 TLS；覆盖 `useServerPrepStmts=true` 与 `setAutoCommit(false)` |
-| Go `go-sql-driver/mysql` 1.9.3 | 服务端 49 / 72（21 失败、2 跳过） | 服务端 51 / 72（19 失败、2 跳过） | 含 91 个纯客户端单元测试时总计为 140 / 163（`v18.6`）与 142 / 163（`9dc937f`） |
-| Python `PyMySQL` 1.1.1 | 123 / 175（39 失败、12 跳过、1 xfail） | 132 / 175（30 失败、12 跳过、1 xfail） | 上游 `pytest` 套件，运行于独立测试 schema |
-| `sysbench` 1.0.20 | 4 / 4 完成；2 / 4 零错误 | 4 / 4 完成；2 / 4 零错误 | 只读场景零错误；读写与纯写场景在并发写入下有被忽略的错误 |
+在 MySQL 会话关闭 autocommit 后，通过 `COMMIT` 和 `ROLLBACK` 划分业务事务。DDL、再次 `BEGIN` 和打开 autocommit 都可能提交之前的写入。在临时 schema 执行 `BEGIN; INSERT INTO counters VALUES (2,7); CREATE TABLE boundary(i INT); ROLLBACK;` 后，行 2 和新表都保留。把变更表结构与预期可回滚的业务写入分开。原生 PostgreSQL 会话继续使用 PostgreSQL 的事务性 DDL 和出错行为。
 
-## 已知差距与保留边界 {#gaps}
+在 MySQL 入口，READ UNCOMMITTED、READ COMMITTED 和**可写的 REPEATABLE READ** 都使用 PostgreSQL 语句级快照。只读 REPEATABLE READ 和一致性快照保留事务级快照。可用两个连接验证：建表 `meter(id INT PRIMARY KEY,v INT)` 并写入 `(1,10)`。A 执行 `SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ`，开启下列事务并读取 `v`；B 提交 `UPDATE meter SET v=20 WHERE id=1`，A 再读。每轮前将值恢复为 10。
 
-以下限制合并了 `aux_mysql` 已披露的功能缺口，以及 2026-11-07 审查定级中归为 D 类（明确保留边界）的项目：
+| A 的事务起始语句 | 第一次读 | 第二次读 |
+|---|---:|---:|
+| `START TRANSACTION READ WRITE` | 10 | 20 |
+| `START TRANSACTION READ ONLY` | 10 | 10 |
+| `START TRANSACTION WITH CONSISTENT SNAPSHOT` | 10 | 10 |
 
-- **`SHOW` 与 `information_schema` 覆盖度**：未实现 `SHOW STATUS` 与 `SHOW VARIABLES LIKE`。在 `v18.6` 中，`SHOW WARNINGS` 与 `SHOW ERRORS` 报语法错误（本地提交 `9dc937f` 已实现最多 64 条错误与警告缓存，但尚未把 PostgreSQL `NOTICE` 映射为 Note 1051）。`information_schema` 仅映射了部分视图（`TABLE_CONSTRAINTS` 为空、无 `KEY_COLUMN_USAGE`），会影响图形化管理工具和 ORM。
-- **子事务缓存上限**：开启语句级回滚时，事务块内每条语句会占用一个子事务。单个事务内超过 64 条写语句会溢出 `PGPROC` 的 subxid 缓存；大批量导入请使用 `autocommit=1` 或设置 `SET mysql.statement_rollback = off`。
-- **PostgreSQL MVCC 与 InnoDB 锁定读差异**：OpenHalo 18 保留 PostgreSQL 的 MVCC 与行锁/索引锁模型，不模拟 InnoDB 的间隙锁（gap lock）和 next-key lock。高并发下对同一键执行 `DELETE` 再 `INSERT` 时，PostgreSQL 可能报重复键或死锁错误（SQLSTATE `40P01` / MySQL 错误码 1213），而 InnoDB 会锁等待。
-- **数据类型与字面量边界**：
-  - `BIGINT UNSIGNED` 基于 `int8` 域实现，不能存储超过 `9223372036854775807`（$2^{63}-1$）的值。
-  - 不支持零日期（`0000-00-00`）与零时间戳。
-  - `v18.6` 不支持原生 `ENUM(...)`、`SET(...)` 类型，也不支持负值或超过 `24:00:00` 的 `TIME` 值（`F10`、`N02`）；迁移时需分别改写为带 `CHECK` 约束的 `TEXT` 列和 `INTERVAL` 列。
-  - 两个纯字符串字面量直接比较（`SELECT 'a' = 'A'`）使用数据库默认排序规则，保持大小写敏感；科学计数法字面量（`1.5e0`）解析为 `numeric` 而非 `DOUBLE`。
-- **未支持的 SQL 与协议特性**：不支持 MySQL 存储过程与自定义函数、`LOAD DATA INFILE`、MySQL 空间几何类型（`LINESTRING`、`GEOMETRY` 等）、`CAST(... AS JSON)`、`LONG BYTE`、`SET NAMES ... COLLATE`、`KILL [QUERY]`、`COM_CHANGE_USER`，也不提供 MySQL Unix 域套接字监听（3306 仅监听 TCP）。
-- **引擎上限与查询顺序**：表列数和目标列受 PostgreSQL 1,664 列上限约束；不带 `ORDER BY` 的 `UNION` 查询按 PostgreSQL 执行器顺序返回结果。
-- **`SHOW CREATE TABLE` 排序规则名称**：`SHOW CREATE TABLE` 输出的 `COLLATE` 子句显示 PostgreSQL 排序规则名（如 `COLLATE case_insensitive` 或 `COLLATE case_sensitive`），设计目标是供 `aux_mysql` 自身回放，不能原样回放到原生 MySQL。在 `v18.6` 中，`SHOW CREATE TABLE` 还存在输出字面 `\n` 和丢失 `AUTO_INCREMENT` 的问题（`F06`，已在本地提交 `9dc937f` 修复）。
-- **已移除的 1.0 参数与升级边界**：openHalo 1.0 的 `database_compat_mode` 与 `mysql.ci_collation` 在 OpenHalo 18 中已移除（在 `postgresql.conf` 中保留 `database_compat_mode` 会导致 postmaster 启动失败）。不支持从 openHalo 1.0（PostgreSQL 14）直接执行 `pg_upgrade` 物理升级，需走逻辑导出与恢复。当 `mysql.auto_create_extension = on` 时，手工执行 `DROP EXTENSION aux_mysql` 后重启实例会自动重建该扩展，属主为初始超级用户。
+报表需要稳定视图时显式请求快照。并发写入遇 1213 / SQLSTATE 40001 时须重试整笔事务。SERIALIZABLE 使用 PostgreSQL 隔离语义。这里没有 InnoDB 间隙锁。`LOCK TABLES` 和 `UNLOCK TABLES` 能执行，但不会取得表锁或提交事务；需要排他切换时应停写。
+
+## 索引与外键 {#constraints}
+
+长度适当的完整键可使用原生 B-tree。真正的前缀键如 `PRIMARY KEY(k(3))` 对前缀施加唯一性：转储恢复实测中，已存在 `abc1` 时再插入 `abcZ` 报 1062。前缀索引与超长索引要回表复查，不能提供仅索引扫描或排序输出。MySQL 索引提示会被接受并忽略。应检查原生执行计划，用业务键值分布实测。
+
+表级 `FOREIGN KEY(i) REFERENCES parent(i)` 要求父键类型匹配，且有主键或唯一约束。父表仅有普通 `KEY(i)` 时实测创建失败（SQLSTATE 42830）。为父键加唯一约束前先查重。启用检查时新增孤儿行报 1452；重新开启检查不会回查已有孤儿行，批量导入后应做反连接校验。
+
+`SET FOREIGN_KEY_CHECKS=0` 作用于当前会话。本版逐条外键检查：只有具备**引用表（子表）的属主权限**或超级用户身份，才能跳过该约束。其他角色仍受约束及父侧动作限制，并会收到警告。SECURITY DEFINER 中仍执行检查。先于父表创建的待绑定外键，在绑定时仍需相应父表权限。原生备份要保留记录其元数据的触发器。
+
+## 预处理语句 {#prepared-statements}
+
+下面的 SQL 级预处理实测返回 `42`。线缆协议级的服务端预处理另走一条路径。Go 和 JDBC 用例使用了二进制参数，核对了返回类型、错误及出错后的连接复用。[驱动结果与设置](/zh/docs/mysql/drivers/#prepared-statements)
+
+```sql
+PREPARE n FROM 'SELECT ? + 1';
+SET @x = 41;
+EXECUTE n USING @x;
+DEALLOCATE PREPARE n;
+```
+
+## 核对业务连接 {#clients}
+
+CLI 登录成功可以确认可达性。HBA 认证方式与 TLS 见[认证配置](/zh/docs/mysql/reference/authentication/)；JDBC 和 Go 的参数模式、返回类型、生成键及错误后的连接复用见[已测客户端](/zh/docs/mysql/drivers/)。
+{#connections}
+
+除 SQL 差异外，GTID 复制与存储过程也会影响切换方案。[已知限制与排障](/zh/docs/mysql/status/)
+{#gaps}

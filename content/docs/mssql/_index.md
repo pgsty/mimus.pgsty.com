@@ -1,57 +1,38 @@
 ---
-title: SQL Server
-description: "SQL Server TDS and T‑SQL from Babelfish, verified on research builds; Mimus 2."
-weight: 40
+title: "SQL Server"
+description: "Connect SQL Server clients to Mimus 19.0.1 with Babelfish for PostgreSQL and assess a T-SQL application before migration."
+weight: 60
 icon: fa-brands fa-microsoft
-sidebar_root_for: self
 menus:
   main:
     identifier: docs-mssql
     parent: docs
-    weight: 40
+    weight: 60
     params:
       icon: fa-brands fa-microsoft
-cascade:
-  theme_color: '#0b5cad'
-  theme_color_dark: '#78aef0'
 ---
 
-SQL Server clients speak TDS on port 1433 and send T-SQL. The implementation is **Babelfish for PostgreSQL**:
-kernel patches plus four extensions. It works on the Mimus research base, beside MySQL. It is planned for
-**Mimus 2**, not the first release, because its kernel patches change the PostgreSQL ABI.
+Mimus 19.0.1 implements SQL Server compatibility with **Babelfish for PostgreSQL**. SQL Server clients connect to a PostgreSQL backend over Tabular Data Stream (TDS, default TCP port 1433) and submit T-SQL. The DBA uses a native PostgreSQL connection (default 5432) to initialize Babelfish, inspect the physical tables and back up the cluster.
 
-| Item | Detail |
+## Start with one table {#start}
+
+On Rocky Linux 10.3 x86-64, FreeTDS 1.5.18 logged in to `master`, inserted two rows and read back a sum of 42. A PostgreSQL connection saw the same rows in `wire.master_dbo` (database and schema). Deploy TDS on its own Mimus instance if the application also uses MySQL. Follow [installation and initialization](/docs/mssql/install/) and [your first TDS connection](/docs/mssql/connect/) to repeat the check.
+
+| What you need to decide | Where to look |
 | --- | --- |
-| Status | **Research.** Babelfish 6.2 on the research base (PostgreSQL 18.6); TDS and MySQL ran in one instance and each suite passed. |
-| Port | 1433 |
-| Kernel | Babelfish kernel patches: 93 headers, parse-node structures, node numbers changed |
-| Extensions | `babelfishpg_common`, `babelfishpg_money`, `babelfishpg_tds`, `babelfishpg_tsql` |
-| Licence | Babelfish extensions: Apache-2.0; modified PostgreSQL: PostgreSQL License |
-{.fields}
+| Which logical database, schema and login should an application use? | [Database, schema and role mapping](/docs/mssql/mapping/) |
+| Will my driver, stored procedures and transactions work? | [T-SQL and client compatibility](/docs/mssql/compatibility/) |
+| How do I move data, back it up and verify recovery? | [Migration and operations](/docs/mssql/operations/) |
+| How do I create an encrypted table over TDS and verify its indexes and large values? | [Create encrypted permanent tables over TDS](/docs/mssql/encrypted-tables/) |
+| My procedure uses both encrypted and temporary tables. What can reach disk in plaintext? | [Temporary tables, table variables and plaintext on disk](/docs/mssql/temporary-storage/) |
+| How do I diagnose a failed login, import or restore? | [Known limits and troubleshooting](/docs/mssql/status/) |
 
-## What was tested {#tested}
+## What the version identifies {#version}
 
-- TDS login; T-SQL `AFTER` and `INSTEAD OF` triggers, `IDENTITY`, table variables and `#temp` tables.
-- In a `TRY … CATCH` case, the error from an explicit value for an `IDENTITY` column was not caught. The behaviour was
-  the same in every configuration; it has not been compared with an official Babelfish kernel.
-- MySQL on a Babelfish kernel runs through Babelfish's own protocol interface, so the 12-file protocol hook is not
-  needed there.
-- Babelfish's JDBC suite (1,973 cases) and the .NET and Python TDS drivers have **not** run.
+Mimus is based on PostgreSQL `REL_19_0`. Patch 400 imports the Babelfish kernel changes. Patch 401 ports them to PG19 and integrates the protocol handlers. The frozen nine-patch baseline has kernel tree `e94b1957f077` and Babelfish extension tree `7ae1f519a130`. The earlier connection and source-build examples in this manual used kernel tree `98c4dca860f0`. The encrypted-table and temporary-object guides use candidate image `a3b80a5a99a1` with additional patches. Check the kernel and extension trees together when identifying a build. [Candidate build manifest](/docs/patches/mssql/#tde-increments)
 
-## What to know before using it {#notes}
+## Upstream credit {#credits}
 
-- TDS login does not accept `scram-sha-256` HBA rules. The Babelfish database needs its own `md5` rule.
-- Keep TDS and MySQL in separate databases.
-- An instance in Babelfish mode should not double as an ordinary PostgreSQL server. With Babelfish preloaded, two
-  upstream regression tests differ (native `GRANT role` looks for Babelfish's admin role); after Babelfish is
-  initialized in the cluster, nine differ.
-- Every extension must be rebuilt against a Babelfish kernel. Stock Citus crashed and stock `pg_search` failed.
+Babelfish for PostgreSQL comes from Amazon Web Services and the Babelfish and PostgreSQL contributors. Its extensions are available under Apache-2.0 or the PostgreSQL License. The monetary type derives from EDB / 2ndQuadrant’s fixeddecimal. The modified PostgreSQL kernel carries the PostgreSQL License. [Upstream extensions and notices](https://github.com/babelfish-for-postgresql/babelfish_extensions) · [Upstream kernel](https://github.com/babelfish-for-postgresql/postgresql_modified_for_babelfish)
 
-## Source and credit {#source}
-
-Babelfish for PostgreSQL is an open-source project of the
-[babelfish-for-postgresql](https://github.com/babelfish-for-postgresql) organization. Parts of this section summarize
-and adapt the Babelfish project website documentation (`babelfish_project_website`, commit `f468c5ed`), © Babelfish for
-PostgreSQL contributors, licensed under Apache-2.0 (with BSD-3-Clause noted in the upstream website README credits).
-Microsoft and SQL Server are trademarks of Microsoft Corporation; Mimus is not affiliated with Microsoft. See
-[Licence and attribution](/about/license/#adapted).
+For additional T-SQL and migration reference, consult the [PG.CENTER Babelfish manual](https://doc.pg.center/babelfish/).

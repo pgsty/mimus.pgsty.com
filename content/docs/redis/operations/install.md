@@ -16,6 +16,7 @@ The `v0.1.0-rc1` development archives target Debian 13 (trixie) and PostgreSQL 1
 | --- | --- | --- | --- |
 | `pgredis-0.1.0-pg18.6-debian13-amd64.tar.gz` | Linux `x86_64`, glibc 2.41 | `9,321,730` | `d72fdcb4f40d429e5b650d0671105c923db7ceb4425b50f68d45eea0d61e2ba8` |
 | `pgredis-0.1.0-pg18.6-debian13-arm64.tar.gz` | Linux `aarch64`, glibc 2.41 | `8,574,419` | `4dcc546ef4c0562eb0b69500c0bbb43f664c3b955259ccde92900ef52e269cd7` |
+{.wide .expand}
 
 Each archive contains these members at its top level:
 

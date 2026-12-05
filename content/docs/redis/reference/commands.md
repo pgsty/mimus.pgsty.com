@@ -35,6 +35,7 @@ In the arity column, a positive integer is the exact argument count including th
 | [Cluster](#cluster) | 32 | 0 | 32 | `extension` |
 | [Sentinel](#sentinel) | 22 | 0 | 22 | `extension` |
 | [Scripting](#scripting) | 23 | 4 | 19 | `extension` |
+{.wide .expand}
 
 ## String {#string}
 

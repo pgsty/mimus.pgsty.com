@@ -1,87 +1,50 @@
 ---
-title: "Compatibility"
-description: "T-SQL and TDS compatibility model, escape hatches, PostgreSQL interoperability rules and Mimus research boundaries."
-weight: 20
-icon: fa-solid fa-list-check
+title: "T-SQL and client compatibility"
+description: "Compare driver operations, procedure calls, type precision, collation and rollback with the application’s requirements."
+weight: 40
 ---
 
-Babelfish implements the SQL Server Database Engine wire protocol (TDS `7.0`–`7.4`) and the T-SQL language inside PostgreSQL. Rather than maintaining a duplicate operator-by-operator table here, this page summarizes the compatibility model, the structural differences from Microsoft SQL Server, how to configure escape hatches and dialect interoperability, and what the Mimus research build verified.
+## Which client operation was tested? {#clients}
 
-## Scope of Babelfish compatibility {#scope}
-
-- **In scope (SQL Server Database Engine)**: TDS connections (`sqlcmd`, SSMS, TDS drivers), T-SQL DDL and DML, `pltsql` stored procedures and functions, `AFTER` and `INSTEAD OF` triggers, `IDENTITY` columns, `@table` variables and `#temp` tables, cursors, SQL Server data types (`sys.*`), catalog views (`sys.tables`, `sys.columns`, `sys.objects`, `sys.databases`, `sys.indexes`, `sys.server_principals` and others) and SQL Server fixed server/database roles (`sysadmin`, `dbcreator`, `securityadmin`, `db_owner`, `db_datareader`, `db_datawriter`, `db_accessadmin`, `db_securityadmin`).
-- **Out of scope**: non-engine SQL Server services (SSIS, SSRS, SSAS), Common Language Runtime (`CREATE ASSEMBLY` and CLR routines), the `bcp` and `BULK INSERT` bulk-copy page APIs, contained databases, logon and DDL triggers, SQL Server `CREATE DATABASE ENCRYPTION KEY` / `ENCRYPTBYKEY` syntax, and native SQL Server `.bak` backup files.
-
-For version-specific T-SQL syntax and catalog coverage, consult the upstream [Babelfish GitHub Wiki](https://github.com/babelfish-for-postgresql/babelfish-for-postgresql/wiki) and [release notes](https://github.com/babelfish-for-postgresql/babelfish-for-postgresql/releases).
-
-## Behavioral differences from SQL Server {#differences}
-
-Because Babelfish executes queries on PostgreSQL's storage and transaction engine, several behaviors differ from SQL Server by design:
-
-| Area | SQL Server behavior | Babelfish on PostgreSQL behavior |
+| Client or API | Observed result | What to check for an application |
 | --- | --- | --- |
-| Concurrency and isolation | Locking-based `READ COMMITTED` by default (unless `READ_COMMITTED_SNAPSHOT` is `ON`); supports dirty reads in `READ UNCOMMITTED` | Always uses PostgreSQL MVCC (readers never block writers); `READ UNCOMMITTED` maps to `READ COMMITTED`, and SQL Server `SNAPSHOT` maps to PostgreSQL `REPEATABLE READ` |
-| Clustered indexes and filegroups | `CLUSTERED` orders physical table storage; `ON <filegroup>`, `TEXTIMAGE_ON`, `FILLFACTOR` and `SPARSE` control physical layout | Tables use PostgreSQL heap storage; `CLUSTERED`, `NONCLUSTERED`, `FILLFACTOR`, `SPARSE` and filegroup clauses are accepted and ignored when the corresponding escape hatches are set to `ignore` |
-| Identifier length | Up to 128 characters | PostgreSQL limits identifiers to 63 bytes; Babelfish truncates longer names and index names and appends a 32-character MD5 hash (transparent in T-SQL, visible in PostgreSQL) |
-| Identifier case sensitivity | Configurable per collation (case-insensitive by default) | Identifiers are always case-insensitive (`MyTable` and `MYTABLE` refer to the same object) |
-| `NUMERIC` / `DECIMAL` in `IDENTITY` and `SEQUENCE` | Precision up to 38 digits | Backed by PostgreSQL `bigint` sequences; maximum precision is 19 digits |
-| Procedure and function parameters | Up to 2,100 parameters | Up to 100 parameters (PostgreSQL limit) |
-| `datetime` fractional seconds | Rounded to `.000`, `.003` or `.007` milliseconds | Stored with 6-digit microsecond precision without 3-millisecond rounding |
-| `NEWSEQUENTIALID()` | Generates monotonically increasing GUIDs | Calls the same random UUID generator as `NEWID()` |
-{.wide}
+| FreeTDS 1.5.18 `tsql`, TDS 7.4 | On the matching Rocky x86-64 build, password login, logical database selection, table DDL, two-row DML, a procedure call and TLS 1.2 worked. | Run the actual result sets and parameter types through the driver used in production. |
+| Microsoft JDBC 8.2.2.jre8 `SQLServerBulkCopy` | On a preceding integrated PG19 build with the same Babelfish extension tree, two integers reached an encrypted table. PG read 2 and 40. The bulk test used `databaseName=master;encrypt=false` on loopback. | Check server-side row counts and values. Re-test with the deployed JDBC version, TLS settings and real column types. |
+| FreeTDS 1.3.17 `freebcp` | On the standalone PG19 port and upstream beta, the utility reported two rows copied. The server rejected the bulk packet and stored zero. | Reconcile counts on the target. Use the exercised JDBC bulk path or parameterized inserts after testing them with the application. |
+| `sqlcmd`, SSMS, .NET SqlClient, ODBC and Python drivers | Upstream documents SQL Server clients. There is no complete application or driver-suite result for these tools on this Mimus build. | Check prepared RPCs, output parameters, result-set metadata, connection pooling and reset, cancellation and reconnect with the exact client version. |
 
-## Escape hatches {#escape-hatches}
+## Procedures and batches {#procedures}
 
-When a migration script includes SQL Server syntax that has no functional equivalent in PostgreSQL (such as filegroups, index clustering or query hints), Babelfish uses **escape hatches** (`babelfishpg_tsql.escape_hatch_*`) to control whether the statement fails (`strict`) or ignores the unsupported clause (`ignore`).
-
-Inspect or change escape hatches on the TDS port with `sp_babelfish_configure` (add `'server'` to persist across the cluster):
+In FreeTDS `tsql` as `bbf_admin` in `master`, after the [two-row example](/docs/mssql/connect/#first-login), submit the definition and invocation as separate batches. The integer parameter `1` returned `amount = 40` and return status 0. This exercises a T-SQL call sent as a SQL batch. Driver RPC calls, output parameters and multiple results take additional client paths.
 
 ```sql
--- Ignore all escape-hatch errors in the current session
-EXEC sp_babelfish_configure '%', 'ignore';
-
--- Persist a setting across the cluster
-EXEC sp_babelfish_configure 'escape_hatch_nocheck_existing_constraint', 'ignore', 'server';
+CREATE PROCEDURE dbo.mimus_lookup @id int AS
+BEGIN
+    SELECT amount FROM dbo.mimus_probe WHERE id = @id;
+END;
+GO
+EXEC dbo.mimus_lookup @id = 1;
+GO
 ```
 
-Commonly encountered escape hatches:
+For procedures using temporary objects, inventory each `@table` and `#temp`, including those in nested procedures. Compare success, error and rollback paths with the source application. Use a separate batch for each procedure definition and let the client consume `GO`. Drivers executing SQL strings generally need the caller to split batches.
 
-| Escape hatch GUC | Default | Controlled syntax |
+The default escape hatches for index clustering and storage options are `ignore`. A migrated `PRIMARY KEY CLUSTERED` or filegroup clause can parse without reproducing SQL Server’s physical layout. Check the resulting indexes and query plans. Procedures that rely on equivalent locking or placement need a separate design. [Upstream T-SQL settings](https://github.com/babelfish-for-postgresql/babelfish_extensions/blob/a6e79da1b28c72e4801abbc9b58f946c10fcb6f9/contrib/babelfishpg_tsql/src/guc.c)
+
+## Types, text comparison and views {#types}
+
+| Case | Observed behavior | Migration decision |
 | --- | --- | --- |
-| `babelfishpg_tsql.escape_hatch_storage_options` | `ignore` | `ON <filegroup>`, `TEXTIMAGE_ON`, `FILESTREAM_ON`, `SORT_IN_TEMPDB`, `DROP_EXISTING`, `ONLINE` in DDL |
-| `babelfishpg_tsql.escape_hatch_index_clustering` | `ignore` | `CLUSTERED` and `NONCLUSTERED` on indexes and `PRIMARY KEY` / `UNIQUE` constraints |
-| `babelfishpg_tsql.escape_hatch_index_columnstore` | `strict` | `COLUMNSTORE` indexes (creates a regular B-tree index when set to `ignore`) |
-| `babelfishpg_tsql.escape_hatch_table_hints` | `ignore` | `WITH (...)` table hints |
-| `babelfishpg_tsql.escape_hatch_join_hints` | `ignore` | `LOOP`, `HASH`, `MERGE`, `REMOTE` join hints |
-| `babelfishpg_tsql.escape_hatch_query_hints` | `ignore` | `OPTION (...)` query hints |
-| `babelfishpg_tsql.escape_hatch_schemabinding_*` | `ignore` | `WITH SCHEMABINDING` on functions, procedures, triggers and views |
-| `babelfishpg_tsql.escape_hatch_nocheck_add_constraint` | `strict` | `WITH CHECK` / `WITH NOCHECK` when adding constraints |
-| `babelfishpg_tsql.escape_hatch_nocheck_existing_constraint` | `strict` | Enabling or disabling `FOREIGN KEY` and `CHECK` constraints |
-| `babelfishpg_tsql.escape_hatch_rowversion` | `strict` | `ROWVERSION` and `TIMESTAMP` columns |
-{.wide}
+| Fractional time | On the earlier four-component tree, the nanosecond part of `CAST('2000-01-01T12:34:56.1234567' AS datetime2(7))` was `123457000`. SQL Server’s type can represent 100 ns. | If the seventh digit orders events or distinguishes keys, retain the source ticks in an integer or exact numeric column. |
+| `ISNULL` in a persisted view | On an earlier integrated build, with a nullable `varchar(3)` column and a `varchar(6)` replacement, the `ISNULL` view column kept the first input’s type modifier. `COALESCE` had no length modifier. A concatenated TDS query returned `abcdef/abcdef` for the NULL row. SQL Server documents possible truncation to the first argument’s type. | Specify the required result width explicitly. Check the returned value **and** the metadata through the application driver. |
+| Collations and trailing spaces | The default server collation is `sql_latin1_general_cp1_ci_as`. In a PG19 comparison, native `text` under `sys.bbf_unicode_cp1_ci_as` and `sys.bbf_unicode_cp1_cs_as` agreed with matching ICU controls. Case differed between CI and CS. Both distinguished a trailing space. T-SQL `varchar` equality ignored the trailing space. | Replay joins, unique keys and orderings with case, accents, composed characters and trailing spaces. Carry the intended type and collation into native queries. |
+| Numeric, monetary, binary and identifier types | The extensions supply SQL Server types and conversions, including `money`, `uniqueidentifier`, `datetimeoffset` and `sql_variant`. The integer bulk-copy result covers none of their wire encodings. | Round-trip decimal scale, Unicode, raw bytes, offsets, NULLs and the base type of variant values through the intended import path. |
+| `TOP … PERCENT` views | Four earlier PG19 TDS view cases returned 5, 7, 4 and 3 rows. They covered plain selection, unions and values. | Compare your view’s ordering and ties on real rows before relying on the selected subset. |
 
-## Interoperability between T-SQL and PostgreSQL {#interoperability}
+[SQL Server datetime2](https://learn.microsoft.com/en-us/sql/t-sql/data-types/datetime2-transact-sql) · [SQL Server ISNULL](https://learn.microsoft.com/en-us/sql/t-sql/functions/isnull-transact-sql) · [Upstream Babelfish data types](https://github.com/babelfish-for-postgresql/babelfish_extensions/tree/a6e79da1b28c72e4801abbc9b58f946c10fcb6f9/contrib/babelfishpg_common/sql)
 
-Because the Babelfish database is a PostgreSQL database, applications can connect to it from both the TDS port (`1433`) and the PostgreSQL port (`5432`). When mixing dialects, follow these rules:
+## Transactions and temporary objects {#transactions}
 
-- **Create shared tables from T-SQL**: objects created over a TDS connection are automatically accessible with matching permissions when the same user connects on port `5432`. Objects created from a PostgreSQL session are not guaranteed to be visible or have valid ownership metadata in T-SQL.
-- **Account for `multi-db` schema names and hashed identifiers**: in `multi-db` mode, a T-SQL table `sales.dbo.orders` resides in PostgreSQL schema `sales_dbo` (`sales_dbo.orders`). Index names and identifiers longer than 63 bytes carry an internal 32-character MD5 suffix when viewed from PostgreSQL.
-- **Never modify Babelfish roles or grants from PostgreSQL**: Babelfish creates and manages PostgreSQL roles (`sysadmin`, `master_dbo`, `<db>_db_owner`, `<db>_dbo`, `bbf_role_admin` and others) to enforce SQL Server security. Running `ALTER ROLE`, `GRANT` or `REVOKE` on Babelfish roles or objects from a PostgreSQL connection can corrupt T-SQL permission checks and block upgrades.
-- **Transaction error handling follows the connection protocol**: on a TDS connection, a constraint violation by default rolls back only the failing statement and keeps the transaction open. On a PostgreSQL connection—even when calling a T-SQL procedure—PostgreSQL transactional semantics apply and abort the entire transaction block.
-- **Multiple result sets and default collations**: T-SQL procedures can return multiple result sets over TDS, whereas PostgreSQL connections return only the first result set. T-SQL string comparisons use the case-insensitive Babelfish server collation (`sql_latin1_general_cp1_ci_as` by default), whereas native PostgreSQL expressions use case-sensitive collations unless specified otherwise.
+In the PG19 integrated heap tests, each object started with 7. An explicit transaction added 4 and rolled back. The batch-local `@table` retained both rows (sum 11). A local `#temp`, `SELECT INTO #temp` and a persistent table each returned 7. A new batch also ends a table variable’s scope. Code that needs data in subsequent batches should choose its object and connection lifetime accordingly. The default encrypted access method changes whether these objects can be created. [T-SQL temporary-object settings and storage](/docs/mssql/temporary-storage/)
 
-## What the Mimus research build confirmed {#mimus-research}
-
-On 2026-11-07, Babelfish 6.2 was tested on the Mimus unified research base (PostgreSQL 18.6, EL9 aarch64, `--enable-debug --enable-cassert`; see [Research results](/docs/mssql/status/) for the complete report):
-
-- **Confirmed working**: TDS `PRELOGIN` and `LOGIN7` login; T-SQL `AFTER` and `INSTEAD OF` triggers across `heap`, `tde_heap` (`pg_tde`) and `orioledb` tables; encrypted T-SQL tables (`CREATE TABLE`, `SELECT … INTO`, `TRUNCATE`) on `tde_heap`; `IDENTITY`, `@table` variables and `#temp` tables when `default_table_access_method = heap`; and running TDS (`1433`) alongside MySQL (`3306`) in the same instance (using separate databases and a dedicated `md5` HBA rule for Babelfish).
-- **Confirmed constraints**:
-  - `babelfishpg_tds` rejects `scram-sha-256` HBA rules; the Babelfish database requires an `md5` rule in `pg_hba.conf`.
-  - `default_table_access_method` must stay `heap` in Babelfish databases because the in-memory `ENR` catalog for `@table` variables and `#temp` tables fails on non-heap access methods (`OID 2601 in ENR`, **R5**).
-  - Preloading and initializing Babelfish alters 2 and 9 upstream PostgreSQL role-management regression tests across the instance (`privileges`, `create_role` and related tests).
-  - In one `TRY … CATCH` test case, an explicit insert into an `IDENTITY` column was not caught by `CATCH` (identical in single-mode and co-loaded runs; not compared against an unmerged upstream Babelfish kernel).
-- **Not tested**: Babelfish's 1,973-case JDBC test suite, the .NET and Python TDS drivers, and cross-protocol queries from TDS clients against PostgreSQL extensions (PostGIS, `pgvector`, VectorChord, Citus, TimescaleDB) have **not** been run.
-
-## Source and credit {#source}
-
-The SQL Server difference table, escape-hatch reference and PostgreSQL interoperability guidelines on this page are summarized and adapted from the Babelfish project website documentation (`babelfish-for-postgresql/babelfish_project_website`, commit `f468c5ed`), © Babelfish for PostgreSQL contributors, licensed under Apache-2.0 (with BSD-3-Clause noted in the upstream website README credits). Research findings come from the November 2026 Mimus unified-base study (CC BY 4.0).
+In a PG19 three-protocol concurrency test at READ COMMITTED, a TDS update waited on a locked integer primary key. An in-place change committed by the lock holder yielded one updated row. A committed delete and reinsert with the same key yielded zero for the waiting TDS update, even though the replacement row existed. The result held on heap and `tde_heap`. Compare `@@ROWCOUNT` and retry logic under the SQL Server application’s actual isolation settings. The concurrency run had no SQL Server reference instance. [PostgreSQL transaction isolation](https://www.postgresql.org/docs/19/transaction-iso.html)

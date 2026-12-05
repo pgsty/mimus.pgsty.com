@@ -35,6 +35,7 @@ icon: fa-solid fa-list
 | [集群（Cluster）](#cluster) | 32 | 0 | 32 | `extension` |
 | [哨兵（Sentinel）](#sentinel) | 22 | 0 | 22 | `extension` |
 | [脚本（Scripting）](#scripting) | 23 | 4 | 19 | `extension` |
+{.wide .expand}
 
 ## 字符串 {#string}
 

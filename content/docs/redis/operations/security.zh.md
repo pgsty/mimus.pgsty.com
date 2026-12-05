@@ -16,6 +16,7 @@ icon: fa-solid fa-user-shield
 | --- | --- | --- | --- |
 | PostgreSQL 角色模式 | `-auth-mode native`（默认） | `AUTH <pg_role> <password>` 或 `AUTH <password>`（使用 `-default-user`） | PostgreSQL 登录角色，以及能力标记函数上的 SQL `EXECUTE` 权限 |
 | Redis ACL 模式 | `-auth-mode redis-acl` | `AUTH <acl_user> <password>` 或 `AUTH <password>`（对应 `default` 用户） | 由已绑定的 PostgreSQL 服务角色代理访问 `redis._acl_user` 表中的 Redis ACL 规则 |
+{.wide .expand}
 
 在需要认证的连接完成 `AUTH` 之前，网关会将请求命令头限制为最多 10 个参数、单个 bulk 参数不超过 16,384 字节，防止未认证连接分配大内存缓冲。
 

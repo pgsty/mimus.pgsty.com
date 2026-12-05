@@ -1,17 +1,12 @@
 ---
+draft: true
 title: S3
 description: "通过 Silo 的 PostgreSQL 后端 pgsilo 提供 S3 对象存储与 SQL 接口。"
 weight: 80
 icon: fa-solid fa-bucket
 sidebar_root_for: self
-menus:
-  main:
-    identifier: docs-s3
-    parent: docs
-    weight: 80
-    params:
-      icon: fa-solid fa-bucket
 cascade:
+  draft: true
   theme_color: '#a8480b'
   theme_color_dark: '#f0a46c'
 ---

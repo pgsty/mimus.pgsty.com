@@ -16,6 +16,7 @@ The gateway `-auth-mode` flag selects how Redis clients authenticate:
 | --- | --- | --- | --- |
 | PostgreSQL role mode | `-auth-mode native` (default) | `AUTH <pg_role> <password>` or `AUTH <password>` (uses `-default-user`) | PostgreSQL login role and SQL `EXECUTE` grants on capability functions |
 | Redis ACL mode | `-auth-mode redis-acl` | `AUTH <acl_user> <password>` or `AUTH <password>` (for `default`) | Redis ACL user row in `redis._acl_user` accessed via a bound PostgreSQL service role |
+{.wide .expand}
 
 Before authentication succeeds on a connection that requires `AUTH`, the gateway restricts incoming command headers to at most 10 arguments and 16,384 bytes per bulk argument so unauthenticated callers cannot allocate large buffers.
 

@@ -1,17 +1,12 @@
 ---
+draft: true
 title: Redis
 description: "通过 pgredis 网关提供 Redis 命令，数据保存在 PostgreSQL 表中。"
 weight: 60
 icon: fa-solid fa-bolt
 sidebar_root_for: self
-menus:
-  main:
-    identifier: docs-redis
-    parent: docs
-    weight: 60
-    params:
-      icon: fa-solid fa-bolt
 cascade:
+  draft: true
   theme_color: '#b42318'
   theme_color_dark: '#f28b82'
 ---

@@ -23,6 +23,7 @@ The archives exist only as local build output. There is no download location.
 | --- | --- | --- | --- |
 | `pgredis-0.1.0-pg18.6-debian13-amd64.tar.gz` | Debian 13 `x86_64` | `9,321,730` | `d72fdcb4f40d429e5b650d0671105c923db7ceb4425b50f68d45eea0d61e2ba8` |
 | `pgredis-0.1.0-pg18.6-debian13-arm64.tar.gz` | Debian 13 `aarch64` | `8,574,419` | `4dcc546ef4c0562eb0b69500c0bbb43f664c3b955259ccde92900ef52e269cd7` |
+{.wide .expand}
 
 ### Key changes in schema 0.54 {#rc1-changes}
 
@@ -41,6 +42,7 @@ Measured on 2026-11-08 with the `amd64` package built from `11411411d`: a contai
 | G5 | `GET` | 29,833 req/s, p50 0.807 ms | 32,787 req/s, p50 0.775 ms |
 | B1 (one hot key) | `INCR` | 2,469 req/s, p50 19.2 ms | 6,207 req/s, p50 7.0 ms |
 | B1 (one hot key, list grows to 50,000) | `LPUSH` | 2,057 req/s, p50 23.6 ms | 4,902 req/s, p50 9.4 ms |
+{.wide}
 
 With `off`, G5 meets the original targets (`GET` ≥ 10,000 req/s, `SET` ≥ 5,000 req/s, p50 ≤ 2 ms). With `on`, `GET` meets them and `SET` does not. Before schema `0.54`, single-hot-key `LPUSH` measured 64.6 req/s (`on`) in the same environment.
 

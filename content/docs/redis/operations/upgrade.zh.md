@@ -60,6 +60,7 @@ pg_redis.maintenance_role = 'postgres'
 | 扩展配置表 | `_acl_user`、`_acl_config`、`_acl_service`、`_slowlog_config`、`_tracking_config`、`_output_config` | 已通过 `pg_extension_config_dump` 注册，支持跨集群导出与恢复。 |
 | 派生缓存表 | `_list_length` | 不写入备份文件；在 `pg_restore` 导回 `redis._list` 数据行时，由语句级触发器自动重建长度缓存。 |
 | 瞬态会话状态表 | `_pubsub_session`、`_pubsub_event`、`_blocked`、`_transaction_session`、`_watch`、`_acl_session`、`_tracking_*`、`_monitor_client` | 不写入备份文件；客户端重连后会建立新的会话状态。 |
+{.wide .expand}
 
 ## 故障处理与超时配置 {#timeouts}
 

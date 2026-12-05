@@ -1,6 +1,6 @@
 ---
 title: Introduction
-description: "What Mimus is, how protocols reach PostgreSQL, what is verified, and the roadmap."
+description: What runs on PostgreSQL 19.0, which manual to use and what 19.0.1 has verified.
 weight: 10
 icon: fa-solid fa-compass
 menus:
@@ -12,19 +12,16 @@ menus:
       icon: fa-solid fa-compass
 ---
 
-**Mimus is one PostgreSQL kernel that speaks the languages of several databases and services, on the same data.**
+Mimus combines four sets of changes on PostgreSQL 19.0. An application using libpq, a PostgreSQL driver or `psql` connects to the native PostgreSQL server. You can use this entry point on its own, including to administer the extensions.
 
-"Language" has three layers, and each layer enters the system in a different way:
+| You need to… | Start here |
+| --- | --- |
+| Run PostgreSQL SQL, manage roles or configure client authentication | [PostgreSQL 19 manual](https://www.postgresql.org/docs/19/) |
+| Protect selected relations and recover them with their keys | [PG TDE](/docs/tde/) |
+| Accept writes in the same database on two nodes | [pgEdge Spock](/docs/spock/) |
+| Connect an application with a MySQL driver | [MySQL](/docs/mysql/) |
+| Connect a SQL Server client using TDS and T-SQL | [SQL Server](/docs/mssql/) |
 
-| Layer | Meaning | Examples | How it is added |
-| --- | --- | --- | --- |
-| Protocol | How a client connects | PostgreSQL, MySQL, TDS, Redis, etcd, S3 | session protocols: kernel protocol hook; service protocols: gateway |
-| Dialect | What a client says once connected | PostgreSQL SQL, MySQL SQL, T-SQL, Oracle functions, GraphQL | extensions: grammar, functions, types, rewrites |
-| Capability | What the data can do | GIS, vectors, full-text search, distribution, time series, encryption | extensions |
+For a deployment decision, check the [tested configurations and outstanding release work](/docs/intro/status/). For a source build, identify the [base and matching extensions](/docs/patches/base/).
 
-The kernel opens a door only for session protocols. Everything else is an extension or a gateway that reaches
-PostgreSQL through ordinary SQL. [Architecture](/docs/intro/architecture/) explains the split.
-
-Mimus is a working name. Today its parts ship as separate projects: OpenHalo 18 for MySQL, Babelfish for SQL
-Server, pgredis, pgetcd and pgsilo for Redis, etcd and S3. These pages describe how they fit together and what is
-still unverified.
+Choose one compatibility listener per instance. PostgreSQL remains available alongside either MySQL or TDS. [Deployment boundaries](/docs/intro/architecture/#connections)

@@ -36,6 +36,7 @@ Configuration is split between command-line flags on the `pgredis` Go gateway ex
 | `-write-timeout` | `10s` | Deadline for writing a reply frame to the client socket. |
 | `-tls-handshake-timeout` | `5s` | Deadline for completing a client TLS handshake. |
 | `-version` | `false` | Print `pgredis 0.1.0` and exit. |
+{.wide .expand}
 
 The `-pg` URL must never contain a password. In `native` mode, clients supply their PostgreSQL role credentials via `AUTH` or `HELLO ... AUTH`. In `redis-acl` mode, the gateway connects with `-acl-service-user` and verifies per-user hashes inside `redis._acl_user`.
 
@@ -55,6 +56,7 @@ Configure these PostgreSQL GUCs in `postgresql.conf` (or with `ALTER DATABASE ..
 | `pg_redis.maintenance_role` | `'postgres'` | `postmaster` (`shared_preload_libraries`) | PostgreSQL role used by the background maintenance worker. |
 | `pg_redis.object_heat_tracking` | `off` | `superuser` | When `on`, every key access updates LRU/LFU metadata in `redis._object_heat` so `OBJECT IDLETIME` and `OBJECT FREQ` report live values (causing plain reads to write WAL). |
 | `pg_redis.list_layout_tracking` | `off` | `superuser` | When `on`, newly created Lists track exact Redis listpack/quicklist encoding transitions on every write. |
+{.wide .expand}
 
 ## Redis `CONFIG GET` and `CONFIG SET` {#redis-config}
 
@@ -73,6 +75,7 @@ Configure these PostgreSQL GUCs in `postgresql.conf` (or with `ALTER DATABASE ..
 | `tracking-table-max-keys` | `1000000` | `redis._tracking_config` | Maximum tracked keys in `redis._tracking_key` before earlier entries are evicted and invalidated. |
 | `client-output-buffer-limit` | `"normal 0 0 0 slave 268435456 67108864 60 pubsub 33554432 8388608 60"` | `redis._output_config` | Per-class `<hard> <soft> <seconds>` output buffer limits (`replica` is accepted as an alias for `slave`). |
 | `hash-max-listpack-entries`, `hash-max-listpack-value`, `list-max-listpack-size`, `list-compress-depth`, `set-max-intset-entries`, `set-max-listpack-entries`, `set-max-listpack-value`, `zset-max-listpack-entries`, `zset-max-listpack-value`, `stream-node-max-bytes`, `stream-node-max-entries` | Redis 7.2.4 defaults | `redis._config` | Thresholds used for `OBJECT ENCODING` reporting and approximate `XTRIM` node boundaries. |
+{.wide .expand}
 
 ## Client output buffer limits and route logs {#client-output}
 

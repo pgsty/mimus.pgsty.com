@@ -1,17 +1,12 @@
 ---
+draft: true
 title: MongoDB
 description: "通过 DocumentDB 与无状态网关提供 MongoDB 线协议，尚在规划中。"
 weight: 50
 icon: fa-solid fa-leaf
 sidebar_root_for: self
-menus:
-  main:
-    identifier: docs-mongo
-    parent: docs
-    weight: 50
-    params:
-      icon: fa-solid fa-leaf
 cascade:
+  draft: true
   theme_color: '#16683b'
   theme_color_dark: '#62c98f'
 ---

@@ -18,6 +18,7 @@ icon: fa-solid fa-shapes
 | Set（集合） | `redis._set` | 不重复成员的无序集合 | `SADD`、`SREM`、`SMEMBERS`、`SISMEMBER`、`SUNION`、`SINTER`、`SSCAN` |
 | Sorted set（有序集合） | `redis._zset` | 先按 `float8` 分数、再按成员原始字节排序的唯一成员集合 | `ZADD`、`ZRANGE`、`ZREM`、`ZSCORE`、`ZRANK`、`ZUNIONSTORE`、`BZPOPMIN` |
 | Stream | `redis._stream`、`redis._stream_group`、`redis._stream_pel` | 按 `(ms, seq)` ID 排序并支持消费者组的追加日志 | `XADD`、`XRANGE`、`XREAD`、`XGROUP`、`XREADGROUP`、`XACK`、`XAUTOCLAIM` |
+{.wide .expand}
 
 键名、字符串值、哈希字段、列表元素、集合成员与有序集合成员均以 `bytea` 存储，完整保留包含 `NUL`（`\x00`）字节在内的任意二进制序列。在 SQL 中读写非 UTF-8 或含 `NUL` 字节的数据时，请使用 [`redis.command_bin`](/docs/redis/tutorial/binary-data/)。
 

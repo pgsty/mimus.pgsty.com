@@ -16,6 +16,7 @@ For step-by-step examples, see [SQL rollback](/docs/redis/tutorial/sql-rollback/
 | --- | --- | --- |
 | `redis.command(text[], integer DEFAULT 0)` | Command and arguments as `text[]`, followed by logical database number (`0..15`) | Executes one command and returns a RESP2 reply as `bytea`. |
 | `redis.command_bin(bytea[], integer DEFAULT 0)` | Command and arguments as `bytea[]`, followed by logical database number (`0..15`) | Binary-safe entry point for `NUL` (`\x00`) bytes or non-UTF-8 payloads; returns a RESP2 reply as `bytea`. |
+{.wide .expand}
 
 ```sql
 SELECT encode(redis.command(ARRAY['PING']), 'hex');
@@ -49,6 +50,7 @@ Ordinary SQL calls cannot hold a transaction open while waiting for another tran
 | `redis.pubsub_change(bytea, bytea[])` | `token, args` | Applies a subscription command (`SUBSCRIBE`, `UNSUBSCRIBE`, `PSUBSCRIBE`, `SSUBSCRIBE`, etc.); returns `[count, frames]`. |
 | `redis.pubsub_poll(bytea)` | `token` | Dequeues pending messages in the current transaction; returns `[count, frames]`. |
 | `redis.pubsub_cancel(bytea)` | `token` | Closes the Pub/Sub session and deletes queued messages; returns `+OK\r\n`. |
+{.wide .expand}
 
 Parameter and lifecycle rules:
 

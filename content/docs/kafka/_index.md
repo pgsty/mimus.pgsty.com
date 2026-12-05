@@ -1,17 +1,12 @@
 ---
+draft: true
 title: Kafka
 description: "Kafka protocol on PostgreSQL: an open question, with no design or code yet."
 weight: 90
 icon: fa-solid fa-bars-staggered
 sidebar_root_for: self
-menus:
-  main:
-    identifier: docs-kafka
-    parent: docs
-    weight: 90
-    params:
-      icon: fa-solid fa-bars-staggered
 cascade:
+  draft: true
   theme_color: '#3f4a5a'
   theme_color_dark: '#aab4c3'
 ---

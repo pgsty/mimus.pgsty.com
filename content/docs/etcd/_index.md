@@ -1,17 +1,12 @@
 ---
+draft: true
 title: etcd
 description: "etcd v3 gRPC through the pgetcd gateway, with revisions and leases in tables."
 weight: 70
 icon: fa-solid fa-circle-nodes
 sidebar_root_for: self
-menus:
-  main:
-    identifier: docs-etcd
-    parent: docs
-    weight: 70
-    params:
-      icon: fa-solid fa-circle-nodes
 cascade:
+  draft: true
   theme_color: '#4c4ca6'
   theme_color_dark: '#a9a9f2'
 ---
