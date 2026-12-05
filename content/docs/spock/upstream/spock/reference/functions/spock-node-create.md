@@ -1,0 +1,94 @@
+---
+title: spock.node_create()
+description: spock.nodecreate (nodename name, dsn text, location text, country text, info jsonb)
+weight: 200
+upstream_source: pgedge-spock-20261121
+upstream_link: https://github.com/pgEdge/spock/blob/d05e2e2b6a82796d86e3c16ffb0d3fc38b1b329c/docs/spock_functions/functions/spock_node_create.md
+upstream_modified: true
+upstream_ref: d05e2e2b6a82
+source_kind: pinned-release-tag
+type: docs
+---
+
+> The upstream Spock manual covers 6.0.0-beta.2 and includes 5.0 maintenance notes. For deployment, configuration and recovery on Mimus, use [Spock 5.0.15](/docs/spock/).
+
+spock.node_create()
+
+## SYNOPSIS {#synopsis}
+
+spock.node_create (node_name name, dsn text, location text,
+country text, info jsonb)
+
+## RETURNS {#returns}
+
+The OID of the newly created Spock node.
+
+## DESCRIPTION {#description}
+
+Creates a new Spock node definition.
+
+A node represents a PostgreSQL instance that participates in Spock
+replication. The node definition includes the connection information that
+other nodes will use to communicate with this node.
+
+Optional metadata fields such as location, country, and info can be provided
+to describe the node for organizational or management purposes. These values
+are stored in the Spock catalogs but are not required for replication to
+function.
+
+This function writes metadata into the Spock catalogs but does not modify
+Postgres server configuration or networking settings.
+
+This command must be executed by a superuser.
+
+## ARGUMENTS {#arguments}
+
+**`node_name`**
+
+A unique name for the Spock node.
+
+**`dsn`**
+
+A PostgreSQL connection string that other nodes will use to
+connect to this node.
+
+**`location`**
+
+Optional descriptive text indicating the physical or logical
+location of the node. The default is NULL.
+
+**`country`**
+
+Optional country code or name associated with the node. The default is 
+NULL.
+
+**`info`**
+
+Optional JSONB field for storing arbitrary metadata about
+the node.  The default is NULL.
+
+A `tiebreaker` key in this field overrides the node's default
+last-update-wins tiebreaker (otherwise the node's unique ID). Each
+node caches this value locally, populated once when it first learns
+about the node. A later change (via `spock.node_alter`, the
+recommended way, or a raw `UPDATE`) propagates automatically to every
+direct subscriber. `spock.node_refresh_info` updates a node that missed
+the change -- see the Tiebreaker section in conflict_types.md for
+details.
+
+## EXAMPLE {#example}
+
+In the following example, Spock creates a node named n3, with a connection
+to a database named 'inventory':
+
+    inventory=# SELECT spock.node_create('n3','host=10.0.0.12 port=5432 dbname=inventory');
+     node_create
+    -------------
+            9057
+    (1 row)
+
+---
+
+[Upstream source](https://github.com/pgEdge/spock/blob/d05e2e2b6a82796d86e3c16ffb0d3fc38b1b329c/docs/spock_functions/functions/spock_node_create.md) · `d05e2e2b6a82` · Copyright (c) 2021–2026, pgEdge, Inc.; portions Copyright the PostgreSQL Global Development Group and The Regents of the University of California. [PostgreSQL License](/docs/spock/upstream/about/license/).
+
+[PG.CENTER edition](https://github.com/pgsty/doc.pg.center/blob/4410c32dc9186a22859008303f474b72a779f583/content/pgedge/spock/reference/functions/spock-node-create.md)

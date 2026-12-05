@@ -1,0 +1,26 @@
+---
+title: 使用 LOLOR 管理大对象
+description: Spock 逻辑复制建议使用 LOLOR 扩展管理 PostgreSQL 大对象。
+weight: 200
+upstream_source: pgedge-spock-20261121
+upstream_link: https://github.com/pgEdge/spock/blob/d05e2e2b6a82796d86e3c16ffb0d3fc38b1b329c/docs/managing/lolor.md
+upstream_modified: true
+upstream_ref: d05e2e2b6a82
+source_kind: pinned-release-tag
+translation_status: translated
+translation_notice: en
+translator: PGSTY 社区
+type: docs
+---
+
+> 本手册的 Spock 主版本为 6.0.0-beta.2，另收录 5.0 系列维护说明。Mimus 的部署、参数和恢复步骤见 [Spock 5.0.15](/zh/docs/spock/)。
+
+PostgreSQL 的逻辑解码机制不支持解码[大对象](https://www.postgresql.org/docs/current/largeobjects.html)的变更；我们建议改用 [LOLOR 扩展](https://github.com/pgEdge/lolor)管理大对象。
+
+---
+
+[上游原文](https://github.com/pgEdge/spock/blob/d05e2e2b6a82796d86e3c16ffb0d3fc38b1b329c/docs/managing/lolor.md) · `d05e2e2b6a82` · Copyright (c) 2021–2026, pgEdge, Inc.; portions Copyright the PostgreSQL Global Development Group and The Regents of the University of California. [PostgreSQL 许可证](/zh/docs/spock/upstream/about/license/)。
+
+中文译校：PGSTY 社区。
+
+[PG.CENTER 双语底本](https://github.com/pgsty/doc.pg.center/blob/4410c32dc9186a22859008303f474b72a779f583/content/pgedge/spock/managing/lolor.zh.md)

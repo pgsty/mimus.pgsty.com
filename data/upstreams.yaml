@@ -1,0 +1,67 @@
+percona-20261121:
+  name: "Percona pg_tde documentation"
+  repository: "https://github.com/percona/pg_tde"
+  source_commit: "5dd7a9e4e3599d88546f5de67ff0f4ef3fe51a9a"
+  ref: "2.3.0; docs 5dd7a9e"
+  copyright: "Copyright © 2024–2025 Percona LLC and/or its affiliates"
+  license: "LicenseRef-pg-tde"
+  modified: true
+  source_ref: "2.3.0"
+  notice: "/docs/tde/upstream/site/attribution/"
+
+pgedge:
+  name: "pgEdge extension documentation"
+  repository: "https://github.com/pgEdge"
+  ref: "Fixed main snapshots; see component notices"
+  copyright: "Copyright pgEdge, Inc. and contributors"
+  license: "PostgreSQL"
+  modified: true
+  notice: "/docs/spock/upstream/about/license/"
+
+pgedge-spock-20261121:
+  name: "pgEdge Spock"
+  copyright: "Copyright (c) 2021–2026, pgEdge, Inc.; portions Copyright the PostgreSQL Global Development Group and The Regents of the University of California."
+  license: "PostgreSQL"
+  ref: "v6.0.0-beta.2 (pre-release)"
+  link: "https://github.com/pgEdge/spock"
+  source_commit: "d05e2e2b6a82796d86e3c16ffb0d3fc38b1b329c"
+  source_ref: "v6.0.0-beta.2"
+  repository: "https://github.com/pgEdge/spock"
+  notice: "/docs/spock/upstream/about/license/"
+  modified: true
+
+pgedge-lolor-20261121:
+  name: "pgEdge LOLOR"
+  copyright: "Copyright (c) 2024–2026, pgEdge, Inc."
+  license: "PostgreSQL"
+  ref: "1.3.0 development snapshot; latest stable tag v1.2.3"
+  link: "https://github.com/pgEdge/lolor"
+  source_commit: "1548836b0df0819e5415a9d0574afd93e9a64f1d"
+  source_ref: "main"
+  repository: "https://github.com/pgEdge/lolor"
+  notice: "/docs/spock/upstream/about/license/"
+  modified: true
+
+pgedge-safesession-20261121:
+  name: "pgEdge SafeSession"
+  copyright: "Copyright (c) 2025–2026, pgEdge, Inc."
+  license: "PostgreSQL"
+  ref: "v1.1"
+  link: "https://github.com/pgEdge/pgedge-safesession"
+  source_commit: "d66225fcceefa2b2cb2cdd7a0b8b84ccae8a4295"
+  source_ref: "v1.1"
+  repository: "https://github.com/pgEdge/pgedge-safesession"
+  notice: "/docs/spock/upstream/about/license/"
+  modified: true
+
+pgedge-snowflake-20261121:
+  name: "pgEdge Snowflake"
+  copyright: "Copyright (c) 2023–2026, pgEdge, Inc.; portions Copyright the PostgreSQL Global Development Group and The Regents of the University of California."
+  license: "PostgreSQL"
+  ref: "v2.6.1"
+  link: "https://github.com/pgEdge/snowflake"
+  source_commit: "9506e1bd5c1f8f8c22df43bdc3efd2b00398ddd8"
+  source_ref: "v2.6.1"
+  repository: "https://github.com/pgEdge/snowflake"
+  notice: "/docs/spock/upstream/about/license/"
+  modified: true

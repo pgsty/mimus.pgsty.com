@@ -1,0 +1,72 @@
+---
+title: Replicating Partitioned Tables
+description: By default, when you add a partitioned table to a Spock replication set, Spock will include all the
+  current partitions of a partitioned table.
+weight: 200
+upstream_source: pgedge-spock-20261121
+upstream_link: https://github.com/pgEdge/spock/blob/d05e2e2b6a82796d86e3c16ffb0d3fc38b1b329c/docs/managing/partition_mgmt.md
+upstream_modified: true
+upstream_ref: d05e2e2b6a82
+source_kind: pinned-release-tag
+type: docs
+---
+
+> The upstream Spock manual covers 6.0.0-beta.2 and includes 5.0 maintenance notes. For deployment, configuration and recovery on Mimus, use [Spock 5.0.15](/docs/spock/).
+
+By default, when you add a partitioned table to a Spock replication set,
+Spock will include all the current partitions of a partitioned table. If you
+partition a table, or add partitions to a partitioned table at a later date,
+you will need to use the
+[`spock.repset_add_partition`](/docs/spock/upstream/spock/reference/functions/spock-repset-add-partition/)
+function to add them to your replication sets. The DDL for the partitioned
+table and partitions must reside on the subscriber nodes (like a
+non-partitioned table).
+
+When you remove a partitioned table from a replication set, by default, the
+partitions of the table will also be removed. You should use
+[`spock.repset_remove_partition`](/docs/spock/upstream/spock/reference/functions/spock-repset-remove-partition/)
+to update the cluster's meta-data.
+
+Replication of partitioned tables is a bit different from normal tables.
+During an initial synchronization, we query the partitioned table (or parent)
+to get all the rows for synchronization purposes and don't synchronize the
+individual partitions. After the initial sync of data, the normal operations
+resume and the partitions start replicating like normal tables.
+
+If you add individual partitions to a replication set, they will be
+replicated like regular tables (to the table of the same name as the
+partition on each subscriber). This has performance advantages if your
+partitioning definition is the same on both provider and subscriber, as the
+partitioning logic does not have to be executed with each sync.
+
+
+> [!NOTE]
+>
+> During the initial cluster setup and sync, table partitions are not
+> synced directly. Instead, the parent table is synced with the source
+> with data from all partitions, and the partitions are populated properly
+> on the destination preserving the table structure. This partitioning
+> behavior is equivalent to setting `synchronize_data = false` for
+> individual partitions during the initial sync.
+>
+> When setup completes (after the initial sync), both the parent table and
+> partitions are monitored for modifications, and changes are replicated
+> as they are made.
+>
+
+When partitions are replicated through a partitioned table, `TRUNCATE`
+commands always replicate to the complete list of affected tables or
+partitions.
+
+
+> [!NOTE]
+>
+> You can use a `row_filter` clause with a partitioned table, as well as
+> with individual partitions.
+
+
+---
+
+[Upstream source](https://github.com/pgEdge/spock/blob/d05e2e2b6a82796d86e3c16ffb0d3fc38b1b329c/docs/managing/partition_mgmt.md) · `d05e2e2b6a82` · Copyright (c) 2021–2026, pgEdge, Inc.; portions Copyright the PostgreSQL Global Development Group and The Regents of the University of California. [PostgreSQL License](/docs/spock/upstream/about/license/).
+
+[PG.CENTER edition](https://github.com/pgsty/doc.pg.center/blob/4410c32dc9186a22859008303f474b72a779f583/content/pgedge/spock/managing/partition-mgmt.md)
