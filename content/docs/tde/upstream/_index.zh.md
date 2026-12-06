@@ -1,18 +1,24 @@
 ---
 upstream_link: https://github.com/percona/pg_tde/tree/5dd7a9e4e3599d88546f5de67ff0f4ef3fe51a9a
 title: Percona pg_tde 2.3.0 上游手册
+linkTitle: Percona pg_tde 2.3.0
 description: 从加密原理到安装、运维和参考的完整 pg_tde 文档。
 type: docs
+sidebar_root_for: self
+sidebar_root_link_self: true
 translation_notice: false
 upstream_source: percona-20261121
 weight: 40
 cascade:
   type: docs
+  theme_color: '#115e4b'
+  theme_color_dark: '#5cd6b8'
   upstream_source: percona-20261121
 icon: fa-solid fa-shield-halved
 ---
 
-> 本页沿用 Percona pg_tde 2.3.0 手册。Mimus 的配套构建、备份工具和跨大版本迁移见 [Mimus PG TDE](/zh/docs/tde/)。
+> [!NOTE] Percona pg_tde 2.3.0 上游参考手册
+> Mimus 的配套构建、备份工具和跨大版本迁移见 [Mimus PG TDE](/zh/docs/tde/)。
 
 pg_tde 文档按照生产 PostgreSQL 部署的实际路径组织：先理解加密模型，再安装扩展、配置密钥托管、验证加密表，最后处理 WAL、备份、恢复与升级。
 

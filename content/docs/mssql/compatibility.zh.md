@@ -9,9 +9,19 @@ weight: 40
 | 客户端或 API | 实测结果 | 迁移应用时要核对什么 |
 | --- | --- | --- |
 | FreeTDS 1.5.18 `tsql`，TDS 7.4 | 在匹配的 Rocky x86-64 构建上完成口令登录、选择逻辑库、建表、两行数据读写、调用过程和 TLS 1.2 连接。 | 用生产驱动验证实际返回集和绑定参数的类型。 |
-| Microsoft JDBC 8.2.2.jre8 `SQLServerBulkCopy` | 在采用同一 Babelfish 扩展树的前序 PG19 集成构建上，将两个整数写入加密表，PG 端读得 2 和 40。批量测试使用回环地址和 `databaseName=master;encrypt=false`。 | 在服务端核验行数和值，再用部署时的 JDBC 版本、TLS 参数和真实列类型复测。 |
+| Microsoft JDBC 8.2.2.jre8 `SQLServerBulkCopy` | 在早期连接试验所用的 PG19 集成构建上，将两个整数写入加密表，PG 端读得 2 和 40。批量测试使用回环地址和 `databaseName=master;encrypt=false`。 | 在服务端核验行数和值，再用部署时的 JDBC 版本、TLS 参数和真实列类型复测。 |
 | FreeTDS 1.3.17 `freebcp` | 在独立 PG19 移植版及上游 beta 上，工具报告已复制两行，服务器拒绝批量报文，实际零行。 | 在目标端对账。可改用已有实测的 JDBC 批量路径，或先验证应用的参数化插入。 |
 | `sqlcmd`、SSMS、.NET SqlClient、ODBC、Python 驱动 | 上游文档介绍了 SQL Server 客户端。本版 Mimus 尚无这些工具的完整应用或驱动套件结果。 | 按目标版本验证预编译 RPC、输出参数、结果集元数据、连接池复用与重置、取消和重连。 |
+
+## 应用与 ORM 验证 {#applications}
+
+r4 包含的 Babelfish 扩展修正在较早的 Debian 13 amd64 组件构建上与 SQL Server 17.0.5065.9（兼容级别 170）做过对照。147 个定向标量结果全部一致，覆盖 UTF-16 字节数、部分二进制和日期转换。EF Core SQL Server 8.0.11 配合 Microsoft.Data.SqlClient 5.1.6，以拥有业务 schema 的普通账号完成单行增删改查、乐观并发检查、分页、提交和回滚。
+
+| 业务场景 | 实测结果与迁移动作 |
+| --- | --- |
+| 一次 `SaveChanges()` 申请四个生成键 | 默认生成的 `MERGE … OUTPUT` 执行失败。设置 `MaxBatchSize(1)` 后，四个不同的生成键分别对应四条已提交记录。 |
+| 反向工程过滤唯一索引 | 驱动能读到唯一性，返回的过滤条件为空。迁移脚本应保留原来的索引谓词。 |
+| 部署预检 | 在 `NOEXEC`、`SHOWPLAN_XML`、`FMTONLY` 和 SqlClient `SchemaOnly` 下，预检中的写操作实际写入了数据库。包含写操作的预检脚本应在隔离库中运行。 |
 
 ## 存储过程与批次 {#procedures}
 

@@ -1,15 +1,12 @@
 ---
-title: pgEdge · Spock
-description: 配置 Spock 5.0.15 双向逻辑复制，理解冲突及恢复边界。
-weight: 40
-icon: fa-solid fa-arrows-rotate
-menus:
-  main:
-    identifier: docs-spock
-    parent: docs
-    weight: 40
-    params:
-      icon: fa-solid fa-arrows-rotate
+title: pgEdge
+linkTitle: pgEdge
+description: 配置 pgEdge Spock 5.0.15 多主双向逻辑复制，理解冲突裁决及恢复边界。
+weight: 60
+icon: fa-solid fa-network-wired
+cascade:
+  theme_color: '#4c4ca6'
+  theme_color_dark: '#a5a5f3'
 ---
 
 Spock 5.0.15 在可写的 PostgreSQL 数据库间复制指定表。一端可以本地提交，并异步收到另一端的变更。把表加入复制集前，需要先确定行标识、并发写入的裁决规则以及各节点的恢复方式。
@@ -18,7 +15,7 @@ Spock 5.0.15 在可写的 PostgreSQL 数据库间复制指定表。一端可以�
 2. [配置冲突策略并监控应用进度](/zh/docs/spock/operations/)，分别核对两个方向。
 3. [准备备库、定点恢复与回退](/zh/docs/spock/recovery/)。部分冲突裁决会生成旧内核无法重放的 WAL。
 
-本版集成的双向复制组件为 Spock。Mimus 的双节点实测包括加密表及 MySQL、TDS 客户端访问。部署自动化、路由和其他 pgEdge 产品需另行评估。[200 / 201 内核改动](/zh/docs/patches/spock/) · [Spock 上游](https://github.com/pgEdge/spock)
+本版集成的双向复制组件为 Spock。Mimus 的双节点实测包括加密表及 MySQL、TDS 客户端访问。部署自动化、路由和其他 pgEdge 产品需另行评估。[200 / 201 内核改动](/zh/docs/reference/patches/spock/) · [Spock 上游](https://github.com/pgEdge/spock)
 
 ## pgEdge 扩展手册 {#upstream}
 

@@ -13,7 +13,7 @@ weight: 50
 
 ## Choose the instance boundary {#coexistence}
 
-Run TDS alongside native PostgreSQL. Give MySQL a separate instance and data directory, including when the two applications use different logical databases. Each instance shares preloads, roles and startup requirements across its databases. [Connection architecture](/docs/intro/architecture/#connections)
+Run TDS alongside native PostgreSQL. Give MySQL a separate instance and data directory, including when the two applications use different logical databases. Each instance shares preloads, roles and startup requirements across its databases. [Connection architecture](/docs/concepts/architecture/#connections)
 
 An earlier two-node research run loaded both dialects, TDE and Spock on Rocky x86-64. FreeTDS and PyMySQL exchanged rows in a predefined encrypted table. Use that result as evidence for the tested storage and replication path. Choose each deployment's listener independently. [Database mapping](/docs/mssql/mapping/) · [Spock replication](/docs/spock/)
 

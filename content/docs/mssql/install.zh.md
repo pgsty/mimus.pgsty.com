@@ -87,22 +87,24 @@ WHERE extname LIKE 'babelfishpg_%' OR extname = 'uuid-ossp' ORDER BY extname;
 
 ## 从配对源码构建 {#build}
 
-此处的两个树校验用于复现早期连接示例。构建本手册的 TDS 加密专题时，请使用包含内核、Babelfish 和 pg_tde 增量的配套源码。[四项候选的构建标识](/zh/docs/patches/mssql/#tde-increments)
+使用 r4 内核和配套的 Babelfish 扩展源码。从 Babelfish 提交 `99c35f5ebb80` 开始时，在新的检出目录中用 `git apply --index` 依次应用 r4 的七份扩展补丁（`001`、`004`、`010`、`011`、`012`、`013`、`014`）。以下命令核对暂存区中的源码树，也适用于已提交的同一源码树。r4 内核本身已包含 400、401 两层。[配套源码](/zh/docs/reference/patches/base/#components)
 
-如果服务器和扩展已装好，可从[启动空实例](#cluster)开始。否则，以构建用户在 Linux shell 中执行以下命令，使用可写、干净的配对 Git 检出目录和新的安装前缀。把三处路径替换为实际目录。先准备上述开发依赖、GNU make、C/C++17 工具链、Bison、Flex，并将 ANTLR runtime 安装在 /usr/local。两项源码树检查成功时没有输出。完成后，安装前缀中应有服务器、PGXS 和扩展文件。确保服务器操作系统账号可以访问该前缀及运行库。
+如果服务器和扩展已装好，可从[启动空实例](#cluster)开始。否则，以构建用户在 Linux shell 中执行以下命令，使用已准备好的可写源码目录和全新的安装前缀。把三处路径替换为实际目录。先准备上述开发依赖、GNU make、C/C++17 工具链、Bison、Flex，并将 ANTLR runtime 安装在 /usr/local。两项源码树检查成功时没有输出。完成后，安装前缀中应有服务器、PGXS 和扩展文件。确保服务器操作系统账号可以访问该前缀及运行库。
 
 ```sh
 set -eu
 export PG_SRC=/path/to/mimus BBF_SRC=/path/to/babelfish_extensions
 prefix=/path/to/empty/install
-test "$(git -C "$PG_SRC" rev-parse 'HEAD^{tree}')" = 98c4dca860f0db13905de73d79d73cd31d88848c
-test "$(git -C "$BBF_SRC" rev-parse 'HEAD^{tree}')" = 7ae1f519a130a95848fab32866ab612f7ee6b7f8
+git -C "$PG_SRC" diff --quiet
+test "$(git -C "$PG_SRC" write-tree)" = 07fbb73680de442e5ed2f7e1b120de21914807b0
+git -C "$BBF_SRC" diff --quiet
+test "$(git -C "$BBF_SRC" write-tree)" = 891436a7f948d750956839fb5c12b77e82c0bfd1
 
 (cd "$PG_SRC" && ./configure --prefix="$prefix" --with-icu --with-ssl=openssl \
     --with-libxml --with-uuid=e2fs && make -j4 && make install)
 make -C "$PG_SRC/contrib/uuid-ossp" install
 
-export PG_CONFIG="$prefix/bin/pg_config" cmake=cmake
+export PG_CONFIG="$prefix/bin/pg_config" USE_PGXS=1 cmake=cmake
 export PATH="$prefix/bin:$PATH"
 export CPLUS_INCLUDE_PATH="/usr/local/include/antlr4-runtime${CPLUS_INCLUDE_PATH:+:$CPLUS_INCLUDE_PATH}"
 tsql_src="$BBF_SRC/contrib/babelfishpg_tsql"

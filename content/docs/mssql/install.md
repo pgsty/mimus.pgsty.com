@@ -87,22 +87,24 @@ WHERE extname LIKE 'babelfishpg_%' OR extname = 'uuid-ossp' ORDER BY extname;
 
 ## Build from paired source checkouts {#build}
 
-The two tree checks here reproduce the earlier connection example. For the TDS encryption guides, use the paired sources with the kernel, Babelfish and pg_tde increments. [Identify the four-change candidate](/docs/patches/mssql/#tde-increments)
+Use a fresh copy of the r4 kernel and the paired Babelfish sources. If starting from Babelfish commit `99c35f5ebb80`, apply the seven r4 extension patches to that checkout with `git apply --index` in manifest order (`001`, `004`, `010`, `011`, `012`, `013`, `014`). The checks below accept the prepared index or a committed copy of the same tree. The kernel already includes layers 400 and 401. [Component sources](/docs/reference/patches/base/#components)
 
-If the server and modules are already installed, start at [the empty instance](#cluster). Otherwise run this in a build-user shell with writable, clean checkouts of the indicated trees and a fresh install prefix. Replace all three paths. Install the development dependencies above plus GNU make, a C/C++17 toolchain, Bison, Flex and the ANTLR runtime under /usr/local first. The tree checks exit silently on a match. At the end, the prefix contains the server, PGXS and extension files. Make that prefix and the runtime libraries accessible to the server OS account.
+If the server and modules are already installed, start at [the empty instance](#cluster). Otherwise run this in a build-user shell with writable copies of the prepared trees and a fresh install prefix. Replace all three paths. Install the development dependencies above plus GNU make, a C/C++17 toolchain, Bison, Flex and the ANTLR runtime under /usr/local first. The tree checks exit silently on a match. At the end, the prefix contains the server, PGXS and extension files. Make that prefix and the runtime libraries accessible to the server OS account.
 
 ```sh
 set -eu
 export PG_SRC=/path/to/mimus BBF_SRC=/path/to/babelfish_extensions
 prefix=/path/to/empty/install
-test "$(git -C "$PG_SRC" rev-parse 'HEAD^{tree}')" = 98c4dca860f0db13905de73d79d73cd31d88848c
-test "$(git -C "$BBF_SRC" rev-parse 'HEAD^{tree}')" = 7ae1f519a130a95848fab32866ab612f7ee6b7f8
+git -C "$PG_SRC" diff --quiet
+test "$(git -C "$PG_SRC" write-tree)" = 07fbb73680de442e5ed2f7e1b120de21914807b0
+git -C "$BBF_SRC" diff --quiet
+test "$(git -C "$BBF_SRC" write-tree)" = 891436a7f948d750956839fb5c12b77e82c0bfd1
 
 (cd "$PG_SRC" && ./configure --prefix="$prefix" --with-icu --with-ssl=openssl \
     --with-libxml --with-uuid=e2fs && make -j4 && make install)
 make -C "$PG_SRC/contrib/uuid-ossp" install
 
-export PG_CONFIG="$prefix/bin/pg_config" cmake=cmake
+export PG_CONFIG="$prefix/bin/pg_config" USE_PGXS=1 cmake=cmake
 export PATH="$prefix/bin:$PATH"
 export CPLUS_INCLUDE_PATH="/usr/local/include/antlr4-runtime${CPLUS_INCLUDE_PATH:+:$CPLUS_INCLUDE_PATH}"
 tsql_src="$BBF_SRC/contrib/babelfishpg_tsql"

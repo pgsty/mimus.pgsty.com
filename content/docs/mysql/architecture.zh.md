@@ -7,7 +7,7 @@ aliases: ["/docs/mysql/design/"]
 
 ## 从 TCP 连接到数据表 {#flow}
 
-300 补丁引入 OpenHalo 服务端钩子。预加载扩展在启动时注册 TCP 监听。建立连接时，PostgreSQL 后端进行 MySQL 握手，选择 `mysql.database` 对应的原生数据库并认证 PostgreSQL 角色。在接收业务 SQL 前，后端会确认该库中已安装扩展。客户端发送的数据库名在此库内选择 schema。[300/301 内核补丁](/zh/docs/patches/mysql/)
+300 补丁引入 OpenHalo 服务端钩子。预加载扩展在启动时注册 TCP 监听。建立连接时，PostgreSQL 后端进行 MySQL 握手，选择 `mysql.database` 对应的原生数据库并认证 PostgreSQL 角色。在接收业务 SQL 前，后端会确认该库中已安装扩展。客户端发送的数据库名在此库内选择 schema。[300/301 内核补丁](/zh/docs/reference/patches/mysql/)
 
 ## 解析与执行 {#translation}
 

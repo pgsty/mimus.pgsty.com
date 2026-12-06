@@ -15,7 +15,7 @@ weight: 200
 upstream_source: percona-20261121
 ---
 
-> The packages and support matrix below belong to Percona PostgreSQL. Build pg_tde against the matching Mimus installation before enabling it. [Mimus procedure](/docs/patches/base/#components)
+> The packages and support matrix below belong to Percona PostgreSQL. Build pg_tde against the matching Mimus installation before enabling it. [Mimus procedure](/docs/reference/patches/base/#components)
 
 You can select from multiple easy-to-follow installation options to install `pg_tde`, however **we strongly recommend using a Package Manager** for a convenient and quick installation.
 

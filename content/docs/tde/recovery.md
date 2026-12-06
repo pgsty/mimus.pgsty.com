@@ -6,7 +6,7 @@ weight: 30
 
 ## Choose the physical backup path {#backup}
 
-Use the binaries paired with the source revision. Set `PGHOST`, `PGPORT` and `PGUSER` for a replication-authorized connection. Choose a new `BACKUP` path on protected storage. Use data checksums on the source, keep the default online page verification enabled and suspend key rotation until the backup finishes. These examples assume the default tablespace layout. With encrypted WAL, r4 excludes cascading physical replication and a restarted standby receiving WAL again from the start of a segment (RISK-36).
+Use the binaries paired with the source revision. Set `PGHOST`, `PGPORT` and `PGUSER` for a replication-authorized connection. Choose a new `BACKUP` path on protected storage. Use data checksums on the source, keep the default online page verification enabled and suspend key rotation until the backup finishes. These examples assume the default tablespace layout. With encrypted WAL, r4 excludes cascading physical replication and a restarted standby receiving WAL again from the start of a segment.
 
 **Only relations encrypted, WAL always plaintext.** With no server WAL key history, the paired ordinary client can stream a plain-format backup:
 

@@ -4,7 +4,7 @@ description: "让同一 TDS 连接读写密表并使用三类临时对象，识�
 weight: 44
 ---
 
-**运行登录使用 `heap`、关闭强制加密，就能在同一条 TDS 连接上读写已加密的持久表，并照常使用表变量、`#` 临时表和 `SELECT INTO #`。** Mimus 19.0.1 的四项候选接受这三类临时对象明文落盘。把密表中的一行复制到临时表，临时副本就可能以明文写入文件。[加密持久表的部署方法](/zh/docs/mssql/encrypted-tables/)
+**运行登录使用 `heap`、关闭强制加密，就能在同一条 TDS 连接上读写已加密的持久表，并照常使用表变量、`#` 临时表和 `SELECT INTO #`。** r4 中这三类 T-SQL 临时对象使用普通 PostgreSQL 堆存储。把密表中的一行复制到临时表，临时副本就可能以明文写入文件。[加密持久表的部署方法](/zh/docs/mssql/encrypted-tables/)
 
 ## 为运行登录选择配置 {#settings}
 
@@ -49,7 +49,7 @@ SELECT SUM(id) FROM @t;
 | 局部临时表 | `CREATE TABLE #t(id int); INSERT INTO #t VALUES (7);` | 7，第二次插入已撤销。 |
 | 临时 `SELECT INTO` | `SELECT CAST(7 AS int) AS id INTO #s;` | 7，第二次插入已撤销。 |
 
-四项候选的发行版和断言版均通过上述用例。约束错误由 `TRY/CATCH` 捕获后，同一连接还能执行下一条语句。存储过程返回时，仍打开的游标可以继续读旧 `#` 表。调用方随后建立的同名表有自己的数据。[作用域修复](/zh/docs/patches/mssql/#tde-increments)
+四项候选的发行版和断言版均通过上述用例。约束错误由 `TRY/CATCH` 捕获后，同一连接还能执行下一条语句。存储过程返回时，仍打开的游标可以继续读旧 `#` 表。调用方随后建立的同名表有自己的数据。[作用域修复](/zh/docs/reference/patches/mssql/#tde-increments)
 
 ## 临时数据写到哪里 {#disk}
 

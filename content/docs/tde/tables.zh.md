@@ -40,4 +40,4 @@ SHOW mimus_required_features;
 
 系统目录、统计信息、对象名以及查询溢写的临时文件仍可读。普通堆表保持明文。逻辑导出会产生可读数据，导出介质与传输路径需要单独保护。WAL 有独立的加密开关。[密钥和 WAL 配置](/zh/docs/tde/keys/)
 
-整理加密表使用 PostgreSQL 19 原生的 `REPACK`，操作后核验表、索引及 TOAST 的加密状态。外部扩展 pg_repack 不在支持范围内。[存储兼容性](/zh/docs/intro/scope/#storage)
+整理加密表使用 PostgreSQL 19 原生的 `REPACK`，操作后核验表、索引及 TOAST 的加密状态。外部扩展 pg_repack 不在支持范围内。[存储兼容性](/zh/docs/guides/extensions/#storage)

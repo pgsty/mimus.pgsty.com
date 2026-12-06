@@ -1,9 +1,11 @@
 ---
 title: "MySQL"
 description: "用 MySQL 客户端连接 Mimus 19.0.1，通过 PostgreSQL 读回同一张表。"
-weight: 50
+weight: 70
 icon: "fa-solid fa-fish"
-menus: {"main":{"identifier":"docs-mysql","parent":"docs","weight":50,"params":{"icon":"fa-solid fa-fish"}}}
+cascade:
+  theme_color: '#00627a'
+  theme_color_dark: '#57b8cf'
 ---
 
 MySQL 客户端可以在 TCP 3306 端口建表，PostgreSQL 客户端可以在 5432 端口读到这张表。Mimus 19.0.1 使用 PostgreSQL 19.0、源自 OpenHalo 的内核钩子和独立的 `pg_mysql` 1.0 扩展。两种连接共享表和角色，均能读到其他会话已提交的数据，各自使用自己的线缆协议和 SQL 方言。
@@ -22,6 +24,6 @@ MySQL 客户端可以在 TCP 3306 端口建表，PostgreSQL 客户端可以在 5
 
 ## 工作原理 {#source}
 
-协议与语法来自 OpenHalo。Mimus 将 300/301 内核补丁与独立构建的扩展配套使用。[MySQL 内核补丁](/zh/docs/patches/mysql/) · [源码版本与署名](/zh/docs/mysql/architecture/)
+协议与语法来自 OpenHalo。Mimus 将 300/301 内核补丁与独立构建的扩展配套使用。[MySQL 内核补丁](/zh/docs/reference/patches/mysql/) · [源码版本与署名](/zh/docs/mysql/architecture/)
 
-业务还需要 SQL Server 协议时，请使用另一实例。更多方言语法可查阅 PG.CENTER 的 OpenHalo 手册。[实例配置](/zh/docs/intro/architecture/#connections) · [OpenHalo 参考手册](https://doc.pg.center/zh/openhalo/)
+业务还需要 SQL Server 协议时，请使用另一实例。更多方言语法可查阅 PG.CENTER 的 OpenHalo 手册。[实例配置](/zh/docs/concepts/architecture/#connections) · [OpenHalo 参考手册](https://doc.pg.center/zh/openhalo/)

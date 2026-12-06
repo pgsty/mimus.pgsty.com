@@ -1,12 +1,10 @@
 ---
-draft: true
 title: Redis
 description: "通过 pgredis 网关提供 Redis 命令，数据保存在 PostgreSQL 表中。"
-weight: 60
+weight: 100
 icon: fa-solid fa-bolt
 sidebar_root_for: self
 cascade:
-  draft: true
   theme_color: '#b42318'
   theme_color_dark: '#f28b82'
 ---
@@ -55,4 +53,4 @@ Lua 脚本、Functions、Cluster、Sentinel、Redis 复制、AOF/RDB 文件、`m
 
 pgredis 由 PGSTY 与 pgredis 贡献者开发。Redis 是 Redis Ltd. 的商标；Mimus 与 Redis Ltd. 无关联。
 
-本栏目的页面改编自 pgredis 配套文档，© PGSTY 与 pgredis 贡献者，CC BY 4.0；见[许可与署名](/about/license/#adapted)。
+本栏目的页面改编自 pgredis 配套文档，© PGSTY 与 pgredis 贡献者，CC BY 4.0；见[许可与署名](/zh/license/#adapted)。

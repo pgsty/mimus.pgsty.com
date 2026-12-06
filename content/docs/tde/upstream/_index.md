@@ -1,11 +1,16 @@
 ---
 upstream_link: https://github.com/percona/pg_tde/tree/5dd7a9e4e3599d88546f5de67ff0f4ef3fe51a9a
 title: Percona pg_tde 2.3.0 upstream manuals
+linkTitle: Percona pg_tde 2.3.0
 description: The complete pg_tde documentation, organized from first principles through installation, operations,
   and reference.
 type: docs
+sidebar_root_for: self
+sidebar_root_link_self: true
 cascade:
   type: docs
+  theme_color: '#115e4b'
+  theme_color_dark: '#5cd6b8'
   upstream_name: percona/pg_tde documentation
   upstream_copyright: Copyright © 2024–2025 Percona LLC and/or its affiliates
   upstream_license: LicenseRef-pg-tde
@@ -18,7 +23,8 @@ weight: 40
 icon: fa-solid fa-shield-halved
 ---
 
-> This is the Percona pg_tde 2.3.0 manual. For the paired build, backup tools and major upgrades, see [PG TDE on Mimus](/docs/tde/).
+> [!NOTE] Upstream Percona pg_tde 2.3.0 reference
+> For the paired Mimus build, backup verification tools and major upgrades, see [PG TDE on Mimus](/docs/tde/).
 
 The pg_tde documentation follows the path a production PostgreSQL deployment takes: understand the encryption model, install the extension, configure key custody, validate encrypted tables, then operate WAL, backups, recovery, and upgrades.
 

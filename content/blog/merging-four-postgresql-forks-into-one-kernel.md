@@ -10,7 +10,7 @@ Several PostgreSQL forks add major server capabilities: Percona Server for Postg
 
 On 2026-11-07, we tested a direct question on PostgreSQL 18.6 (`REL_18_6`, commit `724edf9b`, EL9 aarch64, `--enable-debug --enable-cassert`): can one PG 18.6 kernel carry all of these patches at once, behave like stock PostgreSQL when nothing is preloaded, and load any combination of extensions on demand?
 
-The experiment gave a sharp answer: **getting four of the five forks to compile and run together in one instance was straightforward; keeping binary compatibility (ABI) with the PostgreSQL extension ecosystem was not.** That distinction between "it runs" and "it preserves the ABI" is why Mimus ships in two tiers ([Unified base research](/docs/kernel/unified-base/), [ABI compatibility](/docs/kernel/abi/)).
+The experiment gave a sharp answer: **getting four of the five forks to compile and run together in one instance was straightforward; keeping binary compatibility (ABI) with the PostgreSQL extension ecosystem was not.** That distinction between "it runs" and "it preserves the ABI" is why Mimus ships in two tiers ([Unified base research](/docs/kernel/unified-base/), [ABI compatibility](/docs/guides/extensions/#abi)).
 
 ## Which forks fit into a shared kernel, and why IvorySQL does not {#five-forks}
 
@@ -77,7 +77,7 @@ With those fixes applied on 2026-11-07 (EL9 aarch64, `--enable-debug --enable-ca
 
 Building the server and four extensions from source proves source coexistence, not binary compatibility with existing packages.
 
-On 2026-11-07, we ran libabigail's `abidiff` against stock PG 18.6 / 18.4 builds with identical `configure` flags, and tested precompiled PGDG and Pigsty PG 18 packages in each variant ([ABI compatibility](/docs/kernel/abi/), [Extension matrix](/docs/kernel/extensions/)):
+On 2026-11-07, we ran libabigail's `abidiff` against stock PG 18.6 / 18.4 builds with identical `configure` flags, and tested precompiled PGDG and Pigsty PG 18 packages in each variant ([ABI compatibility](/docs/guides/extensions/#abi), [Extension matrix](/docs/guides/extensions/)):
 
 | Kernel variant | `abidiff` structs | `abidiff` signatures | `NodeTag` | Stock PGDG / Pigsty PG 18 packages | Source rebuild against headers |
 | --- | --- | --- | --- | --- | --- |
@@ -102,9 +102,9 @@ Our ABI study defined two coexistence targets:
 
 Rewriting OrioleDB's 23 struct and 11 signature changes to follow the add-only rule was roughly estimated at **2–4 person-weeks for Level B** and **2–3 person-months for Level A** (rough estimates for an engineer familiar with OrioleDB internals, not commitments, and not yet prototyped; see [OrioleDB](/docs/kernel/orioledb/)). Carrying that rewrite would create a permanent fork unless upstream OrioleDB merged it.
 
-Release cadence reinforces the split. After PG 18.6 shipped on 2026-08-11, Percona rebased in **+1 day** (`2026-08-12`), OrioleDB and IvorySQL in **+22 days** (`2026-09-02`), and Babelfish in **+48 days** (`2026-09-28`). On PG `19rc1`, the protocol hook and Percona patches are already rebased, while Babelfish, OrioleDB and IvorySQL have no PG 19 branch yet ([PostgreSQL 19](/docs/kernel/pg19/)).
+Release cadence reinforces the split. After PG 18.6 shipped on 2026-08-11, Percona rebased in **+1 day** (`2026-08-12`), OrioleDB and IvorySQL in **+22 days** (`2026-09-02`), and Babelfish in **+48 days** (`2026-09-28`). On PG `19rc1`, the protocol hook and Percona patches are already rebased, while Babelfish, OrioleDB and IvorySQL have no PG 19 branch yet ([PostgreSQL 19](/docs/reference/patches/base/)).
 
-Mimus therefore splits its kernel [roadmap](/docs/intro/roadmap/) along the ABI boundary:
+Mimus therefore splits its kernel [roadmap](/docs/reference/verification/) along the ABI boundary:
 
 - **Mimus 1 (Level A, binary compatible)**: PG 18.x + the 12-file protocol hook + Percona storage patches (with add-only wrappers). It runs MySQL (`aux_mysql`), `pg_tde`, and the Redis, etcd and S3 gateways, loads stock PGDG / Pigsty packages unchanged, and ships with upstream PostgreSQL (~1–2 person-days per minor release).
 - **Mimus 2 (adds SQL Server, independent ABI)**: adds Babelfish (using Babelfish's protocol API + the 2-file MySQL delta) and rebuilds its extension matrix against Mimus 2 headers (~3–5 person-days per minor release after Babelfish rebases).

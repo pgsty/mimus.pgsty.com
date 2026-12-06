@@ -23,7 +23,7 @@ openHalo 1.0 为了让 PostgreSQL 14 支持 MySQL 线协议与 SQL 方言，直�
 | 历史残留 | 由商业版 Halo 裁剪而来，残留未使用的 Oracle 兼容字段（`proaccess`）、回移的 `MERGE` 与 TDS 标签 | 与 PostgreSQL 15–18 原生特性叠加时增加额外的清理负担 |
 {.wide}
 
-从 PostgreSQL 14 到 18，上游合入了原生 `MERGE`，将 `Value` 节点替换为 `A_Const` 联合体，`returningList` 改为 `ReturningClause`，`GrantRoleStmt` 与 `PartitionStrategy` 结构调整，`varatt.h` 独立拆分，数十个 analyzer 与 executor 函数签名变化。若将散落在 320 个内核文件里的改动逐一变基，不仅每个大版本都要重来一遍，产出的内核依然无法直接加载 PGDG 扩展包。详见[从 openHalo 1.0 演进](/docs/mysql/design/from-openhalo-1/)。
+从 PostgreSQL 14 到 18，上游合入了原生 `MERGE`，将 `Value` 节点替换为 `A_Const` 联合体，`returningList` 改为 `ReturningClause`，`GrantRoleStmt` 与 `PartitionStrategy` 结构调整，`varatt.h` 独立拆分，数十个 analyzer 与 executor 函数签名变化。若将散落在 320 个内核文件里的改动逐一变基，不仅每个大版本都要重来一遍，产出的内核依然无法直接加载 PGDG 扩展包。详见[从 openHalo 1.0 演进](/docs/mysql/architecture/#openhalo-1)。
 
 ## 12 个文件的协议钩子与 aux_mysql 扩展 {#hook-and-extension}
 
@@ -48,7 +48,7 @@ aux_mysql (contrib/aux_mysql)
 
 ### 内核协议钩子 {#protocol-hook}
 
-[协议钩子补丁](/docs/kernel/protocol-hook/)（`pg18-protocol-hooks.patch`，PostgreSQL 18.6 上的提交 `c4b3cbe`）仅修改 12 个文件（`+357/−18` 行，含新增 `protocol_extension.c` 与 `protocol_extension.h` 的 181 行），只在后端进程与客户端通信的边界上挂载回调：
+[协议钩子补丁](/docs/reference/patches/mysql/)（`pg18-protocol-hooks.patch`，PostgreSQL 18.6 上的提交 `c4b3cbe`）仅修改 12 个文件（`+357/−18` 行，含新增 `protocol_extension.c` 与 `protocol_extension.h` 的 181 行），只在后端进程与客户端通信的边界上挂载回调：
 
 - **监听注册（`postmaster.c`、`protocol_extension.c`）**：扩展在 `_PG_init` 中通过 `RegisterProtocolExtension()` 与 `ListenServerPortForProtocol()` 绑定 3306 端口，并将 `ClientSocket.protocol_id` 传给子进程。
 - **握手与认证（`backend_startup.c`、`postinit.c`）**：`start` 执行外部协议握手并设置 `MyBackendType = B_BACKEND`；`authenticate` 在共享系统表可读后替代 `ClientAuthentication()`。
@@ -78,9 +78,9 @@ aux_mysql (contrib/aux_mysql)
 | openHalo 1.0（PG 14） | 约 320 个文件修改 + 约 11 万行新增 | 修改 `DestReceiver`、`pg_proc`、`N_ACL_RIGHTS` | — | 与官方 PG 14 扩展二进制不兼容 |
 {.wide}
 
-协议钩子不改任何解析节点、系统表或导出函数签名，仅在 `src/include/libpq/libpq-be.h` 的 `ClientSocket` 末尾追加 `int protocol_id`（`sizeof(ClientSocket)` 由 144 变为 152 字节），该结构体只在 `postmaster.c`、`launch_backend.c` 与 `backend_startup.c` 间传递。PGDG 与 Pigsty 现成的 PostgreSQL 18 扩展包——PostGIS 3.6、`pgvector` 0.8、Citus 14.3、TimescaleDB 2.31、`pg_cron`、`orafce`、VectorChord、`vchord_bm25`、`pg_search`、`pg_graphql` 与 `pgs3`——原样加载并通过冒烟测试（见 [ABI 兼容性](/docs/kernel/abi/)与[扩展兼容矩阵](/docs/kernel/extensions/)）。
+协议钩子不改任何解析节点、系统表或导出函数签名，仅在 `src/include/libpq/libpq-be.h` 的 `ClientSocket` 末尾追加 `int protocol_id`（`sizeof(ClientSocket)` 由 144 变为 152 字节），该结构体只在 `postmaster.c`、`launch_backend.c` 与 `backend_startup.c` 间传递。PGDG 与 Pigsty 现成的 PostgreSQL 18 扩展包——PostGIS 3.6、`pgvector` 0.8、Citus 14.3、TimescaleDB 2.31、`pg_cron`、`orafce`、VectorChord、`vchord_bm25`、`pg_search`、`pg_graphql` 与 `pgs3`——原样加载并通过冒烟测试（见 [ABI 兼容性](/docs/guides/extensions/#abi)与[扩展兼容矩阵](/docs/guides/extensions/)）。
 
-2026-11-07 同一天，这套钩子与扩展还在另外五棵源码树上完成了验证（EL9 aarch64，`--enable-debug --enable-cassert`；见[在其他内核上运行](/docs/mysql/design/other-kernels/)与 [PostgreSQL 19](/docs/kernel/pg19/)）：
+2026-11-07 同一天，这套钩子与扩展还在另外五棵源码树上完成了验证（EL9 aarch64，`--enable-debug --enable-cassert`；见[在其他内核上运行](/docs/mysql/architecture/#matrix)与 [PostgreSQL 19](/docs/reference/patches/base/)）：
 
 - **OrioleDB（基于 PG 18.6 的 `patches18_4`）与 Percona Server for PostgreSQL 18.4.2**：补丁 **0 冲突**打上。在将 `ENGINE=OrioleDB` 映射为 `orioledb`、`ENCRYPTION='Y'` 映射为 `pg_tde` 的 `tde_heap` 时，发现并修复了一处跨扩展安全隐患：`pg_tde` 在 `ddl_command_start` 事件触发器里决定新文件是否加密，而 `aux_mysql` 原先用 `PROCESS_UTILITY_SUBCOMMAND` 执行拆解后的 `ALTER TABLE` 子命令，绕过了事件触发器，导致 `ALTER TABLE ... ENCRYPTION='Y'` 写出明文数据文件。改为 `PROCESS_UTILITY_QUERY` 后经磁盘扫描确认无明文。
 - **IvorySQL 5.6（PG 18.6）**：仅 **2 处上下文冲突**。处理掉重复 `sys` schema、保留既有 `varchar → bigint` cast 并合并 `shared_preload_libraries` 后，单实例可同时服务 1521（Oracle）、3317（MySQL）与 5443（PostgreSQL）三个端口。

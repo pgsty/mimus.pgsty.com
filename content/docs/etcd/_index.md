@@ -1,12 +1,10 @@
 ---
-draft: true
 title: etcd
 description: "etcd v3 gRPC through the pgetcd gateway, with revisions and leases in tables."
-weight: 70
+weight: 110
 icon: fa-solid fa-circle-nodes
 sidebar_root_for: self
 cascade:
-  draft: true
   theme_color: '#4c4ca6'
   theme_color_dark: '#a9a9f2'
 ---
@@ -53,4 +51,4 @@ pgetcd is developed by PGSTY and pgetcd contributors. etcd is a project of the C
 Mimus is not affiliated with the etcd project.
 
 Pages in this section adapt the pgetcd companion documentation, © PGSTY and pgetcd contributors, CC BY 4.0;
-see [Licence and attribution](/about/license/#adapted).
+see [Licence and attribution](/license/#adapted).

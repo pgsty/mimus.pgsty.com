@@ -6,12 +6,18 @@ weight: 30
 
 本页示例使用普通 MySQL 连接，在临时 schema 中执行。原生 PostgreSQL 连接可以读到同一组行；解析规则、事务边界与驱动返回类型取决于所用入口。
 
+## r4 的应用验收 {#candidate}
+
+Debian 13 amd64 候选版在 5.7 配置下通过 181/181 项应用检查，在 8.0 配置下通过 204/204 项，对照库为 Oracle MySQL 5.7.44 和 8.0.46。两组还各通过 56 项事务检查和 85 项全局只读检查。本次修订暂缓了基于 PostGIS 的 MySQL 空间类型适配。
+
+核对旧库时，可以检查两个值。r4 的 `MICROSECOND('13:14:15.123456')` 返回 `123456`，`WEEK('2024-02-29', 0)` 返回 `8`。若旧库的存储生成列使用了周数计算，应逻辑恢复到全新的 r4 数据库，再比对重新计算的值。[迁移与核对数据](/zh/docs/mysql/operations/)
+
 ## 两个入口的 SQL 语义 {#dialect}
 
 | 操作 | 19.0.1 的 MySQL 行为 | 迁移影响 |
 |---|---|---|
 | 建表与改列 | 支持反引号、内联 `KEY`、`AUTO_INCREMENT`、`MODIFY`、`CHANGE`。自增列由 PostgreSQL identity 序列实现。 | 导入显式键值后核对下一个生成值。变更默认值或生成表达式后实际写入一行。 |
-| 查询与联表更新 | 支持反引号、`LIMIT offset,count`、单目标 `UPDATE … JOIN` 及部分 `DELETE FROM target USING …` 形式。 | 多目标写入及 `DELETE target FROM … JOIN` 需拆成单目标操作，按业务事务边界比对受影响行。 |
+| 查询与联表更新 | 支持反引号、`LIMIT offset,count`、单目标 `UPDATE … JOIN` 和单目标联表删除。`DELETE target FROM … JOIN` 支持内连接，也支持目标位于外连接可空侧。 | 目标位于外连接保留侧时返回错误 1235。迁移时改写这种情况及多目标写入，并核对受影响行数和提交后的数据。 |
 | 处理重复键 | `ON DUPLICATE KEY UPDATE` 检查唯一键。`REPLACE` 删除冲突行并插入新行，应用列默认值，也可能触发外键动作和触发器。 | 需要保留未指定的列或引用行时，用显式更新。普通 `UPDATE` 统计匹配行，含值未改变的行。 |
 | 使用布尔或整数条件 | `SELECT 1 WHERE 1` 返回 `1`，向 `INT` 列写入 `1=1` 得到 `1`。原生 `psql` 会拒绝整数条件（SQLSTATE 42804）。 | 跨方言查询使用 `WHERE flag <> 0`。原生整数与布尔互转需要显式转换。扩展另行定义的一些类型和转换在整个库中可见。 |
 | 查看或回放定义 | `SHOW CREATE TABLE`、`SHOW COLUMNS` 和 `SHOW INDEX` 提供 MySQL 侧定义。`information_schema`、`SHOW STATUS` 和系统变量仅覆盖部分接口。 | 在临时 schema 中重放 DDL，并从原生目录核对约束和物理存储。 |

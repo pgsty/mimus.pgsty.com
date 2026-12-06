@@ -1,12 +1,10 @@
 ---
-draft: true
 title: S3
 description: "通过 Silo 的 PostgreSQL 后端 pgsilo 提供 S3 对象存储与 SQL 接口。"
-weight: 80
+weight: 120
 icon: fa-solid fa-bucket
 sidebar_root_for: self
 cascade:
-  draft: true
   theme_color: '#a8480b'
   theme_color_dark: '#f0a46c'
 ---
@@ -62,4 +60,4 @@ pgsilo 由 PGSTY 与 Silo 贡献者开发；Silo 的通用文档见 [silo.pgsty.
 Silo 派生自 MinIO 项目，© 2015–2025 MinIO, Inc.。Silo 与 Mimus 均与 MinIO, Inc. 无关联，也未获其认可。
 `MINIO_*` 变量与 `/minio/` 路径只为兼容而保留。
 
-本栏目的页面改编自 pgsilo 配套文档，© PGSTY & SILO Contributors，CC BY 4.0；见[许可与署名](/about/license/#adapted)。
+本栏目的页面改编自 pgsilo 配套文档，© PGSTY & SILO Contributors，CC BY 4.0；见[许可与署名](/zh/license/#adapted)。

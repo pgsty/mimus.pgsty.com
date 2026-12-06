@@ -5,7 +5,7 @@ weight: 20
 icon: fa-solid fa-rocket
 ---
 
-Mimus does not ship a MongoDB endpoint yet (status: **Planned**). Because DocumentDB and FerretDB run on unmodified PostgreSQL 16–18 without kernel patches, you can deploy and test the stack today using [Pigsty](https://pigsty.io/docs/conf/mongo/)'s `mongo` configuration template (`conf/mongo.yml` in Pigsty v4.5.0; `conf/fork/mongo.yml` in development sources).
+This example uses the [Pigsty `mongo` template](https://pigsty.io/docs/conf/mongo/) and FerretDB from the earlier PG18 study. The configuration was `conf/mongo.yml` in Pigsty v4.5.0 and `conf/fork/mongo.yml` in its development sources at the time. [Single-node Mimus 19.0.1 results](/docs/concepts/architecture/#documentdb)
 
 ## Single-node deployment {#single-node}
 

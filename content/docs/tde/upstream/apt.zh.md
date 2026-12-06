@@ -15,7 +15,7 @@ weight: 210
 upstream_source: percona-20261121
 ---
 
-> 本页的软件包和支持矩阵适用于 Percona PostgreSQL。在 Mimus 上使用与内核配套构建的 pg_tde。[Mimus 操作说明](/zh/docs/patches/base/#components)
+> 本页的软件包和支持矩阵适用于 Percona PostgreSQL。在 Mimus 上使用与内核配套构建的 pg_tde。[Mimus 操作说明](/zh/docs/reference/patches/base/#components)
 
 本页介绍如何为 [Percona Distribution for PostgreSQL](https://docs.percona.com/postgresql/latest/index.html) 安装 `pg_tde`。
 

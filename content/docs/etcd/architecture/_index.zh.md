@@ -5,7 +5,7 @@ weight: 40
 icon: fa-solid fa-diagram-project
 ---
 
-pgetcd 在 PostgreSQL 之上实现 etcd v3 [服务型 API 协议](/docs/intro/architecture/#protocol-classes)网关。Go 进程负责 gRPC 与租户连接，C 扩展 `pg_etcd` 负责存储语义，所有持久状态都保存在 PostgreSQL 中。
+pgetcd 在 PostgreSQL 之上实现 etcd v3 [服务型 API 协议](/docs/concepts/architecture/#protocol-classes)网关。Go 进程负责 gRPC 与租户连接，C 扩展 `pg_etcd` 负责存储语义，所有持久状态都保存在 PostgreSQL 中。
 
 每个网关进程服务一个配置好的租户，连接固定的 PostgreSQL 主库。多节点高可用与主备自动切换属于 MVP 之后的 [HA 路线](/docs/etcd/design/ha-roadmap/)。当前验证边界见[项目状态](/docs/etcd/status/)。
 

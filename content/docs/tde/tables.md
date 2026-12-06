@@ -40,4 +40,4 @@ The encrypted table’s data, indexes and out-of-line TOAST values are covered. 
 
 System catalogs, statistics, object names and query spill files remain readable. A normal heap table stays plaintext. Logical exports return readable data, so protect their storage and transport separately. Enable WAL encryption separately if WAL must also be protected. [Key and WAL configuration](/docs/tde/keys/)
 
-To reorganize an encrypted table on Mimus, use native PostgreSQL 19 `REPACK` and verify the resulting table, index and TOAST storage. The external pg_repack extension is unsupported. [Storage compatibility](/docs/intro/scope/#storage)
+To reorganize an encrypted table on Mimus, use native PostgreSQL 19 `REPACK` and verify the resulting table, index and TOAST storage. The external pg_repack extension is unsupported. [Storage compatibility](/docs/guides/extensions/#storage)

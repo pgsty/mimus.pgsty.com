@@ -1,12 +1,10 @@
 ---
-draft: true
 title: etcd
 description: "通过 pgetcd 网关提供 etcd v3 gRPC，修订号与租约都保存在表中。"
-weight: 70
+weight: 110
 icon: fa-solid fa-circle-nodes
 sidebar_root_for: self
 cascade:
-  draft: true
   theme_color: '#4c4ca6'
   theme_color_dark: '#a9a9f2'
 ---
@@ -45,4 +43,4 @@ cascade:
 
 pgetcd 由 PGSTY 与 pgetcd 贡献者开发。etcd 是云原生计算基金会（CNCF）的项目；Mimus 与 etcd 项目无关联。
 
-本栏目的页面改编自 pgetcd 配套文档，© PGSTY 与 pgetcd 贡献者，CC BY 4.0；见[许可与署名](/about/license/#adapted)。
+本栏目的页面改编自 pgetcd 配套文档，© PGSTY 与 pgetcd 贡献者，CC BY 4.0；见[许可与署名](/zh/license/#adapted)。

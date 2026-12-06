@@ -1,8 +1,9 @@
 ---
+version_shared: true
 title: "许可与署名"
 description: "本站文字使用条款、各组件的许可与历史改编材料署名。"
 type: "docs"
-footer_style: "slim"
+icon: "fa-solid fa-scale-balanced"
 ---
 
 ## 使用本站内容 {#site}

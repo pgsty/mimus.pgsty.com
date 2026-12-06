@@ -1,0 +1,254 @@
+sections:
+  - hero
+  - type: cards
+    key: protocols
+  - type: capabilities
+    key: engine
+  - type: cards
+    key: quadrants
+  - faq
+  - cta
+
+hero:
+  class: mimus-hero
+  title_lines:
+    - PGSTY MIMUS
+    - One PostgreSQL 19.x, Many Wire Protocols
+  # prettier-ignore
+  lead: MySQL, MSSQL, MongoDB, Redis, etcd and S3 together.<br>Built-in TDE, multi-master replication and extensions.
+  note: Mimus 19.0.1 · PostgreSQL 19.0 · 19.0.1-r4 verified
+  note_icon: fa-solid fa-circle-check
+  image:
+    light: images/hero-en-light.svg
+    dark: images/hero-en-dark.svg
+    alt: PGSTY MIMUS hub-and-spoke architecture with one PostgreSQL 19.x core surrounded by MySQL, MSSQL, MongoDB, Redis, etcd and S3 protocols plus PG TDE, pgEdge and extensions
+  media:
+    ratio: 1fr 1.04fr
+    max_width: 560px
+    hide_below: lg
+  actions:
+    - label: Quick Start
+      url: docs/tutorials/
+      icon: fa-solid fa-rocket
+      style: primary
+    - label: Documentation
+      url: docs/
+      icon: fa-solid fa-book-open
+      style: ghost
+    - label: 19.0.1 Notes
+      url: release/19.0.1/
+      style: ghost
+
+protocols:
+  class: mimus-protocols
+  eyebrow: Wire Protocols
+  title: Eight protocols, one shared dataset
+  desc: Session protocols enter through thin kernel hooks; high-concurrency services connect via stateless gateways.
+  columns: 4
+  link_label: Explore
+  items:
+    - title: PostgreSQL
+      meta: 5432 · Native
+      icon: fa-solid fa-database
+      desc: Native SQL, roles and catalogs shared across every wire protocol and backup tool.
+      url: docs/concepts/architecture/
+    - title: MySQL
+      meta: 3306 · OpenHalo
+      icon: fa-solid fa-fish
+      desc: Session wire hook with pg_mysql 1.0; each MySQL database maps to a PG schema.
+      url: docs/mysql/
+    - title: MSSQL
+      meta: 1433 · Babelfish
+      icon: fa-solid fa-server
+      desc: TDS wire protocol and T-SQL execution on PostgreSQL 19, including encrypted tables.
+      url: docs/mssql/
+    - title: MongoDB
+      meta: 27017 · DocumentDB
+      icon: fa-solid fa-leaf
+      desc: Single-node DocumentDB 1.2 storing BSON collections behind a standalone gateway.
+      url: docs/mongo/
+    - title: Redis
+      meta: 6379 · pgredis
+      icon: fa-solid fa-bolt
+      desc: Go RESP gateway plus pg_redis; Redis commands commit atomically with SQL rows.
+      url: docs/redis/
+    - title: etcd
+      meta: 2379 · pgetcd
+      icon: fa-solid fa-circle-nodes
+      desc: etcd v3 over gRPC with revisions, Watches and Leases persisted in PostgreSQL tables.
+      url: docs/etcd/
+    - title: S3
+      meta: 9000 · pgsilo
+      icon: fa-solid fa-bucket
+      desc: Silo S3, SigV4 and IAM front end storing object segments and metadata in PostgreSQL.
+      url: docs/s3/
+    - title: Kafka
+      meta: 9092 · Exploration
+      icon: fa-solid fa-bars-staggered
+      desc: Open architectural study on mapping partitioned event logs onto MVCC tables.
+      url: docs/kafka/
+
+engine:
+  class: mimus-capabilities
+  eyebrow: Core Engine
+  title: Encryption, multi-master and extensions built in
+  desc: Every protocol benefits from PostgreSQL 19 storage durability, security, replication and extension APIs.
+  items:
+    - ref: 01 / MULTI-PROTOCOL TABLES
+      title: Write on port 3306, query on 5432
+      url: docs/tutorials/shared-table/
+      motto: OpenHalo & Babelfish · Shared MVCC · Native psql
+      bullets:
+        - 'Map MySQL or T-SQL databases directly onto PostgreSQL schemas and roles'
+        - 'Inspect tables, indexes and query plans from native `psql` at any time'
+        - 'Isolate at most one session compatibility listener per instance for clean operations'
+      value: Keep existing application drivers without fragmenting your database estate.
+      visual:
+        type: code
+        aria_label: Insert rows via MySQL on port 3306 and query them from psql on port 5432
+        title: shared_table.sql
+        lang: sql
+        code: |
+          -- Connected via MySQL client on TCP 3306 (schema: app)
+          CREATE TABLE notes (
+              id   INT PRIMARY KEY AUTO_INCREMENT,
+              body VARCHAR(40) NOT NULL
+          );
+          INSERT INTO notes (body) VALUES ('written over 3306');
+
+          -- Read immediately via native psql on TCP 5432
+          SELECT id, body FROM app.notes ORDER BY id;
+          -- Returns: 1 | written over 3306
+    - ref: 02 / PG TDE · ENCRYPTED STORAGE
+      title: Transparent table and WAL encryption
+      url: docs/tde/
+      motto: Percona pg_tde 2.3 · Vault & KMIP · Startup guards
+      bullets:
+        - 'Encrypt heap relations, B-tree indexes, TOAST tables and optional cluster WAL'
+        - 'Enforce `mimus_required_features` before startup or WAL replay begins'
+        - 'Verify encrypted physical backups offline with TDE-aware page checks'
+      value: Protect data at rest while keeping SQL, MySQL and T-SQL queries transparent.
+      visual:
+        type: code
+        aria_label: Enable pg_tde and create an encrypted table using tde_heap
+        title: pg_tde.sql
+        lang: sql
+        code: |
+          CREATE EXTENSION pg_tde WITH SCHEMA public;
+
+          SELECT pg_tde_set_key_using_database_key_provider(
+              'prod_key', 'vault_provider');
+
+          CREATE TABLE public.ledger (
+              id      integer PRIMARY KEY,
+              balance bigint  NOT NULL
+          ) USING tde_heap;
+
+          SELECT pg_tde_is_encrypted('public.ledger'::regclass); -- t
+    - ref: 03 / PGEDGE & EXTENSIONS
+      title: Multi-master replication and ecosystem
+      url: docs/spock/
+      motto: Spock 5.0.15 · PostGIS · pgvector · pgrx 0.20.1
+      bullets:
+        - 'Replicate tables across writable PostgreSQL 19 nodes with `spock.delta_apply`'
+        - 'Compile C and Rust (`pgrx`) extensions such as `PostGIS` and `pgvector` natively'
+        - 'Reorganize encrypted relations safely with PostgreSQL 19 built-in `REPACK`'
+      value: Combine active-active availability with core PostgreSQL extensions.
+      visual:
+        type: components
+        aria_label: Core capabilities and extension ecosystem on Mimus
+        columns: 2
+        items:
+          - { icon: fa-solid fa-network-wired, title: pgEdge, detail: Spock 5.0.15 multi-master, url: docs/spock/ }
+          - { icon: fa-solid fa-lock, title: PG TDE, detail: Table & WAL encryption, url: docs/tde/ }
+          - { icon: fa-solid fa-earth-americas, title: PostGIS, detail: Geospatial types & indexes, url: docs/guides/extensions/ }
+          - { icon: fa-solid fa-vector-square, title: pgvector, detail: Vector & Rust pgrx SDK, url: docs/guides/extensions/ }
+          - { icon: fa-solid fa-compress, title: Native REPACK, detail: Online PG 19 compaction, url: docs/guides/extensions/#storage }
+          - { icon: fa-solid fa-shield-halved, title: Feature Lock, detail: Startup & replay guard, url: docs/concepts/boundaries/#feature-lock }
+
+quadrants:
+  class: mimus-quadrants
+  eyebrow: Documentation
+  title: Organized around four quadrants
+  desc: Jump straight to runnable labs, operational runbooks, architectural design or exact technical specs.
+  columns: 4
+  link_label: Browse
+  items:
+    - title: Tutorials
+      meta: Learning
+      icon: fa-solid fa-graduation-cap
+      desc: Build Mimus, share tables across protocols, encrypt data and run active-active labs.
+      url: docs/tutorials/
+    - title: How-to Guides
+      meta: Operations
+      icon: fa-solid fa-screwdriver-wrench
+      desc: Plan ports and auth, rehearse encrypted backups, build extensions and manage failover.
+      url: docs/guides/
+    - title: Concepts
+      meta: Architecture
+      icon: fa-solid fa-diagram-project
+      desc: Understand protocol hooks vs gateways, instance isolation and support boundaries.
+      url: docs/concepts/
+    - title: Reference
+      meta: Specifications
+      icon: fa-solid fa-table-list
+      desc: Look up protocol matrices, GUC parameters, 19.0.1-r4 results and patch layers.
+      url: docs/reference/
+
+faq:
+  class: mimus-faq
+  eyebrow: FAQ
+  title: Common engineering questions
+  items:
+    - question: Why do MySQL and MSSQL run in the kernel while Redis, etcd and S3 use gateways?
+      open: true
+      answer: >-
+        PostgreSQL runs one backend process per connection, which fits stateful SQL sessions
+        (`PostgreSQL`, `MySQL`, `MSSQL`) where transactions, session variables and temporary objects
+        live in backend memory. High-concurrency services (`MongoDB`, `Redis`, `etcd`, `S3`) hold
+        thousands of connections or long-lived watches, so stateless gateways multiplex sockets onto
+        a compact SQL pool while extensions keep the data model inside PostgreSQL tables.
+      url: docs/concepts/architecture/#protocol-classes
+      link_label: Read protocol architecture
+    - question: Can a single Mimus instance expose MySQL, MSSQL and MongoDB simultaneously?
+      answer: >-
+        Native PostgreSQL (`5432`) stays active on every instance, and each `PGDATA` cluster enables
+        **at most one** session or document compatibility profile (`MySQL`, `MSSQL`, or `MongoDB`).
+        Isolating one compatibility profile per instance keeps preloaded hooks, parser rules and
+        recovery runbooks deterministic.
+      url: docs/concepts/boundaries/#isolation
+      link_label: Review isolation rules
+    - question: Which extensions are supported, and what is explicitly excluded?
+      answer: >-
+        Standard C and Rust (`pgrx 0.20.1`) extensions such as `PostGIS`, `pgvector`, `VectorChord`,
+        `orafce` and `pg_cron` build against `/usr/mimus-19/bin/pg_config`. **Citus**, **TimescaleDB**,
+        **OrioleDB** and external **`pg_repack`** are excluded (use PostgreSQL 19 built-in `REPACK`
+        instead).
+      url: docs/concepts/boundaries/#out-of-scope
+      link_label: Check extension boundaries
+    - question: What is verified and available in Mimus 19.0.1 today?
+      answer: >-
+        The `19.0.1-r4` candidate passed Debian 13 amd64 acceptance (31/31 checks, 97/97 load orders
+        across 12 profiles, 245/245 heap and `tde_heap` tests, 12/12 physical backups) and Ubuntu 26.04
+        `check-world`. Public kernel and `pg_mysql` Git trees build today; `pgredis` and `pgetcd` have
+        PG 18 release candidates, `pgsilo` is in MVP development, and packaged binaries are pending.
+      url: docs/reference/verification/
+      link_label: Inspect verification matrix
+
+cta:
+  title: Ready to explore PGSTY MIMUS?
+  desc: Run the step-by-step tutorials, browse protocol manuals or inspect the 19.0.1-r4 verification matrix.
+  actions:
+    - label: Start Tutorials
+      url: docs/tutorials/
+      icon: fa-solid fa-graduation-cap
+      style: primary
+    - label: Protocol Matrix
+      url: docs/reference/matrix/
+      icon: fa-solid fa-table-list
+      style: ghost
+    - label: GitHub Source
+      url: https://github.com/pgsty/mimus
+      icon: fa-brands fa-github
+      external: true
+      style: ghost

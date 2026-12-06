@@ -6,12 +6,18 @@ weight: 30
 
 The examples on this page use an ordinary MySQL connection to a scratch schema. The native PostgreSQL connection sees the same stored rows. Parser rules, transaction boundaries and driver result types depend on the entry point.
 
+## r4 application checks {#candidate}
+
+On the Debian 13 amd64 candidate, the 5.7 profile passed 181/181 application checks and the 8.0 profile passed 204/204. Oracle MySQL 5.7.44 and 8.0.46 supplied the reference results. Each profile also passed 56 transaction checks and 85 global read-only checks. The PostGIS-backed MySQL spatial adapter is outside this revision.
+
+Two values can help identify an older extension installation. On r4, `MICROSECOND('13:14:15.123456')` returns `123456` and `WEEK('2024-02-29', 0)` returns `8`. For an older application schema with stored generated columns that use the week calculation, restore into a fresh r4 database and compare the recomputed values. [Migration and data checks](/docs/mysql/operations/)
+
 ## SQL at the two endpoints {#dialect}
 
 | Task | MySQL behavior in 19.0.1 | Migration consequence |
 |---|---|---|
 | Create and alter tables | Backticks, inline `KEY`, `AUTO_INCREMENT`, `MODIFY` and `CHANGE` are handled by the dialect. Auto-increment uses a PostgreSQL identity sequence. | Compare the next generated value after loading explicit keys. A change to a default or generation expression deserves a write test. |
-| Query and join | Backticks, `LIMIT offset,count`, single-target `UPDATE … JOIN` and selected `DELETE FROM target USING …` forms are implemented. | Rewrite multi-target writes and `DELETE target FROM … JOIN` as explicit single-target operations. Compare affected rows inside the intended transaction. |
+| Query and join | Backticks, `LIMIT offset,count`, single-target `UPDATE … JOIN` and single-target joined deletes are supported. `DELETE target FROM … JOIN` accepts inner joins and the nullable side of an outer join. | An outer join that preserves the deletion target returns error 1235. Rewrite that case and multi-target writes, then check affected rows and committed values. |
 | Update a duplicate key | `ON DUPLICATE KEY UPDATE` checks unique keys. `REPLACE` deletes conflicting rows and inserts a new row using column defaults. FK actions and triggers can run. | Use an explicit update when omitted columns or referencing rows must survive. Plain `UPDATE` counts matched rows, including unchanged rows. |
 | Use a boolean or integer predicate | `SELECT 1 WHERE 1` returns `1`; inserting `1=1` into an `INT` column stores `1`. Native `psql` rejects the integer predicate (SQLSTATE 42804). | Write `WHERE flag <> 0` in portable SQL. Native integer/boolean conversions require explicit casts. Some extension-provided casts and types are visible database-wide. |
 | Inspect or replay definitions | `SHOW CREATE TABLE`, `SHOW COLUMNS` and `SHOW INDEX` expose MySQL-facing definitions. `information_schema`, `SHOW STATUS` and system variables cover a subset. | Replay the DDL in a scratch schema. Compare constraints and physical storage via native catalogs. |

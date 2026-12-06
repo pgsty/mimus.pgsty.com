@@ -1,15 +1,12 @@
 ---
-title: pgEdge · Spock
-description: Set up bidirectional logical replication with Spock 5.0.15 and understand its recovery boundary.
-weight: 40
-icon: fa-solid fa-arrows-rotate
-menus:
-  main:
-    identifier: docs-spock
-    parent: docs
-    weight: 40
-    params:
-      icon: fa-solid fa-arrows-rotate
+title: pgEdge
+linkTitle: pgEdge
+description: Set up bidirectional active-active logical replication with pgEdge Spock 5.0.15 and understand its recovery boundary.
+weight: 60
+icon: fa-solid fa-network-wired
+cascade:
+  theme_color: '#4c4ca6'
+  theme_color_dark: '#a5a5f3'
 ---
 
 Spock 5.0.15 replicates selected tables between writable PostgreSQL databases. Each node can commit locally and receive the other node’s changes asynchronously. Plan how to identify rows, arbitrate concurrent writes and recover each node before you put a table in a replication set.
@@ -18,7 +15,7 @@ Spock 5.0.15 replicates selected tables between writable PostgreSQL databases. E
 2. [Choose a conflict policy and monitor apply](/docs/spock/operations/). Check both directions.
 3. [Prepare standbys, PITR and rollback](/docs/spock/recovery/). Some conflict resolutions generate WAL that older kernels cannot replay.
 
-The integrated replication component is Spock. The Mimus tests exercised two nodes, including encrypted tables and access through the MySQL and TDS clients. Deployment automation, routing and other pgEdge products require their own evaluation. [200 / 201 kernel changes](/docs/patches/spock/) · [Upstream Spock](https://github.com/pgEdge/spock)
+The integrated replication component is Spock. The Mimus tests exercised two nodes, including encrypted tables and access through the MySQL and TDS clients. Deployment automation, routing and other pgEdge products require their own evaluation. [200 / 201 kernel changes](/docs/reference/patches/spock/) · [Upstream Spock](https://github.com/pgEdge/spock)
 
 ## pgEdge extension manuals {#upstream}
 

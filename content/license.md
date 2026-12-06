@@ -1,8 +1,9 @@
 ---
+version_shared: true
 title: "License and attribution"
 description: "Terms for this site, component notices and credits for adapted material."
 type: "docs"
-footer_style: "slim"
+icon: "fa-solid fa-scale-balanced"
 ---
 
 ## Using this site {#site}

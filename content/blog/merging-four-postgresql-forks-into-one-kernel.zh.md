@@ -10,7 +10,7 @@ tags: [kernel, design, roadmap]
 
 2026-11-07，我们在 PostgreSQL 18.6（`REL_18_6`，提交 `724edf9b`，Enterprise Linux 9 aarch64，`--enable-debug --enable-cassert` 构建）上做了一次实验：能否把这些补丁合进同一个 PostgreSQL 18.6 内核二进制里，什么都不预加载时就是原生 PostgreSQL，按需加载扩展即可开启对应能力？
 
-实验给出了一个分水岭式的结论：**让其中四个分支在同一个实例里编译并跑通各自的测试并不难；难的是保住与 PostgreSQL 扩展生态的二进制兼容（ABI）。** “能跑起来”与“ABI 兼容”之间的区别，直接决定了 Mimus 分两步走的路线图。详见[统一底座研究](/docs/kernel/unified-base/)与 [ABI 兼容性](/docs/kernel/abi/)。
+实验给出了一个分水岭式的结论：**让其中四个分支在同一个实例里编译并跑通各自的测试并不难；难的是保住与 PostgreSQL 扩展生态的二进制兼容（ABI）。** “能跑起来”与“ABI 兼容”之间的区别，直接决定了 Mimus 分两步走的路线图。详见[统一底座研究](/docs/kernel/unified-base/)与 [ABI 兼容性](/docs/guides/extensions/#abi)。
 
 ## 哪些分支能进统一底座，为什么 IvorySQL 不行 {#five-forks}
 
@@ -77,7 +77,7 @@ IvorySQL 5.6 则是典型的内核分叉。虽然它的 Oracle 解析器（`libo
 
 在同一个构建环境里从源码编译内核与四个扩展，只证明了源码层面的共存，**不等于对现有 PostgreSQL 扩展生态二进制兼容**。
 
-2026-11-07，我们使用相同 `configure` 参数编译原生 PostgreSQL 18.6 / 18.4，用 libabigail 的 `abidiff` 逐一测量各内核二进制的类型与函数签名变化，并将 PGDG 与 Pigsty 现成的 PostgreSQL 18 扩展 RPM 包原样装入各内核实例做冒烟测试（详见 [ABI 兼容性](/docs/kernel/abi/)与[扩展兼容矩阵](/docs/kernel/extensions/)）：
+2026-11-07，我们使用相同 `configure` 参数编译原生 PostgreSQL 18.6 / 18.4，用 libabigail 的 `abidiff` 逐一测量各内核二进制的类型与函数签名变化，并将 PGDG 与 Pigsty 现成的 PostgreSQL 18 扩展 RPM 包原样装入各内核实例做冒烟测试（详见 [ABI 兼容性](/docs/guides/extensions/#abi)与[扩展兼容矩阵](/docs/guides/extensions/)）：
 
 | 内核变体 | `abidiff` 结构体变化 | `abidiff` 签名变化 | `NodeTag` 守卫（`$last_nodetag_no`） | PGDG / Pigsty 现成 PG 18 扩展包 | 针对该内核头文件从源码重编 |
 | --- | --- | --- | --- | --- | --- |
@@ -102,9 +102,9 @@ IvorySQL 5.6 则是典型的内核分叉。虽然它的 Oracle 解析器（`libo
 
 将 OrioleDB 的 23 处结构体变化与 11 处签名变化按“只加不改”重写，粗估需要 **2–4 人周达到等级 B**、**2–3 人月达到等级 A**（按熟悉 OrioleDB 内部的工程师粗估，非排期承诺，且尚未做原型验证；详见 [OrioleDB](/docs/kernel/orioledb/)）。即便改完，只要 OrioleDB 上游不接纳这层兼容设计，Mimus 每次升级都要重新移植。
 
-各分支跟进上游小版本的速度同样拉开了差距。以 PostgreSQL 18.6（2026-08-11 发布）为例，Percona 在 **+1 天**（`2026-08-12`）跟进，OrioleDB 与 IvorySQL 用了 **+22 天**（`2026-09-02`），Babelfish 用了 **+48 天**（`2026-09-28`）。而在 PostgreSQL `19rc1` 上，目前只有 Mimus 协议钩子和 Percona 补丁完成了适配，Babelfish、OrioleDB 与 IvorySQL 均尚无 PG 19 分支（见 [PostgreSQL 19](/docs/kernel/pg19/)）。
+各分支跟进上游小版本的速度同样拉开了差距。以 PostgreSQL 18.6（2026-08-11 发布）为例，Percona 在 **+1 天**（`2026-08-12`）跟进，OrioleDB 与 IvorySQL 用了 **+22 天**（`2026-09-02`），Babelfish 用了 **+48 天**（`2026-09-28`）。而在 PostgreSQL `19rc1` 上，目前只有 Mimus 协议钩子和 Percona 补丁完成了适配，Babelfish、OrioleDB 与 IvorySQL 均尚无 PG 19 分支（见 [PostgreSQL 19](/docs/reference/patches/base/)）。
 
-因此，Mimus 按 ABI 边界将内核[路线图](/docs/intro/roadmap/)切分为两档：
+因此，Mimus 按 ABI 边界将内核[路线图](/docs/reference/verification/)切分为两档：
 
 - **Mimus 1（等级 A，保持官方 ABI）**：官方 PostgreSQL 18.x + 12 文件协议钩子 + 改写为“只加不改”的 Percona 存储层补丁。支持 MySQL（`aux_mysql`）、`pg_tde` 透明加密以及 Redis、etcd、S3 网关，原样复用 PGDG 与 Pigsty 现成扩展包，并能与上游 PostgreSQL 同周发布（每个小版本约 1–2 人日）。
 - **Mimus 2（加入 SQL Server，独立 ABI）**：合入 Babelfish（用 Babelfish 协议接口 + 2 文件 MySQL 补丁替代 12 文件钩子），接受独立的 ABI 与扩展重编矩阵（待 Babelfish 上游跟进后，每个小版本约 3–5 人日）。

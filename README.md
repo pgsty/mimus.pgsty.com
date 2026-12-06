@@ -1,10 +1,10 @@
 # Mimus documentation
 
-This repository contains the English and Simplified Chinese manuals for the Mimus PostgreSQL kernel and its companion extensions. Start with the [English manual](https://mimus.pgsty.com/docs/intro/) or the [中文手册](https://mimus.pgsty.com/zh/docs/intro/).
+This repository contains the English and Simplified Chinese manuals for **PGSTY MIMUS** on PostgreSQL 19.0 and its wire-protocol, storage and replication extensions. The current edition is `v19.0.1`. The candidate notes identify the public source commits, tested platforms and pending release artifacts. [English manual](content/docs/_index.md) · [中文手册](content/docs/_index.zh.md) · [19.0.1 candidate notes](content/release/19.0.1.md)
 
 ## Build locally
 
-Use Hugo Extended, Go and Python 3. The site pins its Oink theme in [go.mod](go.mod).
+The verified toolchain uses Hugo 0.171.0, Go 1.27.4 and Python 3, with plain CSS and no Node or Sass dependency. The site pins OINK `v1.9.0` in [go.mod](go.mod).
 
 ```sh
 make serve   # preview at http://127.0.0.1:1340/
@@ -12,4 +12,6 @@ make build   # write the production site to public/
 make check   # build and check bilingual pages, links, anchors and imported assets
 ```
 
-Edit both languages together under `content/`. The [license and attribution page](content/license.md) lists the terms for original material, translations and imported manuals.
+Landing sections live in `data/home/{en,zh}.yaml`, footer columns in `data/footer/{en,zh}.yaml`, and bilingual manuals under `content/docs/` organized around four quadrants (`tutorials/`, `guides/`, `concepts/`, `reference/`) plus dedicated capability and wire-protocol manuals (`tde/`, `spock/`, `mysql/`, `mssql/`, `mongo/`, `redis/`, `etcd/`, `s3/`, `kafka/`). Regenerate the homepage Hero SVGs with `python3 scripts/hero_diagram.py` and the 9-layer kernel SVGs with `python3 scripts/arch_diagram.py`.
+
+Each language publishes `navigation.json`, `llms.txt` and the full manual bundle at `docs/llms-full.txt`. Keep redirects for existing bookmarks, including the MySQL section anchors mapped in `content/docs/mysql/_content.gotmpl`. [License and attribution](content/license.md)

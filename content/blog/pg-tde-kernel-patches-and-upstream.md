@@ -8,14 +8,14 @@ tags: [kernel, encryption, roadmap]
 
 Percona's `pg_tde` extension implements transparent data encryption (TDE) for PostgreSQL heap tables, indexes and WAL. An early community mode (`tde_heap_basic`, which left indexes in cleartext) was deprecated in March 2025 and removed from `pg_tde` 2.2.x. Running `pg_tde` on PostgreSQL 18 therefore requires the kernel patch set in Percona Server for PostgreSQL (`PSP_REL_18_STABLE`).
 
-On 2026-11-07, we audited that patch set against stock PG 18.4, PG `19rc1` and PG 20 `master`, and traced every related thread on `pgsql-hackers` and the Commitfest. This post records our findings and conclusions for Mimus ([Storage patches for pg_tde](/docs/kernel/storage-patches/)).
+On 2026-11-07, we audited that patch set against stock PG 18.4, PG `19rc1` and PG 20 `master`, and traced every related thread on `pgsql-hackers` and the Commitfest. This post records our findings and conclusions for Mimus ([Storage patches for pg_tde](/docs/reference/patches/tde/)).
 
 > [!NOTE] Fact vs inference convention
 > Statements below are sourced facts (with commit hashes or links) unless labeled **Inference**. Items searched for in archives and Commitfests without finding a primary source are labeled **Not found**.
 
 ## The 650-line patch set in four parts {#four-parts}
 
-Comparing Percona Server for PostgreSQL `release-18.4.2` (commit `be009d6`) against stock PG 18.4—and cross-checking the 20 Percona commits on [`PSP_REL_18_STABLE`](https://github.com/percona/postgres/commits/PSP_REL_18_STABLE) (`release-18.6.1`, commit `19c3033d`) and [`PSP_REL_19_STABLE`](https://github.com/percona/postgres/commits/PSP_REL_19_STABLE) (rebased onto `19rc1` on 2026-10-14)—shows that the kernel changes under `src/` touch 35 files (`+650/−252` lines), plus build files, 6 `contrib` modules and test outputs. (`src/include/libpq/libpq-be.h` is not touched by Percona; that 1-line change belongs to the Mimus [protocol hook](/docs/kernel/protocol-hook/).)
+Comparing Percona Server for PostgreSQL `release-18.4.2` (commit `be009d6`) against stock PG 18.4—and cross-checking the 20 Percona commits on [`PSP_REL_18_STABLE`](https://github.com/percona/postgres/commits/PSP_REL_18_STABLE) (`release-18.6.1`, commit `19c3033d`) and [`PSP_REL_19_STABLE`](https://github.com/percona/postgres/commits/PSP_REL_19_STABLE) (rebased onto `19rc1` on 2026-10-14)—shows that the kernel changes under `src/` touch 35 files (`+650/−252` lines), plus build files, 6 `contrib` modules and test outputs. (`src/include/libpq/libpq-be.h` is not touched by Percona; that 1-line change belongs to the Mimus [protocol hook](/docs/reference/patches/mysql/).)
 
 | Part | Kernel changes in `src/` | How `pg_tde` 2.2.2 uses it | Stock ABI effect (`abidiff`) | Percona commits (`PSP_REL_18_STABLE`) |
 | --- | --- | --- | --- | --- |
@@ -69,7 +69,7 @@ Across all threads examined on 2026-11-07, direct committer feedback on extensib
 
 ### Upstream outlook by release {#release-outlook}
 
-- **PostgreSQL 19 (fact: absent)**: `19rc1` shipped on 2026-10-15 and `PG19-Final` closed in April 2026. In `19rc1`, `smgr.h`, `md.h`, `catalog/storage.h`, `catalog/heap.h` and `storage/aio.h` differ from 18.4 only in copyright years, `smgrsw[]` is still `static const`, `xlog.c` still calls `pg_pwrite()` directly, and `release-19.sgml` contains only two AIO tuning commits ([`a9ee668817`](https://github.com/postgres/postgres/commit/a9ee66881744d67193b56964b8398e5f8313e85), [`d1c01b79d4`](https://github.com/postgres/postgres/commit/d1c01b79d4ae90e52bf9db9c05c9de17b7313e85)). See [PostgreSQL 19](/docs/kernel/pg19/).
+- **PostgreSQL 19 (fact: absent)**: `19rc1` shipped on 2026-10-15 and `PG19-Final` closed in April 2026. In `19rc1`, `smgr.h`, `md.h`, `catalog/storage.h`, `catalog/heap.h` and `storage/aio.h` differ from 18.4 only in copyright years, `smgrsw[]` is still `static const`, `xlog.c` still calls `pg_pwrite()` directly, and `release-19.sgml` contains only two AIO tuning commits ([`a9ee668817`](https://github.com/postgres/postgres/commit/a9ee66881744d67193b56964b8398e5f8313e85), [`d1c01b79d4`](https://github.com/postgres/postgres/commit/d1c01b79d4ae90e52bf9db9c05c9de17b7313e85)). See [PostgreSQL 19](/docs/reference/patches/base/).
 - **PostgreSQL 20 (inference: low overall likelihood before the April 2027 freeze)**: As of 2026-11-04, `master` has no extensible `smgr` or AIO callback commits, and neither `PG20-3` nor `PG20-4` lists an `smgr` or TDE entry (only the adjacent [CF #6689: Extensible sync handler registration](https://commitfest.postgresql.org/patch/6689/) in `sync.c`).
 
 | Component | PG 20 likelihood (**Inference**) | Basis |
@@ -87,7 +87,7 @@ Across all threads examined on 2026-11-07, direct committer feedback on extensib
 
 Carrying Percona's ~650-line patch set costs a rough estimate of 1–2 person-days per minor release (rough estimate, not a commitment) and merges with the Mimus protocol hook with **0 conflicts**. Mimus 1 therefore includes the storage patches in PostgreSQL 18 and 19, split into four patch files (`smgr-registry`, `smgr-create-context`, `aio-callback-registry`, `wal-io-hook`) so each piece can be retired independently.
 
-Based on source analysis on 2026-11-07 (**Inference / design judgment, not yet prototyped**), Mimus 1 can also rewrite Percona's 3 `abidiff` changes into **zero ABI changes** so precompiled PGDG packages stay 100% binary-compatible ([Storage patches for pg_tde](/docs/kernel/storage-patches/#add-only), [ABI compatibility](/docs/kernel/abi/)):
+Based on source analysis on 2026-11-07 (**Inference / design judgment, not yet prototyped**), Mimus 1 can also rewrite Percona's 3 `abidiff` changes into **zero ABI changes** so precompiled PGDG packages stay 100% binary-compatible ([Storage patches for pg_tde](/docs/reference/patches/tde/#add-only), [ABI compatibility](/docs/guides/extensions/#abi)):
 
 1. **`SMgrRelationData`**: keep the `md` fields and `int smgr_which` in place and append custom `smgr` private fields at the end.
 2. **`mdcreate()` and `heap_create()`**: restore stock `mdcreate()` and `heap_create()` signatures as wrappers and add `mdcreate_ext()` and `heap_create_ext()` with `old_rlocator` (matching `index_create_percona()`).

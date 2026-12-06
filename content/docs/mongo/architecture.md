@@ -5,9 +5,9 @@ weight: 10
 icon: fa-solid fa-diagram-project
 ---
 
-Unlike SQL Server or MySQL, MongoDB support on PostgreSQL is a **service API protocol** (see [Architecture](/docs/intro/architecture/#protocol-classes)): it needs no kernel patch and no PostgreSQL fork. A stateless gateway listens on TCP port `27017`, speaks the MongoDB wire protocol to drivers and `mongosh`, and translates each operation into SQL function calls against the **DocumentDB** extensions running inside stock PostgreSQL.
+Unlike SQL Server or MySQL, MongoDB support on PostgreSQL is a **service API protocol** (see [Architecture](/docs/concepts/architecture/#protocol-classes)): it needs no kernel patch and no PostgreSQL fork. A stateless gateway listens on TCP port `27017`, speaks the MongoDB wire protocol to drivers and `mongosh`, and translates each operation into SQL function calls against the **DocumentDB** extensions running inside stock PostgreSQL.
 
-In Mimus, MongoDB is **Planned** (P2). All components already run on unmodified PostgreSQL 16–18 and ship together in Pigsty's `mongo` configuration template, but Mimus has not yet integrated a gateway or tested the DocumentDB extensions on the Mimus kernel.
+This architecture describes the Pigsty stack used in the earlier PG18 study. The Debian 13 amd64 r4 candidate exercised DocumentDB’s own gateway on a single node. [r4 verification scope](/docs/concepts/architecture/#documentdb)
 
 ## Two-layer architecture {#layers}
 
@@ -72,11 +72,11 @@ FROM documentdb_api_catalog.bson_aggregation_find(
 
 `documentdb_core.bson` follows MongoDB BSON comparison, numeric and indexing rules rather than PostgreSQL `jsonb` semantics. Indexes on document collections should be created and managed through the DocumentDB APIs or a MongoDB client connected to the gateway, rather than by building indexes directly on internal operator classes.
 
-## Open questions for Mimus integration {#open-questions}
+## Questions from the PG18 study {#open-questions}
 
-Mimus does not ship a MongoDB endpoint yet, and DocumentDB has not been tested on the Mimus kernel. Before MongoDB moves from **Planned** to an integrated Mimus protocol, four design and verification items remain:
+The November 2026 PG18 study recorded the following four questions. Its gateway and binary-compatibility assumptions refer to that historical environment.
 
 1. **Default gateway selection**: Pigsty's `mongo` template currently deploys **FerretDB** (`ghcr.io/ferretdb/ferretdb:2.7.0`) as a Docker application connected to `documentdb`, whereas upstream DocumentDB also maintains its own Rust gateway. Mimus must choose which gateway to ship and supervise alongside `pgredis`, `pgetcd` and `pgsilo`.
-2. **Verification on the Mimus 1 kernel**: `pg_documentdb_core`, `pg_documentdb` and `pg_documentdb_extended_rum` were not part of the 11-extension smoke matrix run on 2026-11-07 (see [Extension matrix](/docs/kernel/extensions/)). Because Mimus 1 keeps Level A binary compatibility with stock PostgreSQL 18 (see [ABI compatibility](/docs/kernel/abi/)), stock PGDG and Pigsty `documentdb` packages are expected to load without recompilation, but this must be verified in CI.
-3. **Authentication and role mapping**: FerretDB authenticates users against PostgreSQL credentials (`FERRETDB_AUTH: true`), but does not implement MongoDB role-based authorization; in DocumentDB `1.0-0`, custom role CRUD is also disabled by default. How MongoDB users map onto PostgreSQL roles and `pg_hba.conf` rules in the [unified authentication](/docs/intro/auth/) model is undecided.
+2. **Verification on the Mimus 1 kernel**: `pg_documentdb_core`, `pg_documentdb` and `pg_documentdb_extended_rum` were not part of the 11-extension smoke matrix run on 2026-11-07 (see [Extension matrix](/docs/guides/extensions/)). Because Mimus 1 keeps Level A binary compatibility with stock PostgreSQL 18 (see [ABI compatibility](/docs/guides/extensions/#abi)), stock PGDG and Pigsty `documentdb` packages are expected to load without recompilation, but this must be verified in CI.
+3. **Authentication and role mapping**: FerretDB authenticates users against PostgreSQL credentials (`FERRETDB_AUTH: true`), but does not implement MongoDB role-based authorization; in DocumentDB `1.0-0`, custom role CRUD is also disabled by default. How MongoDB users map onto PostgreSQL roles and `pg_hba.conf` rules in the [unified authentication](/docs/guides/instance-planning/#auth) model is undecided.
 4. **Telemetry defaults**: FerretDB's Pigsty template sets `FERRETDB_TELEMETRY: disabled`, and upstream DocumentDB's container image enables telemetry unless `DOCUMENTDB_USAGE_TELEMETRY=false` (or `DO_NOT_TRACK=1`) is set (native RPM/DEB extension packages are unaffected). Mimus packaging must keep telemetry disabled by default.

@@ -1,0 +1,237 @@
+sections:
+  - hero
+  - type: cards
+    key: protocols
+  - type: capabilities
+    key: engine
+  - type: cards
+    key: quadrants
+  - faq
+  - cta
+
+hero:
+  class: mimus-hero
+  title_lines:
+    - PGSTY MIMUS
+    - 一个 PostgreSQL 19.x，支持多种线缆协议
+  # prettier-ignore
+  lead: MySQL、MSSQL、MongoDB、Redis、etcd、S3 共用底层表，<br>内置透明数据加密、多主复制与原生扩展。
+  note: Mimus 19.0.1 · PostgreSQL 19.0 · 通过 r4 验收
+  note_icon: fa-solid fa-circle-check
+  image:
+    light: images/hero-zh-light.svg
+    dark: images/hero-zh-dark.svg
+    alt: PGSTY MIMUS 架构图：一个 PostgreSQL 19.x 核心连接 MySQL、MSSQL、MongoDB、Redis、etcd 与 S3 协议，并集成 PG TDE、pgEdge 与扩展生态
+  media:
+    ratio: 1fr 1.04fr
+    max_width: 560px
+    hide_below: lg
+  actions:
+    - label: 快速上手
+      url: docs/tutorials/
+      icon: fa-solid fa-rocket
+      style: primary
+    - label: 文档总览
+      url: docs/
+      icon: fa-solid fa-book-open
+      style: ghost
+    - label: 19.0.1 说明
+      url: release/19.0.1/
+      style: ghost
+
+protocols:
+  class: mimus-protocols
+  eyebrow: 多协议接入
+  title: 八种协议，同一份数据
+  desc: 会话型协议经精简内核钩子直连后端，高并发服务协议经无状态网关多路复用访问同一套存储。
+  columns: 4
+  link_label: 查看分册
+  items:
+    - title: PostgreSQL
+      meta: 5432 · 原生协议
+      icon: fa-solid fa-database
+      desc: 原生 SQL、角色权限与系统目录底座，所有兼容协议与备份工具共享同一批物理表。
+      url: docs/concepts/architecture/
+    - title: MySQL
+      meta: 3306 · OpenHalo
+      icon: fa-solid fa-fish
+      desc: 会话协议钩子配合 pg_mysql 1.0，将每个 MySQL 逻辑库直接映射为 PG 模式。
+      url: docs/mysql/
+    - title: MSSQL
+      meta: 1433 · Babelfish
+      icon: fa-solid fa-server
+      desc: 基于 PostgreSQL 19 提供 TDS 协议登录与 T-SQL 执行，支持创建加密持久表。
+      url: docs/mssql/
+    - title: MongoDB
+      meta: 27017 · DocumentDB
+      icon: fa-solid fa-leaf
+      desc: 单节点 DocumentDB 1.2 引擎配合独立网关，将 BSON 文档集合存入关系表。
+      url: docs/mongo/
+    - title: Redis
+      meta: 6379 · pgredis
+      icon: fa-solid fa-bolt
+      desc: Go 语言 RESP 网关加 pg_redis 扩展，支持 Redis 写入与业务 SQL 同事务提交。
+      url: docs/redis/
+    - title: etcd
+      meta: 2379 · pgetcd
+      icon: fa-solid fa-circle-nodes
+      desc: 基于 gRPC 的 etcd v3 服务，修订号、Watch 事件流与租约全部持久化在表中。
+      url: docs/etcd/
+    - title: S3
+      meta: 9000 · pgsilo
+      icon: fa-solid fa-bucket
+      desc: 复用 Silo 的 S3、SigV4 与 IAM 前端，将对象分片与多版本元数据存入数据库。
+      url: docs/s3/
+    - title: Kafka
+      meta: 9092 · 探索阶段
+      icon: fa-solid fa-bars-staggered
+      desc: 围绕分区事件日志、消费位点与消费者组如何映射至 MVCC 表的开放架构探索。
+      url: docs/kafka/
+
+engine:
+  class: mimus-capabilities
+  eyebrow: 核心引擎能力
+  title: 原生内建透明加密、多主复制与扩展生态
+  desc: 所有接入协议天然继承 PostgreSQL 19 的事务持久性、落盘安全、双向复制与扩展接口。
+  items:
+    - ref: 01 / 跨协议共享表
+      title: 3306 端口写入，5432 端口直读
+      url: docs/tutorials/shared-table/
+      motto: OpenHalo & Babelfish · 共享 MVCC · 原生 psql
+      bullets:
+        - '将 MySQL 或 T-SQL 逻辑数据库直接映射为 PostgreSQL 模式与统一角色'
+        - '随时通过原生 `psql` 检查底层物理表、索引定义与执行计划'
+        - '单实例最多启用一种会话兼容入口，保持解析与恢复边界清晰可控'
+      value: 保留既有业务驱动与连接习惯，告别割裂的多套数据库孤岛。
+      visual:
+        type: code
+        aria_label: 通过 3306 端口 MySQL 客户端写入数据，并从 5432 端口 psql 即时查询
+        title: shared_table.sql
+        lang: sql
+        code: |
+          -- 通过 TCP 3306 的 MySQL 客户端连接（对应 schema: app）
+          CREATE TABLE notes (
+              id   INT PRIMARY KEY AUTO_INCREMENT,
+              body VARCHAR(40) NOT NULL
+          );
+          INSERT INTO notes (body) VALUES ('written over 3306');
+
+          -- 立即通过 TCP 5432 的原生 psql 查询同一张物理表
+          SELECT id, body FROM app.notes ORDER BY id;
+          -- 返回：1 | written over 3306
+    - ref: 02 / PG TDE · 透明数据加密
+      title: 表、索引与集群 WAL 透明落盘加密
+      url: docs/tde/
+      motto: Percona pg_tde 2.3 · Vault & KMIP · 启动门禁
+      bullets:
+        - '透明加密 `tde_heap` 主表页面、B-tree 索引、TOAST 表及可选全局 WAL'
+        - '通过 `mimus_required_features` 在启动和日志重放前强制校验解密钩子'
+        - '配套备份工具支持对加密物理备份执行离线解密与页面校验和检查'
+      value: 满足静态数据加密与密钥托管合规，同时对上层各协议查询完全透明。
+      visual:
+        type: code
+        aria_label: 启用 pg_tde 并创建使用 tde_heap 的加密表
+        title: pg_tde.sql
+        lang: sql
+        code: |
+          CREATE EXTENSION pg_tde WITH SCHEMA public;
+
+          SELECT pg_tde_set_key_using_database_key_provider(
+              'prod_key', 'vault_provider');
+
+          CREATE TABLE public.ledger (
+              id      integer PRIMARY KEY,
+              balance bigint  NOT NULL
+          ) USING tde_heap;
+
+          SELECT pg_tde_is_encrypted('public.ledger'::regclass); -- t
+    - ref: 03 / PGEDGE 与扩展生态
+      title: 双主可写复制与原生扩展协同
+      url: docs/spock/
+      motto: Spock 5.0.15 · PostGIS · pgvector · pgrx 0.20.1
+      bullets:
+        - '基于 `spock.delta_apply` 在多个可写 PostgreSQL 19 节点间自动合并并发更新'
+        - '使用 Mimus `pg_config` 原生构建 `PostGIS`、`pgvector` 及 Rust `pgrx` 扩展'
+        - '使用 PostgreSQL 19 内置原生 `REPACK` 安全整理加密表与普通堆表'
+      value: 在同一底座上同时获得多活可用性与成熟的 PostgreSQL 扩展生态。
+      visual:
+        type: components
+        aria_label: Mimus 核心引擎组件与扩展生态
+        columns: 2
+        items:
+          - { icon: fa-solid fa-network-wired, title: pgEdge, detail: Spock 5.0.15 多主复制, url: docs/spock/ }
+          - { icon: fa-solid fa-lock, title: PG TDE, detail: 表与 WAL 透明加密, url: docs/tde/ }
+          - { icon: fa-solid fa-earth-americas, title: PostGIS, detail: 地理空间类型与索引, url: docs/guides/extensions/ }
+          - { icon: fa-solid fa-vector-square, title: pgvector, detail: 向量检索与 pgrx SDK, url: docs/guides/extensions/ }
+          - { icon: fa-solid fa-compress, title: 原生 REPACK, detail: PG 19 内置表存储重整, url: docs/guides/extensions/#storage }
+          - { icon: fa-solid fa-shield-halved, title: 启动门禁, detail: 数据目录特性保护检查, url: docs/concepts/boundaries/#feature-lock }
+
+quadrants:
+  class: mimus-quadrants
+  eyebrow: 文档体系
+  title: 按文档四象限组织的清晰结构
+  desc: 按动手学习、日常操作、架构理解与精确查阅四个维度快速定位所需章节。
+  columns: 4
+  link_label: 进入栏目
+  items:
+    - title: 快速上手教程
+      meta: Tutorial
+      icon: fa-solid fa-graduation-cap
+      desc: 从零编译启动、跨协议读写同一张表、开启透明加密并搭建双主复制实验。
+      url: docs/tutorials/
+    - title: 操作与运维指南
+      meta: How-to
+      icon: fa-solid fa-screwdriver-wrench
+      desc: 规划实例与端口认证、演练加密备份恢复、编译扩展并管理多主容灾切换。
+      url: docs/guides/
+    - title: 架构与设计原理
+      meta: Explanation
+      icon: fa-solid fa-diagram-project
+      desc: 深入理解会话协议钩子与无状态服务网关的分工逻辑、单实例协议隔离原则及排除边界。
+      url: docs/concepts/
+    - title: 参考手册
+      meta: Reference
+      icon: fa-solid fa-table-list
+      desc: 查阅八大协议矩阵、GUC 参数总表、19.0.1-r4 验收结果与九层补丁清单。
+      url: docs/reference/
+
+faq:
+  class: mimus-faq
+  eyebrow: 常见问题
+  title: 关键架构与工程边界
+  items:
+    - question: 为什么 MySQL、MSSQL 走内核钩子，而 Redis、etcd、S3 走无状态网关？
+      open: true
+      answer: "PostgreSQL 采用每连接一后端进程模型，适合事务状态、会话变量和临时表驻留在进程内的数据库会话协议（`PostgreSQL`、`MySQL`、`MSSQL`）。而 `MongoDB`、`Redis`、`etcd`、`S3` 客户端往往维持成千上万并发连接或长时 Watch 流，通过无状态网关多路复用到底层连接池、将语义封装在扩展中，既避免内核膨胀又契合连接模型。"
+      url: docs/concepts/architecture/#protocol-classes
+      link_label: 阅读两类协议架构设计
+    - question: 同一个 Mimus 实例能否同时开启 MySQL、MSSQL 与 MongoDB？
+      answer: "原生 PostgreSQL（`5432`）在所有实例上始终保留；除此之外，每个 `PGDATA` 数据目录**最多选择一种**兼容协议入口（`MySQL`、`MSSQL` 或单节点 `MongoDB`）。按实例隔离兼容入口能让预加载钩子、语法解析与故障恢复保持确定可控。"
+      url: docs/concepts/boundaries/#isolation
+      link_label: 查看单实例隔离规则
+    - question: 哪些 PostgreSQL 扩展可用，哪些项目被明确排除？
+      answer: "`PostGIS`、`pgvector`、`VectorChord`、`orafce`、`pg_cron` 等标准 C 扩展及 Rust（`pgrx 0.20.1`）扩展均可使用 `/usr/mimus-19/bin/pg_config` 原生构建。由于内核存储层冲突或风险，**Citus**、**TimescaleDB**、**OrioleDB** 与外部 **`pg_repack`** 被明确排除；表重整请使用 PostgreSQL 19 内置的原生 `REPACK`。"
+      url: docs/concepts/boundaries/#out-of-scope
+      link_label: 核对扩展与支持边界
+    - question: Mimus 19.0.1 目前有哪些组件已经验收并可获取？
+      answer: "`19.0.1-r4` 候选版已通过 Debian 13 amd64 产品验收（31/31 必跑项、12 种组合 97/97 安装顺序、普通堆与 `tde_heap` 各 245/245 核心回归、12/12 份物理备份恢复）及 Ubuntu 26.04 `check-world`。内核与 `pg_mysql` 公开源码树现可直接编译；`pgredis` 与 `pgetcd` 已有基于 PG 18 的候选版，`pgsilo` 处于 MVP 开发中，正式安装包与容器镜像待签发。"
+      url: docs/reference/verification/
+      link_label: 查阅 19.0.1-r4 验证矩阵
+
+cta:
+  title: 准备好动手体验 PGSTY MIMUS 了吗？
+  desc: 从分步教程开始运行首个实例，浏览各协议分册，或查阅完整的 19.0.1-r4 验收矩阵。
+  actions:
+    - label: 开始教程
+      url: docs/tutorials/
+      icon: fa-solid fa-graduation-cap
+      style: primary
+    - label: 协议与能力矩阵
+      url: docs/reference/matrix/
+      icon: fa-solid fa-table-list
+      style: ghost
+    - label: GitHub 源码
+      url: https://github.com/pgsty/mimus
+      icon: fa-brands fa-github
+      external: true
+      style: ghost

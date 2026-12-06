@@ -5,7 +5,7 @@ weight: 20
 icon: fa-solid fa-rocket
 ---
 
-Mimus 目前尚未内置 MongoDB 端点（状态：**规划中**）。由于 DocumentDB 与 FerretDB 可直接在未打补丁的原生 PostgreSQL 16–18 上运行，现在即可通过 [Pigsty](https://pigsty.cc/docs/conf/mongo/) 的 `mongo` 配置模板（Pigsty v4.5.0 为 `conf/mongo.yml`，开发分支为 `conf/fork/mongo.yml`）部署并试用整套方案。
+这是早期 PG18 研究使用的 [Pigsty `mongo` 模板](https://pigsty.cc/docs/conf/mongo/)示例，使用 FerretDB。Pigsty v4.5.0 的配置位于 `conf/mongo.yml`，当时的开发分支使用 `conf/fork/mongo.yml`。Mimus 19.0.1 的单节点实测见[网关与恢复范围](/zh/docs/concepts/architecture/#documentdb)。
 
 ## 单节点部署 {#single-node}
 

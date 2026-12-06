@@ -4,7 +4,7 @@ description: "Prepare a database key on PG, create a table from a SQL Server cli
 weight: 42
 ---
 
-A SQL Server client can create an encrypted permanent table on Mimus with an ordinary `CREATE TABLE`. The DBA supplies the key and the creation default. Applications then use their usual `INSERT`, `UPDATE` and `SELECT`. A migration can also select encryption for a single transaction. This guide covers the 19.0.1 candidate with the four accepted changes, tested over TDS 7.4 on Debian 13 x86-64 image `a3b80a5a99a1`. [Identify the build and patches](/docs/patches/mssql/#tde-increments)
+A SQL Server client can create an encrypted permanent table on Mimus with an ordinary `CREATE TABLE`. The DBA supplies the key and the creation default. Applications then use their usual `INSERT`, `UPDATE` and `SELECT`. A migration can also select encryption for a single transaction. The measurements below were taken over TDS 7.4 on the earlier Debian 13 amd64 component image `a3b80a5a99a1`. The same table and index changes are included in r4. [Identify the build and patches](/docs/reference/patches/mssql/#tde-increments)
 
 ## Prepare the key in the physical database {#prepare}
 

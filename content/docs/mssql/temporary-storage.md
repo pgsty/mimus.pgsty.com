@@ -4,7 +4,7 @@ description: "Use all three T-SQL temporary objects alongside encrypted permanen
 weight: 44
 ---
 
-**A runtime login with `heap` and enforcement off can read and write encrypted permanent tables and use table variables, `#` tables and `SELECT INTO #` on the same TDS connection.** The Mimus 19.0.1 candidate with the four accepted changes allows these temporary objects to reach disk in plaintext. Copying a row from an encrypted permanent table to a temporary table can put a plaintext copy in a file. [Deploy encrypted permanent tables](/docs/mssql/encrypted-tables/)
+**A runtime login with `heap` and enforcement off can read and write encrypted permanent tables and use table variables, `#` tables and `SELECT INTO #` on the same TDS connection.** In r4 these T-SQL temporary objects use ordinary PostgreSQL heap storage. Copying a row from an encrypted permanent table to a temporary table can put a plaintext copy in a file. [Deploy encrypted permanent tables](/docs/mssql/encrypted-tables/)
 
 ## Choose settings for the runtime login {#settings}
 
@@ -49,7 +49,7 @@ SELECT SUM(id) FROM @t;
 | Local temporary table | `CREATE TABLE #t(id int); INSERT INTO #t VALUES (7);` | 7. The second insert rolled back. |
 | Temporary `SELECT INTO` | `SELECT CAST(7 AS int) AS id INTO #s;` | 7. The second insert rolled back. |
 
-The release and assertion builds of the four-change candidate passed these cases. The same connection could execute the next statement after a constraint error handled with `TRY/CATCH`. A cursor still holding an inner `#` table could read its original rows after the procedure returned, while a new table with the same name held the caller’s own data. [Scope and reference handling](/docs/patches/mssql/#tde-increments)
+The release and assertion builds of the four-change candidate passed these cases. The same connection could execute the next statement after a constraint error handled with `TRY/CATCH`. A cursor still holding an inner `#` table could read its original rows after the procedure returned, while a new table with the same name held the caller’s own data. [Scope and reference handling](/docs/reference/patches/mssql/#tde-increments)
 
 ## Where temporary data reaches disk {#disk}
 

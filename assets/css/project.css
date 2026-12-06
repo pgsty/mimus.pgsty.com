@@ -1,63 +1,133 @@
-html[data-bs-theme=dark] .only-light,
-html:not([data-bs-theme=dark]) .only-dark {
+/* Mimus project styles — plain CSS loaded after OINK's stylesheet.
+   Scoped to .mimus-* classes, with light/dark helpers and table wrapping. */
+
+html[data-bs-theme="dark"] .only-light,
+html:not([data-bs-theme="dark"]) .only-dark {
   display: none;
 }
 
+html[data-bs-theme="dark"] img[src$="/icons/logo.svg"] {
+  filter: invert(1);
+}
+
+/* Detailed 9-layer kernel diagram inside /docs/concepts/architecture/ */
 .mimus-diagram {
   display: block;
   width: 100%;
   max-width: 560px;
   height: auto;
-  margin: 0.5rem auto 1.5rem;
+  margin: 1rem auto 1.75rem;
 }
 
+/* Home hero: brand title ("PGSTY MIMUS") + crisp value proposition subtitle + 2-line lead */
 .mimus-hero .td-landing-hero__glow {
   display: none;
 }
+
 .mimus-hero .td-landing-hero__title {
-  letter-spacing: -0.03em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
 }
+
+.mimus-hero .td-landing-hero__title > span:first-child {
+  font-size: clamp(2.35rem, 4.1vw, 3.85rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.mimus-hero .td-landing-hero__title > span:nth-child(2) {
+  font-size: clamp(0.98rem, 1.65vw, 1.44rem);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--bs-emphasis-color) 72%, var(--bs-link-color) 28%);
+}
+
+html[lang^="zh"] .mimus-hero .td-landing-hero__title > span:nth-child(2) {
+  letter-spacing: -0.005em;
+}
+
+@media (max-width: 767.98px) {
+  .mimus-hero .td-landing-hero__title > span {
+    white-space: normal;
+  }
+}
+
 .mimus-hero .td-landing-hero__lead {
-  max-width: 36rem;
+  max-width: 39rem;
+  line-height: 1.68;
+  margin-top: 0.85rem;
 }
+
+.mimus-hero .td-landing-hero__note {
+  line-height: 1.55;
+}
+
 .mimus-hero .td-landing-hero__media {
+  aspect-ratio: 688 / 520;
+  max-width: var(--td-hero-media-max, 560px);
+  transform: none;
   background-size: contain;
   background-position: center;
 }
 
-.mimus-protocols .td-landing-card,
-.mimus-layers .td-landing-card {
-  position: relative;
+.td-language-suggest a {
+  white-space: nowrap;
 }
-.mimus-protocols .td-landing-card a::after,
-.mimus-layers .td-landing-card a::after {
+
+/* Whole-card links and tabular port numerals for protocol & quadrant card grids */
+.mimus-protocols .td-landing-card,
+.mimus-quadrants .td-landing-card {
+  position: relative;
+  cursor: pointer;
+}
+
+.mimus-protocols .td-landing-card > .td-landing-card-link::after,
+.mimus-quadrants .td-landing-card > .td-landing-card-link::after {
   position: absolute;
   content: "";
   inset: 0;
+  border-radius: inherit;
 }
-.mimus-protocols .td-landing-card:focus-within,
-.mimus-layers .td-landing-card:focus-within {
+
+.mimus-protocols .td-landing-card > .td-landing-card-link:focus-visible,
+.mimus-quadrants .td-landing-card > .td-landing-card-link:focus-visible {
+  outline: none;
+}
+
+.mimus-protocols .td-landing-card:has(> .td-landing-card-link:focus-visible),
+.mimus-quadrants .td-landing-card:has(> .td-landing-card-link:focus-visible) {
   outline: 2px solid var(--bs-link-color);
   outline-offset: 3px;
 }
 
-.mimus-protocols .td-landing-card__meta {
+.mimus-protocols .td-landing-card__meta,
+.mimus-quadrants .td-landing-card__meta {
   font-variant-numeric: tabular-nums;
 }
 
-@media (min-width: 901px) and (max-width: 1240px) {
-  .mimus-protocols .td-landing-card-grid {
+@media (min-width: 768px) and (max-width: 1199.98px) {
+  .mimus-protocols .td-landing-card-grid,
+  .mimus-quadrants .td-landing-card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-.mimus-demo .td-landing-codeplate__head {
+
+/* Capabilities SQL panels: clean filename header without decorative window dots */
+.mimus-capabilities .td-landing-codeplate__head > span {
   display: none;
 }
-.mimus-demo .td-landing-codeplate pre {
-  padding: 1.4rem 1.5rem;
-  color: #e7e2d8;
+
+.mimus-capabilities .td-landing-codeplate .highlight,
+.mimus-capabilities .td-landing-codeplate .chroma {
+  margin: 0;
+  border: 0;
+  background: transparent;
 }
 
+/* Technical tables: prevent long digests and identifiers from overflowing */
 .td-content .td-table-scroll > table > :is(thead, tbody) > tr > :is(th, td) {
   overflow-wrap: break-word;
 }

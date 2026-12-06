@@ -5,7 +5,7 @@ weight: 40
 icon: fa-solid fa-diagram-project
 ---
 
-`pgsilo` 是 Silo 的 PostgreSQL 存储后端（位于 `internal/pgstore` 与 `cmd/pg-*`），以[服务型 API 协议](/docs/intro/architecture/#protocol-classes)方式提供 S3。无状态的 Silo 网关负责处理 S3 线协议、SigV4 认证、IAM 策略求值、加密以及控制台前端；PostgreSQL 保存对象正文、版本、分片上传状态、桶配置、IAM 状态以及后台维护租约。
+`pgsilo` 是 Silo 的 PostgreSQL 存储后端（位于 `internal/pgstore` 与 `cmd/pg-*`），以[服务型 API 协议](/docs/concepts/architecture/#protocol-classes)方式提供 S3。无状态的 Silo 网关负责处理 S3 线协议、SigV4 认证、IAM 策略求值、加密以及控制台前端；PostgreSQL 保存对象正文、版本、分片上传状态、桶配置、IAM 状态以及后台维护租约。
 
 ```mermaid
 flowchart LR

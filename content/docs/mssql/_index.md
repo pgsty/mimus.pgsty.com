@@ -1,15 +1,12 @@
 ---
-title: "SQL Server"
-description: "Connect SQL Server clients to Mimus 19.0.1 with Babelfish for PostgreSQL and assess a T-SQL application before migration."
-weight: 60
-icon: fa-brands fa-microsoft
-menus:
-  main:
-    identifier: docs-mssql
-    parent: docs
-    weight: 60
-    params:
-      icon: fa-brands fa-microsoft
+title: "MSSQL (Babelfish)"
+linkTitle: "MSSQL"
+description: "Connect MSSQL (SQL Server) clients to Mimus 19.0.1 over TDS 1433 via Babelfish for PostgreSQL and assess T-SQL workloads."
+weight: 80
+icon: fa-solid fa-server
+cascade:
+  theme_color: '#0b5cad'
+  theme_color_dark: '#78aef0'
 ---
 
 Mimus 19.0.1 implements SQL Server compatibility with **Babelfish for PostgreSQL**. SQL Server clients connect to a PostgreSQL backend over Tabular Data Stream (TDS, default TCP port 1433) and submit T-SQL. The DBA uses a native PostgreSQL connection (default 5432) to initialize Babelfish, inspect the physical tables and back up the cluster.
@@ -29,7 +26,7 @@ On Rocky Linux 10.3 x86-64, FreeTDS 1.5.18 logged in to `master`, inserted two r
 
 ## What the version identifies {#version}
 
-Mimus is based on PostgreSQL `REL_19_0`. Patch 400 imports the Babelfish kernel changes. Patch 401 ports them to PG19 and integrates the protocol handlers. The frozen nine-patch baseline has kernel tree `e94b1957f077` and Babelfish extension tree `7ae1f519a130`. The earlier connection and source-build examples in this manual used kernel tree `98c4dca860f0`. The encrypted-table and temporary-object guides use candidate image `a3b80a5a99a1` with additional patches. Check the kernel and extension trees together when identifying a build. [Candidate build manifest](/docs/patches/mssql/#tde-increments)
+The r4 kernel integrates Babelfish on PostgreSQL `REL_19_0` through layers 400 and 401. Match kernel tree `07fbb73680de` with Babelfish extension tree `891436a7f948`. Encrypted installations also require the paired pg_tde tree `c62d1e2dceae`. The FreeTDS walkthrough and encrypted-table measurements below retain their original build identities. [Source revisions](/docs/reference/patches/base/#components) · [r4 verification](/docs/reference/verification/#profiles)
 
 ## Upstream credit {#credits}
 

@@ -7,7 +7,7 @@ aliases: ["/docs/mysql/design/"]
 
 ## From TCP connection to table {#flow}
 
-Patch 300 imports the OpenHalo server hooks. At startup the preloaded extension registers a TCP listener. On connection, a PostgreSQL backend exchanges a MySQL handshake, chooses the native database configured in `mysql.database` and authenticates the PostgreSQL role. It checks for the extension in that database before accepting application SQL. The database name sent by the client selects a schema inside it. [300/301 kernel patches](/docs/patches/mysql/)
+Patch 300 imports the OpenHalo server hooks. At startup the preloaded extension registers a TCP listener. On connection, a PostgreSQL backend exchanges a MySQL handshake, chooses the native database configured in `mysql.database` and authenticates the PostgreSQL role. It checks for the extension in that database before accepting application SQL. The database name sent by the client selects a schema inside it. [300/301 kernel patches](/docs/reference/patches/mysql/)
 
 ## Parsing and execution {#translation}
 

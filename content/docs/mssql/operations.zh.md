@@ -13,7 +13,7 @@ weight: 50
 
 ## 选择实例边界 {#coexistence}
 
-TDS 与原生 PostgreSQL 入口可以并用。需要 MySQL 时，使用单独的实例和数据目录，即使两个应用连接不同的逻辑库也一样。同一实例内各库共享预加载配置、角色和启动依赖。[连接架构](/zh/docs/intro/architecture/#connections)
+TDS 与原生 PostgreSQL 入口可以并用。需要 MySQL 时，使用单独的实例和数据目录，即使两个应用连接不同的逻辑库也一样。同一实例内各库共享预加载配置、角色和启动依赖。[连接架构](/zh/docs/concepts/architecture/#connections)
 
 早期 Rocky x86-64 双节点研究实验曾同时加载两个方言、TDE 和 Spock。FreeTDS 与 PyMySQL 在预先建立的加密表上互读写，验证了该表的存储与复制路径。实际部署仍须逐实例选择兼容入口。[数据库映射](/zh/docs/mssql/mapping/) · [Spock 复制](/zh/docs/spock/)
 

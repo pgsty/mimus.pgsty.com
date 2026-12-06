@@ -5,7 +5,7 @@ weight: 40
 icon: fa-solid fa-diagram-project
 ---
 
-pgetcd implements an etcd v3 [service API protocol](/docs/intro/architecture/#protocol-classes) gateway over PostgreSQL. The Go process handles gRPC and tenant connections. The `pg_etcd` C extension owns storage semantics, and PostgreSQL stores all durable state.
+pgetcd implements an etcd v3 [service API protocol](/docs/concepts/architecture/#protocol-classes) gateway over PostgreSQL. The Go process handles gRPC and tenant connections. The `pg_etcd` C extension owns storage semantics, and PostgreSQL stores all durable state.
 
 Each gateway process serves one configured tenant on a fixed PostgreSQL primary. Multi-node high availability and automatic primary promotion are part of the post-MVP [HA roadmap](/docs/etcd/design/ha-roadmap/). See [Status](/docs/etcd/status/) for current validation boundaries.
 

@@ -1,16 +1,22 @@
 ---
 title: pgEdge 上游手册
+linkTitle: pgEdge 套件
 description: pgEdge 核心扩展文档索引。
 weight: 40
 type: docs
+sidebar_root_for: self
+sidebar_root_link_self: true
 cascade:
   type: docs
+  theme_color: '#4c4ca6'
+  theme_color_dark: '#a5a5f3'
   upstream_source: pgedge
 upstream_source: pgedge
 upstream_link: https://github.com/pgEdge/spock/tree/d05e2e2b6a82796d86e3c16ffb0d3fc38b1b329c
 icon: fa-solid fa-share-nodes
 ---
 
+> [!NOTE] pgEdge 上游参考文集
 > 本手册的 Spock 主版本为 6.0.0-beta.2，另收录 5.0 系列维护说明。Mimus 的部署、参数和恢复步骤见 [Spock 5.0.15](/zh/docs/spock/)。
 
 四个扩展围绕分布式 PostgreSQL 的具体任务协作。先从 Spock 建立复制，再根据应用需要加入全局 ID、大对象复制与会话保护。

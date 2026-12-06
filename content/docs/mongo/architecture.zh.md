@@ -5,9 +5,9 @@ weight: 10
 icon: fa-solid fa-diagram-project
 ---
 
-与 SQL Server 或 MySQL 不同，PostgreSQL 上的 MongoDB 支持属于**服务型 API 协议**（见[架构](/docs/intro/architecture/#protocol-classes)）：不需要内核补丁，也不需要分叉 PostgreSQL。无状态网关在 TCP `27017` 端口监听，向客户端驱动和 `mongosh` 提供 MongoDB 线协议，并将请求翻译为对原生 PostgreSQL 内 **DocumentDB** 扩展的 SQL 函数调用。
+与 SQL Server 或 MySQL 不同，PostgreSQL 上的 MongoDB 支持属于**服务型 API 协议**（见[架构](/docs/concepts/architecture/#protocol-classes)）：不需要内核补丁，也不需要分叉 PostgreSQL。无状态网关在 TCP `27017` 端口监听，向客户端驱动和 `mongosh` 提供 MongoDB 线协议，并将请求翻译为对原生 PostgreSQL 内 **DocumentDB** 扩展的 SQL 函数调用。
 
-在 Mimus 中，MongoDB 处于**规划中**（P2）。各个组件已能在未修改的 PostgreSQL 16–18 上运行，并由 Pigsty 的 `mongo` 配置模板打包交付；但 Mimus 尚未集成网关，也尚未在 Mimus 补丁内核上测试 DocumentDB 扩展。
+以下架构介绍沿用早期 PG18 研究中的 Pigsty 组合。19.0.1-r4 在 Debian 13 amd64 上选用 DocumentDB 自带的单节点网关。[r4 验证范围](/zh/docs/concepts/architecture/#documentdb)
 
 ## 两层架构 {#layers}
 
@@ -72,11 +72,11 @@ FROM documentdb_api_catalog.bson_aggregation_find(
 
 `documentdb_core.bson` 的比较、数值与索引语义遵循 MongoDB BSON 规范，不等同于 PostgreSQL 原生 `jsonb`。文档集合上的索引应通过 DocumentDB API 或连接网关的 MongoDB 客户端创建和管理，不要直接基于内部运算符类手工建索引。
 
-## Mimus 集成待定的问题 {#open-questions}
+## 早期研究提出的问题 {#open-questions}
 
-Mimus 目前不提供 MongoDB 端点，也尚未在 Mimus 内核上测试 DocumentDB。在将 MongoDB 从**规划中**推进为 Mimus 集成协议之前，还需解决四项问题：
+以下是 2026 年 11 月 PG18 研究记录中的四个待定事项。当时的网关和二进制兼容性设想仅适用于该记录。
 
 1. **默认网关选型**：Pigsty 的 `mongo` 模板目前以 Docker 应用形式部署 **FerretDB**（`ghcr.io/ferretdb/ferretdb:2.7.0`）对接 `documentdb`，而 DocumentDB 上游也维护了自己的 Rust 网关。Mimus 需要决定默认随发行物提供哪一个网关，以及如何与 `pgredis`、`pgetcd`、`pgsilo` 统一编排和监控。
-2. **Mimus 1 内核兼容性验证**：2026-11-07 的 11 扩展冒烟矩阵未包含 `pg_documentdb_core`、`pg_documentdb` 与 `pg_documentdb_extended_rum`（见[扩展兼容矩阵](/docs/kernel/extensions/)）。由于 Mimus 1 与官方 PostgreSQL 18 保持等级 A 二进制兼容（见 [ABI 兼容性](/docs/kernel/abi/)），PGDG 与 Pigsty 现成的 `documentdb` 软件包预期可直接加载，但需纳入 CI 实测确认。
-3. **认证与角色映射**：FerretDB 通过 PostgreSQL 校验口令（`FERRETDB_AUTH: true`），但尚未实现 MongoDB 基于角色的授权体系；DocumentDB `1.0-0` 的自定义角色 CRUD 默认也处于关闭状态。在[统一认证](/docs/intro/auth/)设计中如何把 MongoDB 用户映射到 PostgreSQL 角色与 `pg_hba.conf` 仍待确定。
+2. **Mimus 1 内核兼容性验证**：2026-11-07 的 11 扩展冒烟矩阵未包含 `pg_documentdb_core`、`pg_documentdb` 与 `pg_documentdb_extended_rum`（见[扩展兼容矩阵](/docs/guides/extensions/)）。由于 Mimus 1 与官方 PostgreSQL 18 保持等级 A 二进制兼容（见 [ABI 兼容性](/docs/guides/extensions/#abi)），PGDG 与 Pigsty 现成的 `documentdb` 软件包预期可直接加载，但需纳入 CI 实测确认。
+3. **认证与角色映射**：FerretDB 通过 PostgreSQL 校验口令（`FERRETDB_AUTH: true`），但尚未实现 MongoDB 基于角色的授权体系；DocumentDB `1.0-0` 的自定义角色 CRUD 默认也处于关闭状态。在[统一认证](/docs/guides/instance-planning/#auth)设计中如何把 MongoDB 用户映射到 PostgreSQL 角色与 `pg_hba.conf` 仍待确定。
 4. **遥测默认开关**：Pigsty 的 FerretDB 模板默认设置 `FERRETDB_TELEMETRY: disabled`；DocumentDB 官方容器镜像默认开启遥测（需设 `DOCUMENTDB_USAGE_TELEMETRY=false` 或 `DO_NOT_TRACK=1` 关闭，原生 RPM/DEB 扩展包不受影响）。Mimus 打包时需确保默认关闭遥测。

@@ -2,6 +2,7 @@
 <html lang="{{ site.Language.Locale }}">
 <head>
   <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
   <title>{{ .Page.LinkTitle }}</title>
   <link rel="canonical" href="{{ .Permalink }}">
   {{ $target := (urls.Parse .Permalink).RequestURI }}

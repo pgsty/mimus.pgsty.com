@@ -29,7 +29,7 @@ MySQL 和 SQL Server 是会话型协议：一个连接、一个会话、一个�
 pgetcd、pgsilo 把数据模型放在扩展或 schema 里，在网关里终结协议、多路复用连接。它们在原生 PostgreSQL 上就能运行，
 并入 Mimus 靠的是打包、配置和统一运维，而不是改内核。
 
-于是内核只开一扇门，留给会话型协议。见[架构](/docs/intro/architecture/)。
+于是内核只开一扇门，留给会话型协议。见[架构](/docs/concepts/architecture/)。
 
 ## 难的是 ABI，不是代码 {#abi}
 
@@ -40,7 +40,7 @@ MySQL、TDS、OrioleDB 和 `pg_tde`，各自的测试都通过了。能跑起来
 任何一个，现成的扩展包就会崩溃或报错，所有扩展都得针对 Mimus 重编。这样 Mimus 在每个构建矩阵里都会变成一个
 独立的大版本。
 
-所以[路线图](/docs/intro/roadmap/)是这样定的：
+所以[路线图](/docs/reference/verification/)是这样定的：
 
 - **Mimus 1** 保持 PostgreSQL 的 ABI：协议钩子加 Percona 存储层补丁。支持 MySQL、Redis、etcd、S3，
   直接使用现有扩展包。
@@ -51,6 +51,6 @@ MySQL、TDS、OrioleDB 和 `pg_tde`，各自的测试都通过了。能跑起来
 
 Mimus 的卖点是：MySQL 或 SQL Server 客户端可以用上 PostgreSQL 扩展提供的能力，比如 PostGIS 几何类型、pgvector
 检索、Citus 分布式。这一点还没有人测过。五套凭据体系的统一认证、故障切换时的行为、协议钩子本身的开销，也都还是
-开放问题。[验证状态](/docs/intro/status/)一页持续维护这份清单。
+开放问题。[验证状态](/docs/reference/verification/)一页持续维护这份清单。
 
 本站收集已有的东西，也标明还没有的东西。每个协议栏目都写明了它的来源项目进展到哪一步。

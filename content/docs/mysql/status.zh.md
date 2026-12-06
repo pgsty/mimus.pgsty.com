@@ -13,7 +13,7 @@ weight: 60
 | 尚未执行 SQL 就登录失败 | 用 **PostgreSQL 目标库名**、角色、客户端 IP 和 TLS 模式核对首条匹配的 HBA 规则。检查角色的 `LOGIN`、口令有效期及验证器类型。 | 修正规则并重载 HBA，重新连接并校验证书。SHA-2 缓存未命中时使用 TLS，或使用已配置 RSA 交换的客户端。 |
 | 普通角色被提示需要安装扩展 | 在 `psql` 查 `SHOW mysql.database`，再连接该库检查 `pg_extension`。 | 超级用户在目标库执行 `CREATE EXTENSION pg_mysql`，并为应用角色授予所需 schema 权限。 |
 | 能登录但看不到表 | 对照 MySQL 的 `SELECT DATABASE()`、原生 `SELECT current_database()` 和表所在的 schema。 | MySQL 中使用 `USE app`；原生连接进入目标库并用 `app.notes` 等限定名访问。 |
-| 找不到模块，或移除预加载项后实例拒绝启动 | 查对应安装的 `pg_config --pkglibdir`、预加载列表与启动日志。安装 MySQL 对象后，集群可在 `mimus_required_features` 中记录 `mysql`。 | 恢复配套内核、模块及预加载设置。若只想关闭端口，可设 `mysql.listener_on=off` 后重启，保留必需的回调。[内核检查](/zh/docs/patches/mysql/) |
+| 找不到模块，或移除预加载项后实例拒绝启动 | 查对应安装的 `pg_config --pkglibdir`、预加载列表与启动日志。安装 MySQL 对象后，集群可在 `mimus_required_features` 中记录 `mysql`。 | 恢复配套内核、模块及预加载设置。若只想关闭端口，可设 `mysql.listener_on=off` 后重启，保留必需的回调。[内核检查](/zh/docs/reference/patches/mysql/) |
 
 ## 结果不符或恢复失败 {#gaps}
 

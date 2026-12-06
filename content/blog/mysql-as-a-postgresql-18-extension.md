@@ -23,7 +23,7 @@ An audit of the openHalo 1.0 tree (`v1.0-pg14`, commit `f9aedb8`, closest to ups
 | Legacy remnants | Trimmed from commercial Halo; kept Oracle fields (`proaccess`), backported `MERGE` and TDS tags | Extra surface area to untangle against native PG 15–18 features |
 {.wide}
 
-Between PostgreSQL 14 and 18, `MERGE` landed natively, `Value` nodes became `A_Const` unions, `returningList` became `ReturningClause`, `GrantRoleStmt` and `PartitionStrategy` changed, `varatt.h` split out, and dozens of analyzer and executor signatures shifted. Rebasing 320 scattered kernel files would have produced another isolated fork that could not load PGDG extension packages, and the same cost would recur on PostgreSQL 19. See [From openHalo 1.0](/docs/mysql/design/from-openhalo-1/).
+Between PostgreSQL 14 and 18, `MERGE` landed natively, `Value` nodes became `A_Const` unions, `returningList` became `ReturningClause`, `GrantRoleStmt` and `PartitionStrategy` changed, `varatt.h` split out, and dozens of analyzer and executor signatures shifted. Rebasing 320 scattered kernel files would have produced another isolated fork that could not load PGDG extension packages, and the same cost would recur on PostgreSQL 19. See [From openHalo 1.0](/docs/mysql/architecture/#openhalo-1).
 
 ## A 12-file protocol hook and the aux_mysql extension {#hook-and-extension}
 
@@ -47,7 +47,7 @@ aux_mysql (contrib/aux_mysql)
 
 ### The kernel protocol hook {#protocol-hook}
 
-The [protocol hook](/docs/kernel/protocol-hook/) (`pg18-protocol-hooks.patch`, commit `c4b3cbe` on PostgreSQL 18.6) modifies 12 files (`+357/−18` lines, including 181 lines in the new `protocol_extension.c` and `protocol_extension.h`). It intercepts only the boundary where a backend talks to its client:
+The [protocol hook](/docs/reference/patches/mysql/) (`pg18-protocol-hooks.patch`, commit `c4b3cbe` on PostgreSQL 18.6) modifies 12 files (`+357/−18` lines, including 181 lines in the new `protocol_extension.c` and `protocol_extension.h`). It intercepts only the boundary where a backend talks to its client:
 
 - **Listener registration (`postmaster.c`, `protocol_extension.c`)**: `RegisterProtocolExtension()` and `ListenServerPortForProtocol()` bind port 3306 in `_PG_init` and pass `ClientSocket.protocol_id` to forked backends.
 - **Startup and authentication (`backend_startup.c`, `postinit.c`)**: `start` performs the foreign handshake and sets `MyBackendType = B_BACKEND`; `authenticate` replaces `ClientAuthentication()` once shared catalogs are readable.
@@ -77,9 +77,9 @@ Keeping dialect semantics out of the kernel preserves binary compatibility with 
 | openHalo 1.0 (PG 14) | ~320 files + ~110k added lines | `DestReceiver`, `pg_proc`, `N_ACL_RIGHTS` | — | Incompatible with stock PG 14 |
 {.wide}
 
-The protocol hook changes no parse node, no catalog table and no exported function signature. Its only structure change appends `int protocol_id` to `ClientSocket` in `src/include/libpq/libpq-be.h` (`sizeof(ClientSocket)` grows from 144 to 152 bytes), a structure passed only between `postmaster.c`, `launch_backend.c` and `backend_startup.c`. Stock PGDG and Pigsty PG 18 packages—PostGIS 3.6, `pgvector` 0.8, Citus 14.3, TimescaleDB 2.31, `pg_cron`, `orafce`, VectorChord, `vchord_bm25`, `pg_search`, `pg_graphql` and `pgs3`—loaded and passed smoke tests unchanged ([ABI compatibility](/docs/kernel/abi/), [Extension matrix](/docs/kernel/extensions/)).
+The protocol hook changes no parse node, no catalog table and no exported function signature. Its only structure change appends `int protocol_id` to `ClientSocket` in `src/include/libpq/libpq-be.h` (`sizeof(ClientSocket)` grows from 144 to 152 bytes), a structure passed only between `postmaster.c`, `launch_backend.c` and `backend_startup.c`. Stock PGDG and Pigsty PG 18 packages—PostGIS 3.6, `pgvector` 0.8, Citus 14.3, TimescaleDB 2.31, `pg_cron`, `orafce`, VectorChord, `vchord_bm25`, `pg_search`, `pg_graphql` and `pgs3`—loaded and passed smoke tests unchanged ([ABI compatibility](/docs/guides/extensions/#abi), [Extension matrix](/docs/guides/extensions/)).
 
-On 2026-11-07 (EL9 aarch64, `--enable-debug --enable-cassert`), the hook and extension also ported across five other PostgreSQL trees ([On other kernels](/docs/mysql/design/other-kernels/), [PostgreSQL 19](/docs/kernel/pg19/)):
+On 2026-11-07 (EL9 aarch64, `--enable-debug --enable-cassert`), the hook and extension also ported across five other PostgreSQL trees ([On other kernels](/docs/mysql/architecture/#matrix), [PostgreSQL 19](/docs/reference/patches/base/)):
 
 - **OrioleDB (`patches18_4` on PG 18.6)** and **Percona Server for PG 18.4.2**: **0 conflicts**. Mapping `ENGINE=OrioleDB` to `orioledb` and `ENCRYPTION='Y'` to `pg_tde`'s `tde_heap` exposed a cross-extension bug: `pg_tde` decides whether a new file is encrypted in a `ddl_command_start` event trigger, whereas `aux_mysql` ran decomposed `ALTER TABLE` commands with `PROCESS_UTILITY_SUBCOMMAND`, skipping event triggers and writing `ALTER TABLE ... ENCRYPTION='Y'` files in cleartext. Switching `mys_utility.c` to `PROCESS_UTILITY_QUERY` fixed the bypass.
 - **IvorySQL 5.6 (PG 18.6)**: **2 context conflicts**. After dropping `aux_mysql`'s unused `sys` schema, keeping existing `varchar → bigint` casts and combining `shared_preload_libraries`, one instance served Oracle (1521), MySQL (3317) and PostgreSQL (5443).

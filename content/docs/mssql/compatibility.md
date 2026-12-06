@@ -9,9 +9,19 @@ weight: 40
 | Client or API | Observed result | What to check for an application |
 | --- | --- | --- |
 | FreeTDS 1.5.18 `tsql`, TDS 7.4 | On the matching Rocky x86-64 build, password login, logical database selection, table DDL, two-row DML, a procedure call and TLS 1.2 worked. | Run the actual result sets and parameter types through the driver used in production. |
-| Microsoft JDBC 8.2.2.jre8 `SQLServerBulkCopy` | On a preceding integrated PG19 build with the same Babelfish extension tree, two integers reached an encrypted table. PG read 2 and 40. The bulk test used `databaseName=master;encrypt=false` on loopback. | Check server-side row counts and values. Re-test with the deployed JDBC version, TLS settings and real column types. |
+| Microsoft JDBC 8.2.2.jre8 `SQLServerBulkCopy` | On a preceding integrated PG19 build from the earlier connection tests, two integers reached an encrypted table. PG read 2 and 40. The bulk test used `databaseName=master;encrypt=false` on loopback. | Check server-side row counts and values. Re-test with the deployed JDBC version, TLS settings and real column types. |
 | FreeTDS 1.3.17 `freebcp` | On the standalone PG19 port and upstream beta, the utility reported two rows copied. The server rejected the bulk packet and stored zero. | Reconcile counts on the target. Use the exercised JDBC bulk path or parameterized inserts after testing them with the application. |
 | `sqlcmd`, SSMS, .NET SqlClient, ODBC and Python drivers | Upstream documents SQL Server clients. There is no complete application or driver-suite result for these tools on this Mimus build. | Check prepared RPCs, output parameters, result-set metadata, connection pooling and reset, cancellation and reconnect with the exact client version. |
+
+## Application and ORM checks {#applications}
+
+The Babelfish patches included in r4 were compared with SQL Server 17.0.5065.9 at compatibility level 170 on an earlier Debian 13 amd64 component build. All 147 targeted scalar results matched, including UTF-16 byte lengths and selected binary and date conversions. EF Core SQL Server 8.0.11 with Microsoft.Data.SqlClient 5.1.6 completed single-row CRUD, optimistic concurrency, pagination, commit and rollback as an ordinary schema owner.
+
+| Workload | Observed behavior and migration action |
+| --- | --- |
+| Four generated keys in one `SaveChanges()` | The default `MERGE … OUTPUT` failed. With `MaxBatchSize(1)`, four distinct keys matched four committed rows. |
+| Reverse engineering a filtered unique index | The provider saw the uniqueness but returned a null filter. Preserve the original predicate in the migration. |
+| Deployment preflight | Writes reached the database under `NOEXEC`, `SHOWPLAN_XML`, `FMTONLY` and SqlClient `SchemaOnly`. Use an isolated database for preflight scripts containing writes. |
 
 ## Procedures and batches {#procedures}
 

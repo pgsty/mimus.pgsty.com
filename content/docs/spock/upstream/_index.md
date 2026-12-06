@@ -1,16 +1,22 @@
 ---
 title: pgEdge upstream manuals
+linkTitle: pgEdge Suite
 description: Documentation for core pgEdge extensions.
 weight: 40
 type: docs
+sidebar_root_for: self
+sidebar_root_link_self: true
 cascade:
   type: docs
+  theme_color: '#4c4ca6'
+  theme_color_dark: '#a5a5f3'
   upstream_source: pgedge
 upstream_source: pgedge
 upstream_link: https://github.com/pgEdge/spock/tree/d05e2e2b6a82796d86e3c16ffb0d3fc38b1b329c
 icon: fa-solid fa-share-nodes
 ---
 
+> [!NOTE] Upstream pgEdge reference collection
 > The upstream Spock manual covers 6.0.0-beta.2 and includes 5.0 maintenance notes. For deployment, configuration and recovery on Mimus, use [Spock 5.0.15](/docs/spock/).
 
 Four extensions address concrete tasks in distributed PostgreSQL. Start with Spock replication, then add identifiers, large-object replication, and session protection as your application needs them.

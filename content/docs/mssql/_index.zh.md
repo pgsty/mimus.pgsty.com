@@ -1,15 +1,12 @@
 ---
-title: "SQL Server"
-description: "通过 Babelfish for PostgreSQL 连接 Mimus 19.0.1，在迁移前评估 T-SQL 应用。"
-weight: 60
-icon: fa-brands fa-microsoft
-menus:
-  main:
-    identifier: docs-mssql
-    parent: docs
-    weight: 60
-    params:
-      icon: fa-brands fa-microsoft
+title: "MSSQL (Babelfish)"
+linkTitle: "MSSQL"
+description: "通过 Babelfish for PostgreSQL 在 TDS 1433 端口接入 MSSQL（SQL Server）客户端，评估与迁移 T-SQL 应用。"
+weight: 80
+icon: fa-solid fa-server
+cascade:
+  theme_color: '#0b5cad'
+  theme_color_dark: '#78aef0'
 ---
 
 Mimus 19.0.1 的 SQL Server 兼容能力由 **Babelfish for PostgreSQL** 实现。SQL Server 客户端通过 TDS（Tabular Data Stream，默认 TCP 1433）连接 PostgreSQL 后端，提交 T-SQL。DBA 通过 PostgreSQL 原生连接（默认 5432）初始化 Babelfish、检查物理表并备份集群。
@@ -29,7 +26,7 @@ Mimus 19.0.1 的 SQL Server 兼容能力由 **Babelfish for PostgreSQL** 实现�
 
 ## 如何识别本版 {#version}
 
-Mimus 基于 PostgreSQL `REL_19_0`。400 引入 Babelfish 内核改动，401 完成 PG19 移植和协议整合。冻结九层基线的内核树为 `e94b1957f077`，配套 Babelfish 扩展树为 `7ae1f519a130`。本手册的早期连接和编译示例使用内核树 `98c4dca860f0`。持久表加密与临时对象两篇专题使用带后续增量的候选镜像 `a3b80a5a99a1`。核对制品时请同时检查内核和扩展。[候选构建清单](/zh/docs/patches/mssql/#tde-increments)
+r4 以 PostgreSQL `REL_19_0` 为底座，内核第 400、401 层接入 Babelfish。内核树 `07fbb73680de` 配套 Babelfish 扩展树 `891436a7f948`。启用加密还需 pg_tde 树 `c62d1e2dceae`。手册中的 FreeTDS 连接示例和加密表测量保留各自的实测构建记录。[配套源码](/zh/docs/reference/patches/base/#components) · [r4 验证范围](/zh/docs/reference/verification/#profiles)
 
 ## 上游署名 {#credits}
 

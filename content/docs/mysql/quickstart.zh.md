@@ -8,8 +8,15 @@ weight: 10
 
 ## 安装配套内核和扩展 {#build}
 
-本例从两个本地仓库构建 `19.0.1-r4` 内核和 MySQL 扩展，`pgsty/mimus` 位于 `mimus/`，`pgsty/pg_mysql` 位于 `pg_mysql/`。候选分支尚待上传。请管理员先准备一个构建用户可写的全新安装前缀 `/usr/mimus-19`，再以构建用户在两个仓库的共同上级目录打开 Bash。Debian 13 上的构建依赖为 `build-essential`、`git`、`tar`、`bison`、`flex`、`perl`（含 FindBin）、`pkg-config`、`libicu-dev`、`libssl-dev`、`libreadline-dev` 和 `zlib1g-dev`。
+本例从公开仓库构建 `19.0.1-r4` 内核和 MySQL 扩展。在空目录中取得两份源码。若两个仓库已在本地且包含下列提交，可直接核对源码树。
 {#rpm}
+
+```bash
+git clone https://github.com/pgsty/mimus.git
+git clone https://github.com/pgsty/pg_mysql.git
+```
+
+请管理员先准备一个构建用户可写的全新安装前缀 `/usr/mimus-19`，再以构建用户在两个仓库的共同上级目录打开 Bash。Debian 13 上的构建依赖为 `build-essential`、`git`、`tar`、`bison`、`flex`、`perl`（含 FindBin）、`pkg-config`、`libicu-dev`、`libssl-dev`、`libreadline-dev` 和 `zlib1g-dev`。
 
 ```bash
 set -euo pipefail

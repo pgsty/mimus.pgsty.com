@@ -8,8 +8,15 @@ This walkthrough uses a fresh Linux instance, a local PostgreSQL administrator a
 
 ## Install the matching server and extension {#build}
 
-This example builds the `19.0.1-r4` server and MySQL extension from two local repositories, `pgsty/mimus` in `mimus/` and `pgsty/pg_mysql` in `pg_mysql/`. The candidate branches are pending upload. Run the commands in Bash from their common parent directory. Have the administrator prepare a fresh `/usr/mimus-19` prefix writable by the build user. On Debian 13 the build uses `build-essential`, `git`, `tar`, `bison`, `flex`, `perl` (including FindBin), `pkg-config`, `libicu-dev`, `libssl-dev`, `libreadline-dev` and `zlib1g-dev`.
+Build the `19.0.1-r4` server and MySQL extension from the public repositories. In an empty working directory, fetch both sources. If you already have the two clones and the commits below, start at the tree checks.
 {#rpm}
+
+```bash
+git clone https://github.com/pgsty/mimus.git
+git clone https://github.com/pgsty/pg_mysql.git
+```
+
+Run the following in Bash from the parent of both clones. Have the administrator prepare a fresh `/usr/mimus-19` prefix writable by the build user. On Debian 13 the build uses `build-essential`, `git`, `tar`, `bison`, `flex`, `perl` (including FindBin), `pkg-config`, `libicu-dev`, `libssl-dev`, `libreadline-dev` and `zlib1g-dev`.
 
 ```bash
 set -euo pipefail

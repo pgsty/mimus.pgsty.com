@@ -1,12 +1,10 @@
 ---
-draft: true
 title: Redis
 description: "Redis commands through the pgredis gateway, with data in PostgreSQL tables."
-weight: 60
+weight: 100
 icon: fa-solid fa-bolt
 sidebar_root_for: self
 cascade:
-  draft: true
   theme_color: '#b42318'
   theme_color_dark: '#f28b82'
 ---
@@ -60,4 +58,4 @@ pgredis is developed by PGSTY and pgredis contributors. Redis is a trademark of 
 with Redis Ltd.
 
 Pages in this section adapt the pgredis companion documentation, © PGSTY and pgredis contributors, CC BY 4.0;
-see [Licence and attribution](/about/license/#adapted).
+see [Licence and attribution](/license/#adapted).

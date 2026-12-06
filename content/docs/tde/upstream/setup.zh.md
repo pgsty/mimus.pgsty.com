@@ -15,7 +15,7 @@ weight: 230
 upstream_source: percona-20261121
 ---
 
-> 本页的软件包和支持矩阵适用于 Percona PostgreSQL。在 Mimus 上使用与内核配套构建的 pg_tde。[Mimus 操作说明](/zh/docs/patches/base/#components)
+> 本页的软件包和支持矩阵适用于 Percona PostgreSQL。在 Mimus 上使用与内核配套构建的 pg_tde。[Mimus 操作说明](/zh/docs/reference/patches/base/#components)
 
 使用 `pg_tde` 加密数据之前，必须启用扩展，并配置 PostgreSQL 在启动时加载它。这确保加密操作所需的钩子和共享内存可用。
 

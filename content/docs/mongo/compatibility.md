@@ -5,7 +5,7 @@ weight: 30
 icon: fa-solid fa-list-check
 ---
 
-Mimus does not ship a MongoDB endpoint yet, and the DocumentDB extension stack has not been tested on the Mimus kernel. MongoDB compatibility in this architecture comes from two upstream projects—**DocumentDB** (`documentdb/documentdb`) and the wire-protocol gateway (**FerretDB** or DocumentDB's own gateway)—each covering a distinct layer.
+This page describes the earlier PG18 stack. DocumentDB and its wire-protocol gateway implement different parts of MongoDB compatibility. The FerretDB and DocumentDB versions below belong to that upstream environment. The 19.0.1-r4 checks used the standalone DocumentDB gateway. [Current verification scope](/docs/concepts/architecture/#documentdb)
 
 For the authoritative, version-specific command and operator matrices, consult the upstream documentation:
 
@@ -36,4 +36,4 @@ Based on the DocumentDB `1.0-0` PostgreSQL packages shipped by PGDG and Pigsty (
   - In Pigsty's `mongo` template, FerretDB enables authentication (`FERRETDB_AUTH: true`) and checks credentials against PostgreSQL roles, but **does not implement MongoDB role-based authorization**. MongoDB roles cannot be used to isolate privileges.
   - In DocumentDB `1.0-0`, custom role CRUD and post-join nested `$lookup` remain disabled by default behind feature flags.
 - **Version matching across components**: `documentdb`, `documentdb_core` and `documentdb_extended_rum` must come from the same release line, and release upgrade SQL must be applied when updating existing databases. Because FerretDB releases specify a preferred DocumentDB version, run an authenticated CRUD smoke test after upgrading either FerretDB or `documentdb`.
-- **Untested on the Mimus kernel**: neither `documentdb` nor FerretDB has been tested on the Mimus patched kernel or alongside the MySQL and TDS protocol extensions.
+- r4 selects one compatibility protocol per instance. The [connections guide](/docs/concepts/architecture/#documentdb) documents the single-node DocumentDB gateway and logical restore checks.

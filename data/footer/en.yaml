@@ -1,0 +1,32 @@
+brand:
+  tagline: One PostgreSQL 19.x, Many Wire Protocols.
+  slogan: Shared tables with PG TDE, pgEdge multi-master replication and extensions.
+columns:
+  - title: Documentation
+    links:
+      - { label: Tutorials, url: /docs/tutorials/ }
+      - { label: How-to Guides, url: /docs/guides/ }
+      - { label: Concepts, url: /docs/concepts/ }
+      - { label: Reference, url: /docs/reference/ }
+      - { label: Verification, url: /docs/reference/verification/ }
+  - title: Capabilities & SQL
+    links:
+      - { label: PG TDE, url: /docs/tde/ }
+      - { label: pgEdge, url: /docs/spock/ }
+      - { label: MySQL, url: /docs/mysql/ }
+      - { label: MSSQL, url: /docs/mssql/ }
+      - { label: MongoDB, url: /docs/mongo/ }
+  - title: Service Gateways
+    links:
+      - { label: Redis, url: /docs/redis/ }
+      - { label: etcd, url: /docs/etcd/ }
+      - { label: S3, url: /docs/s3/ }
+      - { label: Kafka, url: /docs/kafka/ }
+      - { label: Protocol Matrix, url: /docs/reference/matrix/ }
+  - title: Project
+    links:
+      - { label: Release Notes, url: /release/ }
+      - { label: Blog, url: /blog/ }
+      - { label: License, url: /license/ }
+      - { label: GitHub, url: 'https://github.com/pgsty/mimus', external: true }
+      - { label: PG.CENTER, url: 'https://doc.pg.center/', external: true }

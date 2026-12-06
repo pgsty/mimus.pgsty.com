@@ -1,15 +1,28 @@
-# Mimus documentation site. Edit landing sections in content/_index{,.zh}.md.
-# The Oink theme is pinned in go.mod.
+# Mimus documentation site — the only site configuration file.
+# Landing sections live in data/home/<lang>.yaml; footer columns live in data/footer/<lang>.yaml.
+# OINK v1.9.0 is pinned in go.mod.
 
 title: &siteTitle Mimus
 baseURL: https://mimus.pgsty.com/
 defaultContentLanguage: en
 defaultContentLanguageInSubdir: false
-enableGitInfo: false
+defaultContentVersion: v19.0.1
+defaultContentVersionInSubdir: false
+versions:
+  v19.0.1: { weight: 1 }
+
+enableGitInfo: true
 enableRobotsTXT: true
 enableEmoji: true
 timeZone: Asia/Shanghai
 capitalizeListTitles: false
+
+frontmatter:
+  lastmod:
+    - lastmod
+    - ':git'
+    - date
+    - publishDate
 
 languages:
   en:
@@ -18,8 +31,213 @@ languages:
     weight: 1
     title: *siteTitle
     params:
-      description: PostgreSQL 19.0 with PG TDE, Spock replication, MySQL and SQL Server connectivity.
+      description: One PostgreSQL 19.x, Many Wire Protocols. MySQL, MSSQL, MongoDB, Redis, etcd and S3 on shared tables with PG TDE, pgEdge and extensions.
+      version_menu: Manual edition
       footer_center_info: '[CC BY 4.0](/license/) · Built with [OINK](https://oink.pgsty.com/)'
+      ui:
+        page_context_menu:
+          links:
+            - { name: Markdown index, url: llms.txt, icon: fa-solid fa-list }
+            - { name: Full manual (LLM), url: docs/llms-full.txt, icon: fa-solid fa-file-lines }
+        command_palette:
+          commands:
+            - id: tutorials
+              title: Quick-Start Tutorials
+              description: Build Mimus 19.0.1, share MySQL & PG tables, encrypt data and run active-active labs
+              url: /docs/tutorials/
+              icon: fa-solid fa-graduation-cap
+              keywords: [tutorial, quickstart, build, source, start, lab]
+            - id: guides
+              title: Operational How-to Guides
+              description: Plan ports and auth, run encrypted backups, build extensions and manage failover
+              url: /docs/guides/
+              icon: fa-solid fa-screwdriver-wrench
+              keywords: [guide, howto, operations, backup, repack, extensions, failover]
+            - id: concepts
+              title: Architecture & Concepts
+              description: Protocol hooks vs stateless gateways, instance isolation and feature locks
+              url: /docs/concepts/
+              icon: fa-solid fa-diagram-project
+              keywords: [architecture, concepts, hook, gateway, isolation, exclusions]
+            - id: protocol_matrix
+              title: Protocol & Capability Matrix
+              description: Compare all eight wire protocols, ports, kernel layers and statuses
+              url: /docs/reference/matrix/
+              icon: fa-solid fa-table-list
+              keywords: [matrix, protocols, ports, reference, status, '5432']
+            - id: tde_manual
+              title: PG TDE Encryption Manual
+              description: Encrypt tables, indexes, TOAST and WAL with Percona pg_tde 2.3
+              url: /docs/tde/
+              icon: fa-solid fa-lock
+              keywords: [tde, encryption, pg_tde, tde_heap, keyring, vault, kmip, wal]
+            - id: pgedge_manual
+              title: pgEdge Multi-Master Manual
+              description: Configure active-active logical replication with Spock 5.0.15
+              url: /docs/spock/
+              icon: fa-solid fa-network-wired
+              keywords: [pgedge, spock, replication, multi-master, conflict, failover]
+            - id: mysql_manual
+              title: MySQL Protocol Manual
+              description: Connect MySQL drivers on port 3306 via OpenHalo hooks and pg_mysql 1.0
+              url: /docs/mysql/
+              icon: fa-solid fa-fish
+              keywords: [mysql, openhalo, pg_mysql, '3306', dialect, drivers]
+            - id: mssql_manual
+              title: MSSQL (Babelfish) Manual
+              description: Serve TDS connections on port 1433 and run T-SQL on PostgreSQL 19.0
+              url: /docs/mssql/
+              icon: fa-solid fa-server
+              keywords: [mssql, sqlserver, tds, tsql, babelfish, '1433']
+            - id: mongo_manual
+              title: MongoDB (DocumentDB) Manual
+              description: Store BSON collections in PostgreSQL behind the DocumentDB gateway
+              url: /docs/mongo/
+              icon: fa-solid fa-leaf
+              keywords: [mongodb, mongo, documentdb, bson, '27017']
+            - id: redis_manual
+              title: Redis (pgredis) Manual
+              description: Run Redis 7 commands in SQL transactions via pgredis and pg_redis
+              url: /docs/redis/
+              icon: fa-solid fa-bolt
+              keywords: [redis, pgredis, pg_redis, resp, '6379']
+            - id: etcd_manual
+              title: etcd (pgetcd) Manual
+              description: Serve etcd v3 gRPC with revisions, Watches and Leases in PostgreSQL
+              url: /docs/etcd/
+              icon: fa-solid fa-circle-nodes
+              keywords: [etcd, pgetcd, pg_etcd, grpc, watch, lease, '2379']
+            - id: s3_manual
+              title: S3 (pgsilo) Manual
+              description: Store S3 objects, versions and IAM policies in PostgreSQL via Silo
+              url: /docs/s3/
+              icon: fa-solid fa-bucket
+              keywords: [s3, pgsilo, silo, pgs3, object, '9000']
+    menus:
+      main:
+        - identifier: docs
+          name: Docs
+          pageRef: /docs
+          weight: 10
+          params:
+            icon: fa-solid fa-book
+        - identifier: docs-tutorials
+          parent: docs
+          name: Tutorials
+          pageRef: /docs/tutorials
+          weight: 10
+          params:
+            icon: fa-solid fa-graduation-cap
+        - identifier: docs-guides
+          parent: docs
+          name: How-to Guides
+          pageRef: /docs/guides
+          weight: 20
+          params:
+            icon: fa-solid fa-screwdriver-wrench
+        - identifier: docs-concepts
+          parent: docs
+          name: Concepts
+          pageRef: /docs/concepts
+          weight: 30
+          params:
+            icon: fa-solid fa-diagram-project
+        - identifier: docs-reference
+          parent: docs
+          name: Reference
+          pageRef: /docs/reference
+          weight: 40
+          params:
+            icon: fa-solid fa-table-list
+        - identifier: docs-tde
+          parent: docs
+          name: PG TDE
+          pageRef: /docs/tde
+          weight: 50
+          params:
+            icon: fa-solid fa-lock
+        - identifier: docs-pgedge
+          parent: docs
+          name: pgEdge
+          pageRef: /docs/spock
+          weight: 60
+          params:
+            icon: fa-solid fa-network-wired
+        - identifier: protocols
+          name: Protocols
+          pageRef: /docs/reference/matrix
+          weight: 15
+          params:
+            icon: fa-solid fa-plug
+        - identifier: proto-mysql
+          parent: protocols
+          name: MySQL
+          pageRef: /docs/mysql
+          weight: 10
+          params:
+            icon: fa-solid fa-fish
+        - identifier: proto-mssql
+          parent: protocols
+          name: MSSQL
+          pageRef: /docs/mssql
+          weight: 20
+          params:
+            icon: fa-solid fa-server
+        - identifier: proto-mongo
+          parent: protocols
+          name: MongoDB
+          pageRef: /docs/mongo
+          weight: 30
+          params:
+            icon: fa-solid fa-leaf
+        - identifier: proto-redis
+          parent: protocols
+          name: Redis
+          pageRef: /docs/redis
+          weight: 40
+          params:
+            icon: fa-solid fa-bolt
+        - identifier: proto-etcd
+          parent: protocols
+          name: etcd
+          pageRef: /docs/etcd
+          weight: 50
+          params:
+            icon: fa-solid fa-circle-nodes
+        - identifier: proto-s3
+          parent: protocols
+          name: S3
+          pageRef: /docs/s3
+          weight: 60
+          params:
+            icon: fa-solid fa-bucket
+        - identifier: proto-kafka
+          parent: protocols
+          name: Kafka
+          pageRef: /docs/kafka
+          weight: 70
+          params:
+            icon: fa-solid fa-bars-staggered
+        - identifier: proto-matrix
+          parent: protocols
+          name: Protocol Matrix
+          pageRef: /docs/reference/matrix
+          weight: 80
+          params:
+            icon: fa-solid fa-compass
+        - identifier: release
+          name: Releases
+          pageRef: /release
+          weight: 20
+          params:
+            icon: fa-solid fa-tags
+        - identifier: blog
+          name: Blog
+          pageRef: /blog
+          weight: 30
+          params:
+            icon: fa-solid fa-pen-nib
+
   zh:
     label: 简体中文
     locale: zh-CN
@@ -27,8 +245,212 @@ languages:
     title: *siteTitle
     hasCJKLanguage: true
     params:
-      description: 基于 PostgreSQL 19.0，集成 PG TDE、Spock 复制、MySQL 与 SQL Server 接入。
+      description: 一个 PostgreSQL 19.x 内核，支持多种线缆协议。让 MySQL、MSSQL、MongoDB、Redis、etcd 与 S3 共用同一份数据，原生集成 PG TDE、pgEdge 与扩展生态。
+      version_menu: 手册版本
       footer_center_info: '[CC BY 4.0](/zh/license/) · 基于 [OINK](https://oink.pgsty.com/) 构建'
+      ui:
+        page_context_menu:
+          links:
+            - { name: Markdown 索引, url: zh/llms.txt, icon: fa-solid fa-list }
+            - { name: 完整手册文本 (LLM), url: zh/docs/llms-full.txt, icon: fa-solid fa-file-lines }
+        command_palette:
+          commands:
+            - id: tutorials
+              title: 快速上手教程
+              description: 从源码构建 Mimus 19.0.1，跑通跨协议共享表、透明加密与双主复制实验
+              url: /zh/docs/tutorials/
+              icon: fa-solid fa-graduation-cap
+              keywords: [教程, 快速上手, 构建, 编译, 源码, 实验]
+            - id: guides
+              title: 操作与运维指南
+              description: 实例与端口规划、物理备份恢复、原生 REPACK、扩展编译与故障切换
+              url: /zh/docs/guides/
+              icon: fa-solid fa-screwdriver-wrench
+              keywords: [指南, 运维, 操作, 备份, repack, 扩展, 容灾]
+            - id: concepts
+              title: 架构与设计原理
+              description: 理解协议钩子与无状态网关分工、单实例隔离原则及排除边界
+              url: /zh/docs/concepts/
+              icon: fa-solid fa-diagram-project
+              keywords: [架构, 原理, 概念, 钩子, 网关, 隔离, 限制]
+            - id: protocol_matrix
+              title: 协议与能力矩阵
+              description: 横向查阅八种线缆协议、默认端口、内核补丁层与成熟度状态
+              url: /zh/docs/reference/matrix/
+              icon: fa-solid fa-table-list
+              keywords: [矩阵, 协议, 端口, 参考, 状态, '5432']
+            - id: tde_manual
+              title: PG TDE 透明数据加密手册
+              description: 使用 Percona pg_tde 2.3 加密表、索引、TOAST 与 WAL
+              url: /zh/docs/tde/
+              icon: fa-solid fa-lock
+              keywords: [tde, 加密, pg_tde, tde_heap, 密钥, vault, kmip, wal]
+            - id: pgedge_manual
+              title: pgEdge 多主逻辑复制手册
+              description: 使用 Spock 5.0.15 配置多主可写复制与冲突裁决
+              url: /zh/docs/spock/
+              icon: fa-solid fa-network-wired
+              keywords: [pgedge, spock, 复制, 双主, 多主, 冲突, 容灾]
+            - id: mysql_manual
+              title: MySQL 协议分册
+              description: 通过 OpenHalo 协议钩子与 pg_mysql 在 3306 端口接入 MySQL 客户端
+              url: /zh/docs/mysql/
+              icon: fa-solid fa-fish
+              keywords: [mysql, openhalo, pg_mysql, '3306', 方言, 驱动]
+            - id: mssql_manual
+              title: MSSQL (Babelfish) 协议分册
+              description: 在 PostgreSQL 19.0 上提供 1433 端口 TDS 连接与 T-SQL 支持
+              url: /zh/docs/mssql/
+              icon: fa-solid fa-server
+              keywords: [mssql, sqlserver, tds, tsql, babelfish, '1433']
+            - id: mongo_manual
+              title: MongoDB (DocumentDB) 协议分册
+              description: 通过单节点 DocumentDB 1.2 与独立网关存放 BSON 文档集合
+              url: /zh/docs/mongo/
+              icon: fa-solid fa-leaf
+              keywords: [mongodb, mongo, documentdb, bson, '27017']
+            - id: redis_manual
+              title: Redis (pgredis) 协议分册
+              description: 通过 pgredis 网关与 pg_redis 扩展在 SQL 事务内执行 Redis 命令
+              url: /zh/docs/redis/
+              icon: fa-solid fa-bolt
+              keywords: [redis, pgredis, pg_redis, resp, '6379']
+            - id: etcd_manual
+              title: etcd (pgetcd) 协议分册
+              description: 通过 pgetcd 网关在 PostgreSQL 表中维护修订号、Watch 与租约
+              url: /zh/docs/etcd/
+              icon: fa-solid fa-circle-nodes
+              keywords: [etcd, pgetcd, pg_etcd, grpc, watch, 租约, '2379']
+            - id: s3_manual
+              title: S3 (pgsilo) 协议分册
+              description: 基于 Silo 的 pgsilo 后端将对象分片与 IAM 存入 PostgreSQL
+              url: /zh/docs/s3/
+              icon: fa-solid fa-bucket
+              keywords: [s3, pgsilo, silo, pgs3, 对象存储, '9000']
+    menus:
+      main:
+        - identifier: docs
+          name: 文档
+          pageRef: /docs
+          weight: 10
+          params:
+            icon: fa-solid fa-book
+        - identifier: docs-tutorials
+          parent: docs
+          name: 快速上手
+          pageRef: /docs/tutorials
+          weight: 10
+          params:
+            icon: fa-solid fa-graduation-cap
+        - identifier: docs-guides
+          parent: docs
+          name: 操作指南
+          pageRef: /docs/guides
+          weight: 20
+          params:
+            icon: fa-solid fa-screwdriver-wrench
+        - identifier: docs-concepts
+          parent: docs
+          name: 架构与原理
+          pageRef: /docs/concepts
+          weight: 30
+          params:
+            icon: fa-solid fa-diagram-project
+        - identifier: docs-reference
+          parent: docs
+          name: 参考手册
+          pageRef: /docs/reference
+          weight: 40
+          params:
+            icon: fa-solid fa-table-list
+        - identifier: docs-tde
+          parent: docs
+          name: PG TDE
+          pageRef: /docs/tde
+          weight: 50
+          params:
+            icon: fa-solid fa-lock
+        - identifier: docs-pgedge
+          parent: docs
+          name: pgEdge
+          pageRef: /docs/spock
+          weight: 60
+          params:
+            icon: fa-solid fa-network-wired
+        - identifier: protocols
+          name: 协议
+          pageRef: /docs/reference/matrix
+          weight: 15
+          params:
+            icon: fa-solid fa-plug
+        - identifier: proto-mysql
+          parent: protocols
+          name: MySQL
+          pageRef: /docs/mysql
+          weight: 10
+          params:
+            icon: fa-solid fa-fish
+        - identifier: proto-mssql
+          parent: protocols
+          name: MSSQL
+          pageRef: /docs/mssql
+          weight: 20
+          params:
+            icon: fa-solid fa-server
+        - identifier: proto-mongo
+          parent: protocols
+          name: MongoDB
+          pageRef: /docs/mongo
+          weight: 30
+          params:
+            icon: fa-solid fa-leaf
+        - identifier: proto-redis
+          parent: protocols
+          name: Redis
+          pageRef: /docs/redis
+          weight: 40
+          params:
+            icon: fa-solid fa-bolt
+        - identifier: proto-etcd
+          parent: protocols
+          name: etcd
+          pageRef: /docs/etcd
+          weight: 50
+          params:
+            icon: fa-solid fa-circle-nodes
+        - identifier: proto-s3
+          parent: protocols
+          name: S3
+          pageRef: /docs/s3
+          weight: 60
+          params:
+            icon: fa-solid fa-bucket
+        - identifier: proto-kafka
+          parent: protocols
+          name: Kafka
+          pageRef: /docs/kafka
+          weight: 70
+          params:
+            icon: fa-solid fa-bars-staggered
+        - identifier: proto-matrix
+          parent: protocols
+          name: 协议矩阵
+          pageRef: /docs/reference/matrix
+          weight: 80
+          params:
+            icon: fa-solid fa-compass
+        - identifier: release
+          name: 发布
+          pageRef: /release
+          weight: 20
+          params:
+            icon: fa-solid fa-tags
+        - identifier: blog
+          name: 博客
+          pageRef: /blog
+          weight: 30
+          params:
+            icon: fa-solid fa-pen-nib
 
 # OINK's Markdown components depend on these Goldmark settings. Hugo does not
 # merge a theme's markup block, so the site sets them itself.
@@ -51,7 +473,7 @@ markup:
     endLevel: 3
 
 outputs:
-  home: [HTML, RSS, markdown, LLMS]
+  home: [HTML, RSS, markdown, LLMS, NAVJSON]
   page: [HTML, markdown]
   section: [HTML, RSS, print, markdown]
 
@@ -64,8 +486,12 @@ permalinks:
 
 params:
   logo: icons/logo.svg
-  github_repo: https://github.com/pgsty/mimus.pgsty.com
-  github_project_repo: https://github.com/pgsty/mimus
+  version_home: /docs
+  repo:
+    url: https://github.com/pgsty/mimus.pgsty.com
+    project_url: https://github.com/pgsty/mimus
+  links:
+    missing: error
   copyright:
     authors: PGSTY & Mimus contributors
     from_year: 2026
@@ -77,16 +503,20 @@ params:
   offline_search_max_results: 12
   ui:
     compare: true
+    language_suggest: true
+    footer_style: slim
     preset: paper
     preset_menu: [paper, slate, github, ink, news, terminal]
     dark_mode: true
+    image_zoom: true
     section_index: cards
     blog_index: cards
+    blog_index_toggle: true
     sidebar_menu_foldable: true
     sidebar_icon_policy: groups
     backlinks: true
-    share: [copy, email]
-    quick_links: [docs, blog]
+    share: [copy, email, qr]
+    quick_links: [docs, release, blog]
 
 module:
   imports:

@@ -4,7 +4,7 @@ description: "由 PG 管理员准备密钥，部署登录用 T-SQL 建密表，�
 weight: 42
 ---
 
-SQL Server 客户端可以用普通 `CREATE TABLE` 在 Mimus 建立加密持久表。数据库管理员先配置密钥和建表默认值，应用随后照常 `INSERT`、`UPDATE` 和 `SELECT`。也可以只在一次部署事务中选择加密。本文对应带四项增量的 19.0.1 候选构建，验收使用 Debian 13 x86-64 镜像 `a3b80a5a99a1` 和 TDS 7.4。[核对构建与补丁](/zh/docs/patches/mssql/#tde-increments)
+SQL Server 客户端可以用普通 `CREATE TABLE` 在 Mimus 建立加密持久表。数据库管理员先配置密钥和建表默认值，应用随后照常 `INSERT`、`UPDATE` 和 `SELECT`。也可以只在一次部署事务中选择加密。下文的测量来自较早的 Debian 13 amd64 组件镜像 `a3b80a5a99a1` 和 TDS 7.4。相关建表与索引修正均已进入 r4。[核对构建与补丁](/zh/docs/reference/patches/mssql/#tde-increments)
 
 ## 在物理库准备密钥 {#prepare}
 

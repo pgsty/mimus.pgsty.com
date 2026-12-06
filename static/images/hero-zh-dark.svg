@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="688" height="520" viewBox="0 0 688 520" role="img" aria-labelledby="mimus-hero-title" shape-rendering="geometricPrecision" text-rendering="geometricPrecision">
+<title id="mimus-hero-title">PGSTY MIMUS 架构：以一个 PostgreSQL 19.x 内核为中心，连接 MySQL、MSSQL、MongoDB、Redis、etcd、S3 协议，并集成 PG TDE 透明加密、pgEdge 多主复制与扩展生态</title>
+<defs>
+<filter id="mh-shadow" x="-15%" y="-18%" width="130%" height="145%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#02060d" flood-opacity="0.38"/></filter>
+<filter id="mh-core-shadow" x="-18%" y="-20%" width="136%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#02060d" flood-opacity="0.52"/></filter>
+<linearGradient id="mh-core-grad" x1="240.0" y1="196.0" x2="240.0" y2="324.0" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#17263b"/><stop offset="100%" stop-color="#101c2d"/></linearGradient>
+</defs>
+<text x="344" y="17" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', 'IBM Plex Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="700" letter-spacing="1.8" fill="#8fa1b8">多协议线缆接入与服务网关</text>
+<text x="344" y="511" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', 'IBM Plex Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif" font-size="10" font-weight="700" letter-spacing="1.8" fill="#8fa1b8">透明加密 · 多主复制 · 扩展生态</text>
+<ellipse cx="344" cy="260" rx="240" ry="200" fill="none" stroke="#293548" stroke-width="1.2" stroke-dasharray="5 5"/>
+<ellipse cx="344" cy="260" rx="142" ry="98" fill="none" stroke="#365375" stroke-width="1" stroke-opacity="0.55"/>
+<path d="M158 96 C210.0 96 210.0 196 262 196" fill="none" stroke="#4a5d75" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="158" cy="96" r="2.7" fill="#58c7e3"/>
+<circle cx="262" cy="196" r="2.7" fill="#7ab3ef"/>
+<path d="M344 88 C344.0 88 344.0 196 344 196" fill="none" stroke="#4a5d75" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="344" cy="88" r="2.7" fill="#85b4ff"/>
+<circle cx="344" cy="196" r="2.7" fill="#7ab3ef"/>
+<path d="M530 96 C478.0 96 478.0 196 426 196" fill="none" stroke="#4a5d75" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="530" cy="96" r="2.7" fill="#6ee798"/>
+<circle cx="426" cy="196" r="2.7" fill="#7ab3ef"/>
+<path d="M196 260 C218.0 260 218.0 260 240 260" fill="none" stroke="#4a5d75" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="196" cy="260" r="2.7" fill="#f88b8b"/>
+<circle cx="240" cy="260" r="2.7" fill="#7ab3ef"/>
+<path d="M492 260 C470.0 260 470.0 260 448 260" fill="none" stroke="#4a5d75" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="492" cy="260" r="2.7" fill="#f7b267"/>
+<circle cx="448" cy="260" r="2.7" fill="#7ab3ef"/>
+<path d="M158 424 C210.0 424 210.0 324 262 324" fill="none" stroke="#4a5d75" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="158" cy="424" r="2.7" fill="#5eead4"/>
+<circle cx="262" cy="324" r="2.7" fill="#7ab3ef"/>
+<path d="M344 432 C344.0 432 344.0 324 344 324" fill="none" stroke="#4a5d75" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="344" cy="432" r="2.7" fill="#b4a9ff"/>
+<circle cx="344" cy="324" r="2.7" fill="#7ab3ef"/>
+<path d="M530 424 C478.0 424 478.0 324 426 324" fill="none" stroke="#4a5d75" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="530" cy="424" r="2.7" fill="#7cc0ff"/>
+<circle cx="426" cy="324" r="2.7" fill="#7ab3ef"/>
+<g filter="url(#mh-core-shadow)">
+<rect x="240.0" y="196.0" width="208" height="128" rx="20" fill="url(#mh-core-grad)" stroke="#68a5e6" stroke-width="1.8"/>
+<rect x="245.0" y="201.0" width="198" height="118" rx="16" fill="none" stroke="rgba(104,165,230,0.24)" stroke-width="1"/>
+<g transform="translate(326.72,207.72) scale(1.08)"><g fill="#84baf2"><circle cx="16" cy="16" r="5.1"/><circle cx="16.00" cy="4.80" r="2.45"/><circle cx="25.70" cy="10.40" r="2.45"/><circle cx="25.70" cy="21.60" r="2.45"/><circle cx="16.00" cy="27.20" r="2.45"/><circle cx="6.30" cy="21.60" r="2.45"/><circle cx="6.30" cy="10.40" r="2.45"/></g><g stroke="#84baf2" stroke-width="1.65" stroke-linecap="round"><line x1="16.00" y1="9.40" x2="16.00" y2="7.40"/><line x1="21.72" y1="12.70" x2="23.45" y2="11.70"/><line x1="21.72" y1="19.30" x2="23.45" y2="20.30"/><line x1="16.00" y1="22.60" x2="16.00" y2="24.60"/><line x1="10.28" y1="19.30" x2="8.55" y2="20.30"/><line x1="10.28" y1="12.70" x2="8.55" y2="11.70"/></g></g>
+<text x="344" y="264.0" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', 'IBM Plex Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif" font-size="17" font-weight="800" letter-spacing="-0.2" fill="#f1f5f9">PostgreSQL 19.x</text>
+<text x="344" y="282.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'IBM Plex Mono', monospace" font-size="9.8" font-weight="700" letter-spacing="1.1" fill="#8ec0f5">MIMUS 核心 · :5432</text>
+<rect x="260.0" y="292.0" width="168" height="20" rx="10" fill="rgba(104,165,230,0.14)" stroke="rgba(104,165,230,0.30)" stroke-width="1"/>
+<text x="344" y="305.5" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', 'IBM Plex Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif" font-size="9.6" font-weight="650" fill="#b8d8fa">统一 MVCC · WAL · 系统目录</text>
+</g>
+<g filter="url(#mh-shadow)">
+<rect x="20.0" y="36.0" width="184" height="60" rx="13" fill="#151d28" stroke="#2c394b" stroke-width="1.2"/>
+<rect x="31.0" y="49.0" width="34" height="34" rx="9" fill="rgba(88,199,227,0.13)" stroke="rgba(88,199,227,0.34)" stroke-width="1"/>
+<g stroke="#58c7e3" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M44.0 60.0v4M52.0 60.0v4"/><path d="M42.0 64.0h12v3a6 6 0 0 1-12 0z"/><path d="M48.0 73.0v3"/></g>
+<text x="74.0" y="62.0" font-family="system-ui, -apple-system, 'Segoe UI', 'IBM Plex Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="750" fill="#f1f5f9">MySQL</text>
+<text x="74.0" y="80.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'IBM Plex Mono', monospace" font-size="9.5" font-weight="500" letter-spacing="-0.15" fill="#9fb0c4">3306 · OpenHalo</text>
+</g>
+<g filter="url(#mh-shadow)">
+<rect x="252.0" y="28.0" width="184" height="60" rx="13" fill="#151d28" stroke="#2c394b" stroke-width="1.2"/>
+<rect x="263.0" y="41.0" width="34" height="34" rx="9" fill="rgba(133,180,255,0.13)" stroke="rgba(133,180,255,0.34)" stroke-width="1"/>
+<g stroke="#85b4ff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="273.0" y="51.0" width="14" height="5.5" rx="1.5"/><rect x="273.0" y="59.5" width="14" height="5.5" rx="1.5"/><circle cx="276.0" cy="53.75" r="0.8" fill="#85b4ff" stroke="none"/><circle cx="276.0" cy="62.25" r="0.8" fill="#85b4ff" stroke="none"/></g>
+<text x="306.0" y="54.0" font-family="system-ui, -apple-system, 'Segoe UI', 'IBM Plex Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="750" fill="#f1f5f9">MSSQL</text>
+<text x="306.0" y="72.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'IBM Plex Mono', monospace" font-size="9.5" font-weight="500" letter-spacing="-0.15" fill="#9fb0c4">1433 · Babelfish</text>
+</g>
+<g filter="url(#mh-shadow)">
+<rect x="484.0" y="36.0" width="184" height="60" rx="13" fill="#151d28" stroke="#2c394b" stroke-width="1.2"/>
+<rect x="495.0" y="49.0" width="34" height="34" rx="9" fill="rgba(110,231,152,0.13)" stroke="rgba(110,231,152,0.34)" stroke-width="1"/>
+<g stroke="#6ee798" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M512.0 58.5C517.5 62.0 518.5 68.5 512.0 73.5C505.5 68.5 506.5 62.0 512.0 58.5Z"/><path d="M512.0 62.5v11"/></g>
+<text x="538.0" y="62.0" font-family="system-ui, -apple-system, 'Segoe UI', 'IBM Plex Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="750" fill="#f1f5f9">MongoDB</text>
+<text x="538.0" y="80.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'IBM Plex Mono', monospace" font-size="9.5" font-weight="500" letter-spacing="-0.15" fill="#9fb0c4">27017 · DocumentDB</text>
+</g>
+<g filter="url(#mh-shadow)">
+<rect x="12.0" y="230.0" width="184" height="60" rx="13" fill="#151d28" stroke="#2c394b" stroke-width="1.2"/>
+<rect x="23.0" y="243.0" width="34" height="34" rx="9" fill="rgba(248,139,139,0.13)" stroke="rgba(248,139,139,0.34)" stroke-width="1"/>
+<g stroke="#f88b8b" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M41.0 252.5L34.5 261.0h5l-1 6.5L45.5 259.0h-5z"/></g>
+<text x="66.0" y="256.0" font-family="system-ui, -apple-system, 'Segoe UI', 'IBM Plex Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="750" fill="#f1f5f9">Redis · etcd</text>
+<text x="66.0" y="274.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'IBM Plex Mono', monospace" font-size="9.5" font-weight="500" letter-spacing="-0.15" fill="#9fb0c4">6379 · 2379</text>
+</g>
+<g filter="url(#mh-shadow)">
+<rect x="492.0" y="230.0" width="184" height="60" rx="13" fill="#151d28" stroke="#2c394b" stroke-width="1.2"/>
+<rect x="503.0" y="243.0" width="34" height="34" rx="9" fill="rgba(247,178,103,0.13)" stroke="rgba(247,178,103,0.34)" stroke-width="1"/>
+<g stroke="#f7b267" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M520.0 252.5l6.8 3.8v7.4L520.0 267.5l-6.8-3.8v-7.4z"/><path d="M513.2 256.3L520.0 260.0l6.8-3.7M520.0 260.0v7.5"/></g>
+<text x="546.0" y="256.0" font-family="system-ui, -apple-system, 'Segoe UI', 'IBM Plex Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="750" fill="#f1f5f9">S3 对象存储</text>
+<text x="546.0" y="274.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'IBM Plex Mono', monospace" font-size="9.5" font-weight="500" letter-spacing="-0.15" fill="#9fb0c4">9000 · pgsilo</text>
+</g>
+<g filter="url(#mh-shadow)">
+<rect x="20.0" y="424.0" width="184" height="60" rx="13" fill="#151d28" stroke="#2c394b" stroke-width="1.2"/>
+<rect x="31.0" y="437.0" width="34" height="34" rx="9" fill="rgba(94,234,212,0.13)" stroke="rgba(94,234,212,0.34)" stroke-width="1"/>
+<g stroke="#5eead4" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="42.0" y="453.0" width="12" height="8.5" rx="2"/><path d="M44.2 453.0v-2.8a3.8 3.8 0 0 1 7.6 0V453.0"/><circle cx="48.0" cy="457.2" r="1.1" fill="#5eead4" stroke="none"/></g>
+<text x="74.0" y="450.0" font-family="system-ui, -apple-system, 'Segoe UI', 'IBM Plex Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="750" fill="#f1f5f9">PG TDE</text>
+<text x="74.0" y="468.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'IBM Plex Mono', monospace" font-size="9.5" font-weight="500" letter-spacing="-0.15" fill="#9fb0c4">透明加密 · WAL</text>
+</g>
+<g filter="url(#mh-shadow)">
+<rect x="252.0" y="432.0" width="184" height="60" rx="13" fill="#151d28" stroke="#2c394b" stroke-width="1.2"/>
+<rect x="263.0" y="445.0" width="34" height="34" rx="9" fill="rgba(180,169,255,0.13)" stroke="rgba(180,169,255,0.34)" stroke-width="1"/>
+<g stroke="#b4a9ff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M273.5 459.0h11l-2.8-2.8M286.5 465.0h-11l2.8 2.8"/></g>
+<text x="306.0" y="458.0" font-family="system-ui, -apple-system, 'Segoe UI', 'IBM Plex Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="750" fill="#f1f5f9">pgEdge</text>
+<text x="306.0" y="476.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'IBM Plex Mono', monospace" font-size="9.5" font-weight="500" letter-spacing="-0.15" fill="#9fb0c4">多主逻辑复制</text>
+</g>
+<g filter="url(#mh-shadow)">
+<rect x="484.0" y="424.0" width="184" height="60" rx="13" fill="#151d28" stroke="#2c394b" stroke-width="1.2"/>
+<rect x="495.0" y="437.0" width="34" height="34" rx="9" fill="rgba(124,192,255,0.13)" stroke="rgba(124,192,255,0.34)" stroke-width="1"/>
+<g stroke="#7cc0ff" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="505.5" y="447.5" width="5.2" height="5.2" rx="1.2"/><rect x="513.3" y="447.5" width="5.2" height="5.2" rx="1.2"/><rect x="505.5" y="455.3" width="5.2" height="5.2" rx="1.2"/><rect x="513.3" y="455.3" width="5.2" height="5.2" rx="1.2"/></g>
+<text x="538.0" y="450.0" font-family="system-ui, -apple-system, 'Segoe UI', 'IBM Plex Sans', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', sans-serif" font-size="13.5" font-weight="750" fill="#f1f5f9">扩展生态</text>
+<text x="538.0" y="468.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'IBM Plex Mono', monospace" font-size="9.5" font-weight="500" letter-spacing="-0.15" fill="#9fb0c4">PostGIS · pgvector</text>
+</g>
+</svg>

@@ -15,7 +15,7 @@ weight: 190
 upstream_source: percona-20261121
 ---
 
-> The packages and support matrix below belong to Percona PostgreSQL. Build pg_tde against the matching Mimus installation before enabling it. [Mimus procedure](/docs/patches/base/#components)
+> The packages and support matrix below belong to Percona PostgreSQL. Build pg_tde against the matching Mimus installation before enabling it. [Mimus procedure](/docs/reference/patches/base/#components)
 
 The `pg_tde` extension is available for Percona Server for PostgreSQL [17.5](https://docs.percona.com/postgresql/17/) and later versions, an open source, drop-in replacement for PostgreSQL Community. These versions provide the `tde_heap` access method and offer full encryption capabilities, including encryption of tables, indexes and WAL data.
 

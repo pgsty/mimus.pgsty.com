@@ -1,12 +1,10 @@
 ---
-draft: true
 title: S3
 description: "S3 object storage through pgsilo, Silo's PostgreSQL backend, with an SQL API."
-weight: 80
+weight: 120
 icon: fa-solid fa-bucket
 sidebar_root_for: self
 cascade:
-  draft: true
   theme_color: '#a8480b'
   theme_color_dark: '#f0a46c'
 ---
@@ -71,4 +69,4 @@ Mimus are not affiliated with or endorsed by MinIO, Inc. The `MINIO_*` variables
 compatibility only.
 
 Pages in this section adapt the pgsilo companion documentation, © PGSTY & SILO Contributors, CC BY 4.0;
-see [Licence and attribution](/about/license/#adapted).
+see [Licence and attribution](/license/#adapted).

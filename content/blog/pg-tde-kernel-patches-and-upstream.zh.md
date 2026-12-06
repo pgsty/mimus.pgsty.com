@@ -8,14 +8,14 @@ tags: [kernel, encryption, roadmap]
 
 Percona 的 `pg_tde` 扩展为 PostgreSQL 堆表、索引与预写日志（WAL）提供透明数据加密（TDE）。早期不依赖内核补丁的社区兼容模式（`tde_heap_basic`，只加密堆表、不加密索引）已于 2025 年 3 月因安全风险与性能问题弃用，并在 `pg_tde` 2.2.x 源码中移除。因此在 PostgreSQL 18 上运行 `pg_tde`，必须带上 Percona Server for PostgreSQL（`PSP_REL_18_STABLE`）维护的内核补丁集。
 
-2026-11-07，我们将这套补丁与官方 PostgreSQL 18.4、PostgreSQL `19rc1` 及 PostgreSQL 20 `master` 做了源码核对，并梳理了 `pgsql-hackers` 与 Commitfest 上的全部相关讨论。本文记录调研结果及对 Mimus 内核的决策（当前技术规范见 [pg_tde 存储层补丁](/docs/kernel/storage-patches/)）。
+2026-11-07，我们将这套补丁与官方 PostgreSQL 18.4、PostgreSQL `19rc1` 及 PostgreSQL 20 `master` 做了源码核对，并梳理了 `pgsql-hackers` 与 Commitfest 上的全部相关讨论。本文记录调研结果及对 Mimus 内核的决策（当前技术规范见 [pg_tde 存储层补丁](/docs/reference/patches/tde/)）。
 
 > [!NOTE] 事实与推断标记约定
 > 本文默认陈述**有出处的事实**（附提交号或邮件列表链接）；基于事实作出的判断显式标为**【推断】**；检索过邮件存档与 Commitfest 但未找到原始出处的项目标为**未找到**。
 
 ## 约 650 行内核补丁的四块结构 {#four-parts}
 
-将 Percona Server for PostgreSQL `release-18.4.2`（提交 `be009d6`）与官方 PostgreSQL 18.4 逐文件比对，并对照 [`PSP_REL_18_STABLE`](https://github.com/percona/postgres/commits/PSP_REL_18_STABLE)（在 `release-18.6.1` 提交 `19c3033d` 中跟进到 18.6）与 [`PSP_REL_19_STABLE`](https://github.com/percona/postgres/commits/PSP_REL_19_STABLE)（2026-10-14 变基到 `19rc1`）上的 20 个 Percona 提交：内核 `src/` 下共修改 35 个文件（`+650/−252` 行），另有构建脚本、6 个 `contrib` 模块与测试期望输出。（注：`src/include/libpq/libpq-be.h` 并非 Percona 所改，那 1 行改动属于 Mimus 的[协议钩子](/docs/kernel/protocol-hook/)。）
+将 Percona Server for PostgreSQL `release-18.4.2`（提交 `be009d6`）与官方 PostgreSQL 18.4 逐文件比对，并对照 [`PSP_REL_18_STABLE`](https://github.com/percona/postgres/commits/PSP_REL_18_STABLE)（在 `release-18.6.1` 提交 `19c3033d` 中跟进到 18.6）与 [`PSP_REL_19_STABLE`](https://github.com/percona/postgres/commits/PSP_REL_19_STABLE)（2026-10-14 变基到 `19rc1`）上的 20 个 Percona 提交：内核 `src/` 下共修改 35 个文件（`+650/−252` 行），另有构建脚本、6 个 `contrib` 模块与测试期望输出。（注：`src/include/libpq/libpq-be.h` 并非 Percona 所改，那 1 行改动属于 Mimus 的[协议钩子](/docs/reference/patches/mysql/)。）
 
 | 类别 | `src/` 下的内核改动 | `pg_tde` 2.2.2 的使用方式 | 原版补丁 ABI 影响（`abidiff`） | Percona 提交（`PSP_REL_18_STABLE`） |
 | --- | --- | --- | --- | --- |
@@ -69,7 +69,7 @@ Percona 的 `pg_tde` 扩展为 PostgreSQL 堆表、索引与预写日志（WAL�
 
 ### 各大版本前景判断 {#release-outlook}
 
-- **PostgreSQL 19（事实：确定没有）**：`19rc1` 已于 2026-10-15 发布，`PG19-Final` 已于 2026 年 4 月关闭。核对 `19rc1` 源码可知，`smgr.h`、`md.h`、`catalog/storage.h`、`catalog/heap.h` 与 `storage/aio.h` 相对 18.4 只改了版权年份，`smgrsw[]` 仍是 `static const`，`xlog.c` 仍直接调用 `pg_pwrite()`，发行说明 `release-19.sgml` 中只有两条 AIO 调优提交（[`a9ee668817`](https://github.com/postgres/postgres/commit/a9ee66881744d67193b56964b8398e5f8313e85)、[`d1c01b79d4`](https://github.com/postgres/postgres/commit/d1c01b79d4ae90e52bf9db9c05c9de17b7313e85)）。详见 [PostgreSQL 19](/docs/kernel/pg19/)。
+- **PostgreSQL 19（事实：确定没有）**：`19rc1` 已于 2026-10-15 发布，`PG19-Final` 已于 2026 年 4 月关闭。核对 `19rc1` 源码可知，`smgr.h`、`md.h`、`catalog/storage.h`、`catalog/heap.h` 与 `storage/aio.h` 相对 18.4 只改了版权年份，`smgrsw[]` 仍是 `static const`，`xlog.c` 仍直接调用 `pg_pwrite()`，发行说明 `release-19.sgml` 中只有两条 AIO 调优提交（[`a9ee668817`](https://github.com/postgres/postgres/commit/a9ee66881744d67193b56964b8398e5f8313e85)、[`d1c01b79d4`](https://github.com/postgres/postgres/commit/d1c01b79d4ae90e52bf9db9c05c9de17b7313e85)）。详见 [PostgreSQL 19](/docs/reference/patches/base/)。
 - **PostgreSQL 20（【推断】：在 2027 年 4 月功能冻结前整体合入可能性低）**：截至 2026-11-04，`master` 分支没有任何可扩展 `smgr` 或 AIO 回调扩展提交，`PG20-3` 与 `PG20-4` Commitfest 列表中也没有 `smgr` 或 TDE 条目（仅有相邻的 [CF #6689: Extensible sync handler registration](https://commitfest.postgresql.org/patch/6689/)）。
 
 | 模块 | PG 20 合入可能性（**【推断】**） | 依据 |
@@ -87,7 +87,7 @@ Percona 的 `pg_tde` 扩展为 PostgreSQL 堆表、索引与预写日志（WAL�
 
 等待上游会无限期推迟透明加密能力，而自带 Percona 这套约 650 行的补丁每个小版本仅需约 1–2 人日维护（粗略估计，非排期承诺），且与 Mimus 协议钩子 **0 冲突**。因此 Mimus 1 在 PostgreSQL 18 与 19（以及大概率 PostgreSQL 20）中直接自带该补丁集，并按功能拆为 `smgr-registry`、`smgr-create-context`、`aio-callback-registry` 与 `wal-io-hook` 四个独立补丁文件，以便随上游演进逐块替换或撤除。
 
-此外，基于 2026-11-07 的源码分析（**【推断】/ 设计判断，尚未做原型验证**），Mimus 1 可将 Percona 补丁的 3 处 `abidiff` 变化改写为**零 ABI 变化**，从而保持与 PGDG 现成扩展包的完全二进制兼容（详见 [pg_tde 存储层补丁](/docs/kernel/storage-patches/#add-only)与 [ABI 兼容性](/docs/kernel/abi/)）：
+此外，基于 2026-11-07 的源码分析（**【推断】/ 设计判断，尚未做原型验证**），Mimus 1 可将 Percona 补丁的 3 处 `abidiff` 变化改写为**零 ABI 变化**，从而保持与 PGDG 现成扩展包的完全二进制兼容（详见 [pg_tde 存储层补丁](/docs/reference/patches/tde/#add-only)与 [ABI 兼容性](/docs/guides/extensions/#abi)）：
 
 1. **`SMgrRelationData` 布局**：原位保留 `md` 字段与 `int smgr_which`，将各自定义 `smgr` 的私有数据追加在 `SMgrRelationData` 末尾。
 2. **`mdcreate()` 与 `heap_create()` 签名**：恢复原有的三参数 `mdcreate()` 与原版 `heap_create()` 作为包装函数，新增带 `old_rlocator` 的 `mdcreate_ext()` 与 `heap_create_ext()`（与 Percona 对 `index_create()` / `index_create_percona()` 已采用的做法一致）。

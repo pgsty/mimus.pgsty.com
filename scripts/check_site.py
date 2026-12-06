@@ -10,7 +10,8 @@ Errors exit 1. Checks:
   3. no private material or local paths in content/ and data/;
   4. no links to companion sites that are not live;
   5. every internal link and #anchor in the built HTML resolves;
-  6. every page and asset listed in the PG.CENTER import records is present.
+  6. every page and asset listed in the PG.CENTER import records is present;
+  7. each language's navigation and full-text manual agree on the published chapters.
 Drafts are reported, not failed.
 """
 import argparse
@@ -20,7 +21,7 @@ import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import unquote, urljoin, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
@@ -28,6 +29,7 @@ DATA = ROOT / "data"
 BASE_HOST = "mimus.pgsty.com"
 
 PRIVATE = [
+    (re.compile(r"\b(?:IDEA|SPEC|ADR|QS|RISK)-[0-9]+\b", re.ASCII), "internal record identifier"),
     (re.compile(r"/Users/|/private/tmp|~/pgsty"), "local path"),
     (re.compile(r"\b(records|archives|private-handoffs|\.work|evidence|research_notes)/"), "private directory"),
     (re.compile(r"HANDOFF|RESUME_PROMPT|CONTINUE-PROMPT|NEXT_SESSION"), "handoff or prompt file"),
@@ -160,19 +162,19 @@ def check_links(public: Path):
 
     broken = set()
     for html, p in pages.items():
+        base = "/" + html.relative_to(public).as_posix()
         for href in p.hrefs:
             u = urlparse(href)
-            if u.scheme in ("mailto", "tel", "javascript"):
+            if u.scheme and u.scheme not in ("https", "http"):
                 continue
-            if u.scheme and u.netloc and u.netloc != BASE_HOST:
+            if u.netloc and u.netloc != BASE_HOST:
                 continue
             if not u.path and u.fragment:
                 if unquote(u.fragment) not in p.ids:
                     broken.add((html.relative_to(public).as_posix(), href))
                 continue
-            if not u.path.startswith("/"):
-                continue
-            t = target(unquote(u.path))
+            path = u.path if u.path.startswith("/") else urlparse(urljoin(base, href)).path
+            t = target(unquote(path))
             if t is None:
                 broken.add((html.relative_to(public).as_posix(), href))
             elif u.fragment and t.suffix == ".html":
@@ -181,6 +183,46 @@ def check_links(public: Path):
                     broken.add((html.relative_to(public).as_posix(), href))
     for src, href in sorted(broken):
         errors.append(f"public/{src}: broken link {href}")
+
+
+def check_reader_indexes(public: Path):
+    """The public manual has paired slugs and exports every chapter in both languages."""
+    ids_by_language = {}
+    for lang, prefix in (("en", ""), ("zh", "/zh")):
+        root = public / prefix.lstrip("/")
+        nav, llms, bundle = (root / name for name in ("navigation.json", "llms.txt", "docs/llms-full.txt"))
+        missing = [file for file in (nav, llms, bundle) if not file.is_file()]
+        if missing:
+            errors.extend(f"{file}: missing reader index" for file in missing)
+            continue
+        tree = json.loads(nav.read_text(encoding="utf-8"))
+        if tree["language"] != lang:
+            errors.append(f"{nav}: expected language {lang}")
+        ids, chapters = set(), set()
+        pending = [tree["root"]]
+        while pending:
+            page = pending.pop()
+            slug = page["id"]
+            ids.add(slug)
+            url = f"https://{BASE_HOST}{prefix}{slug}"
+            if page["url"] != url or page.get("markdown") != url + "index.md":
+                errors.append(f"{nav}: incorrect HTML or Markdown address for {slug}")
+            if not (root / slug.lstrip("/") / "index.md").is_file():
+                errors.append(f"{nav}: missing Markdown for {slug}")
+            if slug.startswith("/docs/"):
+                chapters.add(url + "index.md")
+            pending.extend(page.get("children", []))
+        sources = re.findall(r"^Source: (https?://\S+)$", bundle.read_text(encoding="utf-8"), re.M)
+        if set(sources) != chapters or len(sources) != len(chapters):
+            errors.append(f"{bundle}: full-text sources differ from the manual navigation")
+        index = llms.read_text(encoding="utf-8")
+        for file in (nav, bundle):
+            if f"https://{BASE_HOST}/{file.relative_to(public).as_posix()}" not in index:
+                errors.append(f"{llms}: missing link to {file.name}")
+        ids_by_language[lang] = ids
+    if len(ids_by_language) == 2 and ids_by_language["en"] != ids_by_language["zh"]:
+        unpaired = ids_by_language["en"] ^ ids_by_language["zh"]
+        errors.append(f"navigation.json: unpaired page IDs: {sorted(unpaired)}")
 
 
 def main():
@@ -198,6 +240,7 @@ def main():
             errors.append(f"{args.public}: no index.html; build first")
         else:
             check_links(args.public)
+            check_reader_indexes(args.public)
     for n in notes:
         print("note:", n)
     for e in errors:

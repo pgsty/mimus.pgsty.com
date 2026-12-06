@@ -24,7 +24,7 @@ A deployment login can create encrypted permanent tables over TDS, or select `td
 
 Earlier assertion builds recorded a backend exit during storage inspection of a live T-SQL temporary object, including a table-variable case with default `heap`. Other connections were interrupted during server reinitialization. Ordinary heap DML and rollback have separate successful results. Keep storage diagnostics on persistent relations. After such a disconnect, inspect the server log and restart history, reconnect and verify the last committed transaction before replaying work.
 
-The four-change candidate corrects statement and cursor reference release and the cleanup of a private scope still in use. Its release and assertion builds passed the transaction, error-handling and cursor cases. The historical records still lack direct evidence of the first incorrect release. [Fix scope and build identity](/docs/patches/mssql/#tde-increments)
+The fixes now included in r4 correct statement and cursor reference release and the cleanup of a private scope still in use. The earlier component build and its assertion build passed the transaction, error-handling and cursor cases. The historical records still lack direct evidence of the first incorrect release. [Fix scope and build identity](/docs/reference/patches/mssql/#tde-increments)
 
 In a separate isolated 19.0.1 FreeTDS run, an additional batch sequence involving a nullable string view and temporary objects ended with a client write error. The output did not establish the failing statement or a server crash. Check client messages and server logs together. Qualify the exact result-set shape and transaction used by the application. [Covered procedure and type cases](/docs/mssql/compatibility/)
 

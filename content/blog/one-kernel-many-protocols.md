@@ -33,7 +33,7 @@ process-per-connection model is the wrong place to terminate them. pgredis, pget
 model in an extension or schema and terminate the protocol in a gateway that multiplexes connections. They run on
 stock PostgreSQL, and they join Mimus through packaging, configuration and shared operations, not kernel changes.
 
-So the kernel opens exactly one door, for session protocols. See [Architecture](/docs/intro/architecture/).
+So the kernel opens exactly one door, for session protocols. See [Architecture](/docs/concepts/architecture/).
 
 ## The hard part is ABI, not code {#abi}
 
@@ -44,7 +44,7 @@ Binary compatibility is. Babelfish changes parse-node layouts and renumbers node
 access method interface. With either in the kernel, stock extension packages crash or fail, and every extension has
 to be rebuilt for Mimus. That turns Mimus into a separate major version in every build matrix.
 
-Hence the plan in the [roadmap](/docs/intro/roadmap/):
+Hence the plan in the [roadmap](/docs/reference/verification/):
 
 - **Mimus 1** keeps PostgreSQL's ABI: the protocol hook plus Percona's storage patches. MySQL, Redis, etcd and S3,
   with the existing extension packages.
@@ -56,6 +56,6 @@ Hence the plan in the [roadmap](/docs/intro/roadmap/):
 The promise of Mimus is that a MySQL or SQL Server client can use what PostgreSQL extensions provide: PostGIS
 geometry, pgvector search, Citus distribution. Nobody has tested that yet. Unified authentication across five
 credential schemes, behaviour during failover, and the cost of the protocol hook are open too.
-[Verification status](/docs/intro/status/) keeps the list.
+[Verification status](/docs/reference/verification/) keeps the list.
 
 This site collects what exists and marks what does not. Each protocol section says where its source project stands.

@@ -5,7 +5,7 @@ weight: 40
 icon: fa-solid fa-diagram-project
 ---
 
-`pgsilo` is the PostgreSQL storage backend for Silo (`internal/pgstore` and `cmd/pg-*`), serving S3 as a [service API protocol](/docs/intro/architecture/#protocol-classes). Stateless Silo gateways handle the S3 wire protocol, SigV4 authentication, IAM evaluation, encryption and the Console front end. PostgreSQL stores object bodies, versions, multipart state, bucket configuration, IAM state and background maintenance leases.
+`pgsilo` is the PostgreSQL storage backend for Silo (`internal/pgstore` and `cmd/pg-*`), serving S3 as a [service API protocol](/docs/concepts/architecture/#protocol-classes). Stateless Silo gateways handle the S3 wire protocol, SigV4 authentication, IAM evaluation, encryption and the Console front end. PostgreSQL stores object bodies, versions, multipart state, bucket configuration, IAM state and background maintenance leases.
 
 ```mermaid
 flowchart LR

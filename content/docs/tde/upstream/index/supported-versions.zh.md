@@ -15,7 +15,7 @@ weight: 190
 upstream_source: percona-20261121
 ---
 
-> 本页的软件包和支持矩阵适用于 Percona PostgreSQL。在 Mimus 上使用与内核配套构建的 pg_tde。[Mimus 操作说明](/zh/docs/patches/base/#components)
+> 本页的软件包和支持矩阵适用于 Percona PostgreSQL。在 Mimus 上使用与内核配套构建的 pg_tde。[Mimus 操作说明](/zh/docs/reference/patches/base/#components)
 
 `pg_tde` 扩展可用于 Percona Server for PostgreSQL [17.5](https://docs.percona.com/postgresql/17/) 及后续版本。Percona Server for PostgreSQL 是 PostgreSQL 社区版的开源兼容替代品。这些版本提供 `tde_heap` 访问方法，具备完整加密能力，包括表、索引和 WAL 数据加密。
 

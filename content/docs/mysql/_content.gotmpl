@@ -21,6 +21,7 @@
   {{ $target := print $root $move.page }}
   {{ $html := printf `<!doctype html>
 <html lang="%s"><head><meta charset="utf-8"><title>%s</title>
+<meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="%s">
 <script>
 const sections = %s;

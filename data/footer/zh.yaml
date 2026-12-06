@@ -1,0 +1,32 @@
+brand:
+  tagline: 一个 PostgreSQL 19.x 内核，支持多种线缆协议。
+  slogan: 共享底层关系表，原生集成 PG TDE、pgEdge 多主复制与扩展生态。
+columns:
+  - title: 文档四象限
+    links:
+      - { label: 快速上手教程, url: /docs/tutorials/ }
+      - { label: 操作与运维指南, url: /docs/guides/ }
+      - { label: 架构与设计原理, url: /docs/concepts/ }
+      - { label: 参考手册, url: /docs/reference/ }
+      - { label: 验证与测试矩阵, url: /docs/reference/verification/ }
+  - title: 核心能力与数据库
+    links:
+      - { label: PG TDE, url: /docs/tde/ }
+      - { label: pgEdge, url: /docs/spock/ }
+      - { label: MySQL, url: /docs/mysql/ }
+      - { label: MSSQL, url: /docs/mssql/ }
+      - { label: MongoDB, url: /docs/mongo/ }
+  - title: 服务型网关
+    links:
+      - { label: Redis, url: /docs/redis/ }
+      - { label: etcd, url: /docs/etcd/ }
+      - { label: S3, url: /docs/s3/ }
+      - { label: Kafka, url: /docs/kafka/ }
+      - { label: 协议与能力矩阵, url: /docs/reference/matrix/ }
+  - title: 项目与社区
+    links:
+      - { label: 版本说明, url: /release/ }
+      - { label: 技术博客, url: /blog/ }
+      - { label: 许可与署名, url: /license/ }
+      - { label: GitHub, url: 'https://github.com/pgsty/mimus', external: true }
+      - { label: PG.CENTER, url: 'https://doc.pg.center/zh/', external: true }
