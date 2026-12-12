@@ -4,7 +4,7 @@ This repository contains the English and Simplified Chinese manuals for **PGSTY 
 
 ## Build locally
 
-The verified toolchain uses Hugo 0.171.0, Go 1.27.4 and Python 3, with plain CSS and no Node or Sass dependency. The site pins OINK `v1.9.0` in [go.mod](go.mod).
+The verified toolchain uses Hugo 0.171.0, Go 1.27.4 and Python 3, with plain CSS and no Node or Sass dependency. The site pins OINK `v1.9.1` in [go.mod](go.mod).
 
 ```sh
 make serve   # preview at http://127.0.0.1:1340/

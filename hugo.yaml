@@ -1,6 +1,6 @@
 # Mimus documentation site — the only site configuration file.
 # Landing sections live in data/home/<lang>.yaml; footer columns live in data/footer/<lang>.yaml.
-# OINK v1.9.0 is pinned in go.mod.
+# OINK v1.9.1 is pinned in go.mod.
 
 title: &siteTitle Mimus
 baseURL: https://mimus.pgsty.com/
@@ -503,7 +503,7 @@ params:
   offline_search_max_results: 12
   ui:
     compare: true
-    language_suggest: true
+    language_suggest: false
     footer_style: slim
     preset: paper
     preset_menu: [paper, slate, github, ink, news, terminal]

@@ -6,9 +6,9 @@ Scope: this repository (`~/mimus/docs`, published at `https://mimus.pgsty.com/`)
 
 Public bilingual (English and Simplified Chinese) documentation for **PGSTY MIMUS** (`19.0.1`) on **PostgreSQL 19.0**: session wire protocols (`PostgreSQL`, `MySQL` via OpenHalo / `pg_mysql`, `MSSQL` via `Babelfish`), service wire gateways (`MongoDB` via `DocumentDB`, `Redis` via `pgredis`, `etcd` via `pgetcd`, `S3` via `pgsilo`, plus `Kafka` exploration), transparent encryption (`PG TDE`), multi-master logical replication (`pgEdge` / `Spock`), and native extensions.
 
-## Build baseline (OINK v1.9.0)
+## Build baseline (OINK v1.9.1)
 
-- Theme: `github.com/pgsty/oink v1.9.0` pinned in `go.mod` / `go.sum`; Hugo ≥ 0.170 (plain CSS, no Node, npm, or Sass compiler); Go 1.27+; Python 3.
+- Theme: `github.com/pgsty/oink v1.9.1` pinned in `go.mod` / `go.sum`; Hugo ≥ 0.170 (plain CSS, no Node, npm, or Sass compiler); Go 1.27+; Python 3.
 - Never pass `--panicOnWarning` or set `HUGO_PANICONWARNING`. Read every build warning.
 - `make serve` previews on `http://127.0.0.1:1340/`; `make check` is the verification gate.
 
